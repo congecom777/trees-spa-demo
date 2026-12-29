@@ -114,7 +114,7 @@
     var items = massageItems.filter(function (x) { return wrap.contains(x.item); });
     if (!items.length) return;
     var toggle = document.createElement('div'); toggle.className = 'ts-dur-toggle';
-    toggle.setAttribute('role', 'group'); toggle.setAttribute('aria-label', 'Choose massage duration');
+    toggle.setAttribute('role', 'group'); toggle.setAttribute('aria-label', 'Choose treatment duration');
     [60, 90, 120].forEach(function (d) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = d + ' min';
       if (d === 60) b.classList.add('ts-active');
@@ -481,7 +481,7 @@
         var b = clone.querySelector('.ts-svc-badge'); if (b) b.remove();
         name = clone.textContent.trim(); }
       return {
-        name: name,
+        name: svc.getAttribute('data-name-en') || name,
         badge: svc.querySelector('.ts-svc-badge') ? svc.querySelector('.ts-svc-badge').textContent.trim() : '',
         detail: (svc.querySelector('.ts-svc-detail') || {}).textContent.trim(),
         good: (svc.querySelector('.ts-svc-good') || {}).textContent.trim(),
@@ -573,7 +573,7 @@
 
     function select(i, openSheet) {
       var svc = services[i], d = dataOf(svc);
-      /* default duration: middle option (90 min massage), else first */
+      /* default duration: middle option (90 min treatment), else first */
       current = { name: d.name, options: d.options, fresha: d.fresha,
                   selected: d.options.length > 1 ? 1 : 0 };
       services.forEach(function (s, j) {
@@ -584,7 +584,7 @@
       if (pImg && d.imgSrc) { pImg.removeAttribute('srcset'); pImg.removeAttribute('sizes');
         pImg.loading = 'eager'; pImg.alt = d.imgAlt; pImg.src = d.imgSrc; }
       if (pBadge) pBadge.textContent = d.badge;
-      if (pName) pName.textContent = d.name;
+      if (pName) { pName.innerHTML = window.tsWrapTerm ? window.tsWrapTerm(d.name) : d.name; if (window.tsApplyTermLang) window.tsApplyTermLang(); }
       if (pDetail) pDetail.textContent = d.detail;
       if (pGood) pGood.textContent = d.good;
       if (pPromo) { pPromo.hidden = !d.promo;
@@ -639,6 +639,86 @@
       });
     });
 
-    select(0, false); /* default: first service (Aroma Massage), sheet closed on mobile */
+    select(0, false); /* default: first service (Aroma Treatment), sheet closed on mobile */
   });
+})();
+
+/* ===== v5.1: language-specific term — EN Treatment / VI Trị liệu / other Massage.
+   Owner instruction 2026-12-29: Vietnamese forced to "Trị liệu" (not GTranslate's
+   "Điều trị"); KO/JA/ZH/FR/RU/TH keep "Massage" for search-term recognition.
+   Spans are notranslate; language read from googtrans cookie / html lang. ===== */
+(function () {
+  'use strict';
+  function termLang() {
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+    if (m) {
+      var parts = decodeURIComponent(m[1]).split('/').filter(Boolean);
+      var target = parts[parts.length - 1];
+      if (target && target !== 'en') return target === 'vi' ? 'vi' : 'other';
+      if (target === 'en') return 'en';
+    }
+    var lang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+    if (lang.indexOf('vi') === 0) return 'vi';
+    if (lang.indexOf('en') === 0) return 'en';
+    return 'other';
+  }
+  function variants(en) {
+    var lower = en === en.toLowerCase();
+    return { en: en, vi: lower ? 'trị liệu' : 'Trị liệu', other: lower ? 'massage' : 'Massage' };
+  }
+  window.tsWrapTerm = function (text) {
+    return String(text).replace(/\b(Treatments|Treatment|treatments|treatment)\b/g, function (en) {
+      var v = variants(en);
+      return '<span class="ts-term notranslate" data-en="' + v.en + '" data-vi="' + v.vi +
+        '" data-other="' + v.other + '">' + v.en + '</span>';
+    });
+  };
+  /* Wrap the term in headings not already wrapped server-side. */
+  function wrapHeadings() {
+    document.querySelectorAll('h1, h2, h3').forEach(function (h) {
+      if (h.querySelector('.ts-term')) return;
+      var walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) {
+        if (/\b(Treatments|Treatment|treatments|treatment)\b/.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode);
+      }
+      nodes.forEach(function (node) {
+        var tmp = document.createElement('span');
+        tmp.innerHTML = window.tsWrapTerm(node.nodeValue);
+        node.parentNode.replaceChild(tmp, node);
+        while (tmp.firstChild) tmp.parentNode.insertBefore(tmp.firstChild, tmp);
+        tmp.remove();
+      });
+    });
+  }
+  /* Select options can't hold spans: swap text, keep English value for booking. */
+  function swapOptions(lang) {
+    document.querySelectorAll('select[name="service"] option').forEach(function (opt) {
+      if (!opt.dataset.en) { opt.dataset.en = opt.textContent.trim(); if (!opt.value || opt.value === opt.textContent.trim()) opt.value = opt.dataset.en; }
+      opt.textContent = opt.dataset.en.replace(/\b(Treatments|Treatment|treatments|treatment)\b/g, function (en) {
+        return variants(en)[lang];
+      });
+    });
+  }
+  var lastLang = null;
+  window.tsApplyTermLang = function () {
+    var lang = termLang();
+    document.querySelectorAll('.ts-term').forEach(function (span) {
+      var txt = span.getAttribute('data-' + lang) || span.getAttribute('data-en');
+      if (span.textContent !== txt) span.textContent = txt;
+    });
+    swapOptions(lang);
+    lastLang = lang;
+  };
+  function init() {
+    wrapHeadings();
+    window.tsApplyTermLang();
+    /* GTranslate switches: html lang/class mutation + cookie polling. */
+    new MutationObserver(function () {
+      if (termLang() !== lastLang) window.tsApplyTermLang();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'class'] });
+    setInterval(function () { if (termLang() !== lastLang) window.tsApplyTermLang(); }, 800);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
