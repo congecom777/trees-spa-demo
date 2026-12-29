@@ -380,6 +380,12 @@
         pBook = panel.querySelector('.ts-panel-book'),
         pClose = panel.querySelector('.ts-panel-close');
     var current = null; /* {name, options:[{dur,price}], selected:index} */
+    var panelFallbackImg = pImg ? (pImg.getAttribute('src') || '') : '';
+    if (pImg) { pImg.removeAttribute('srcset'); pImg.removeAttribute('sizes');
+      pImg.loading = 'eager';
+      pImg.addEventListener('error', function () {
+        if (panelFallbackImg && pImg.src !== panelFallbackImg) pImg.src = panelFallbackImg;
+      }); }
 
     function parsePrices(text) {
       var out = [], re = /(\d+)\s*min\s*([\d,]+)/g, m;
@@ -388,12 +394,16 @@
     }
     function dataOf(svc) {
       var img = svc.querySelector('.ts-svc-img img');
+      var nameEl = svc.querySelector('.ts-svc-name'), name = '';
+      if (nameEl) { var clone = nameEl.cloneNode(true);
+        var b = clone.querySelector('.ts-svc-badge'); if (b) b.remove();
+        name = clone.textContent.trim(); }
       return {
-        name: (svc.querySelector('.ts-svc-name') || {}).textContent.trim(),
+        name: name,
         badge: svc.querySelector('.ts-svc-badge') ? svc.querySelector('.ts-svc-badge').textContent.trim() : '',
         detail: (svc.querySelector('.ts-svc-detail') || {}).textContent.trim(),
         good: (svc.querySelector('.ts-svc-good') || {}).textContent.trim(),
-        imgSrc: img ? (img.currentSrc || img.src) : '', imgAlt: img ? img.alt : '',
+        imgSrc: img ? (img.getAttribute('src') || img.src) : '', imgAlt: img ? img.alt : '',
         options: parsePrices((svc.querySelector('.ts-svc-prices') || {}).textContent)
       };
     }
@@ -401,6 +411,16 @@
     /* Row right side: duration range + from-price + USD (derived from editable prices) */
     services.forEach(function (svc, i) {
       var d = dataOf(svc);
+      var nameEl = svc.querySelector('.ts-svc-name'),
+          badgeEl = svc.querySelector('.ts-svc-badge'),
+          descEl = svc.querySelector('.ts-svc-desc');
+      if (nameEl && !svc.querySelector('.ts-svc-main')) {
+        var main = document.createElement('div'); main.className = 'ts-svc-main';
+        nameEl.parentNode.insertBefore(main, nameEl);
+        main.appendChild(nameEl);
+        if (badgeEl) nameEl.appendChild(badgeEl);
+        if (descEl) main.appendChild(descEl);
+      }
       svc.setAttribute('role', 'option');
       svc.setAttribute('tabindex', i === 0 ? '0' : '-1');
       svc.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
@@ -469,7 +489,8 @@
         s.setAttribute('aria-selected', j === i ? 'true' : 'false');
         s.setAttribute('tabindex', j === i ? '0' : '-1');
       });
-      if (pImg && d.imgSrc) { pImg.src = d.imgSrc; pImg.alt = d.imgAlt; }
+      if (pImg && d.imgSrc) { pImg.removeAttribute('srcset'); pImg.removeAttribute('sizes');
+        pImg.loading = 'eager'; pImg.alt = d.imgAlt; pImg.src = d.imgSrc; }
       if (pBadge) pBadge.textContent = d.badge;
       if (pName) pName.textContent = d.name;
       if (pDetail) pDetail.textContent = d.detail;
