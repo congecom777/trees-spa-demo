@@ -349,7 +349,7 @@
     freshaBtn.style.display = 'none';
     status.textContent = '';
     var succ = form.querySelector('.ts-drawer-success');
-    succ.querySelector('.ts-success-num').textContent = confirmation;
+    succ.querySelector('.ts-success-num').textContent = '#' + confirmation;
     succ.querySelector('.ts-success-summary').textContent = summaryText;
     succ.querySelector('.ts-success-note').textContent = demo
       ? 'DEMO version: this confirmation number is for preview only — no email was sent. On the real website your booking is emailed to Trees Spa instantly. To book now, use WhatsApp, email or Fresha below.'
@@ -387,8 +387,7 @@
     var v = formVals();
     var submitBtn = form.querySelector('.ts-drawer-submit');
     if (window.TS_DEMO) {
-      var demoNum = 'TS-' + v.date.replace(/-/g, '') + '-' +
-        String(Math.floor(1000 + Math.random() * 9000));
+      var demoNum = 'TS' + String(Math.floor(100000 + Math.random() * 900000));
       showSuccess(demoNum, current.service + ' · ' + current.duration + ' · ' +
         v.date + ' ' + v.time + ' · ' + v.guests + ' guest(s)', true);
       return;
