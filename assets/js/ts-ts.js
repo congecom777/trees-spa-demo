@@ -225,13 +225,32 @@
   if (!drawer) return;
   var summary = drawer.querySelector('.ts-drawer-summary'), form = drawer.querySelector('.ts-drawer-form'),
       status = drawer.querySelector('.ts-drawer-status'), closeBtn = drawer.querySelector('.ts-drawer-close');
-  var current = { service: '', duration: '', price: '' };
+  var current = { service: '', duration: '', price: '', fresha: '' };
+  var freshaBtn = document.createElement('a');
+  freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
+  freshaBtn.textContent = 'or book instantly on Fresha';
+  form.appendChild(freshaBtn);
   var dateInput = form.querySelector('[name=booking-date]');
   dateInput.min = new Date().toISOString().slice(0, 10); dateInput.value = dateInput.min;
   var lastFocus = null;
 
-  function openDrawer(service, duration, price) {
-    current = { service: service || 'Treatment', duration: duration || '', price: price || '' };
+  function openDrawer(service, duration, price, fresha) {
+    current = { service: service || 'Treatment', duration: duration || '', price: price || '',
+                fresha: fresha || window.TS_FRESHA_URL || '' };
+    freshaBtn.href = current.fresha || '#';
+    var mins = parseInt(current.duration, 10) || 60;
+    var cfg = window.TS_BOOK || { openHour: 9, closeHour: 22, slotMinutes: 30 };
+    var timeSel = form.querySelector('[name=booking-time]');
+    timeSel.innerHTML = '';
+    for (var t = cfg.openHour * 60; t + mins <= cfg.closeHour * 60; t += cfg.slotMinutes) {
+      var hh = String(Math.floor(t / 60)).padStart(2, '0'), mm = String(t % 60).padStart(2, '0');
+      var opt = document.createElement('option'); opt.value = hh + ':' + mm;
+      opt.textContent = hh + ':' + mm; if (opt.value === '10:00') opt.selected = true;
+      timeSel.appendChild(opt);
+    }
+    form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-wa,.ts-drawer-alt')
+      .forEach(function (el) { el.style.display = ''; });
+    var succ = form.querySelector('.ts-drawer-success'); if (succ) succ.hidden = true;
     summary.innerHTML = '';
     var strong = document.createElement('strong'); strong.textContent = current.service;
     summary.appendChild(strong);
@@ -240,7 +259,7 @@
     summary.appendChild(line);
     if (current.price) {
       summary.appendChild(document.createElement('br'));
-      var p = document.createElement('span'); p.className = 'ts-drawer-price'; p.textContent = current.price;
+      var p = document.createElement('span'); p.className = 'ts-drawer-price notranslate'; p.textContent = current.price;
       summary.appendChild(p);
     }
     status.textContent = '';
@@ -316,35 +335,93 @@
              date: form['booking-date'].value, time: form['booking-time'].value,
              guests: form.guests.value, note: form['your-note'].value.trim() };
   }
-  form.addEventListener('submit', function (e) {
-    e.preventDefault(); var v = formVals();
-    var msg = 'Hello Trees Spa! I would like to book: ' + current.service +
+  function waMessage(v, confirmation) {
+    return 'Hello Trees Spa! I would like to book: ' + current.service +
       (current.duration ? ' (' + current.duration + ')' : '') +
       (current.price ? ' – ' + current.price : '') + ' on ' + v.date + ' at ' + v.time +
       ' for ' + v.guests + ' guest(s). Name: ' + v.name + ', Phone: ' + v.phone +
+      (confirmation ? '. Confirmation: ' + confirmation : '') +
       (v.note ? '. Note: ' + v.note : '') + '. Please confirm. Thank you!';
-    window.open('https://wa.me/84888343779?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    status.textContent = 'Opening WhatsApp with your booking details…';
-  });
-  drawer.querySelector('.ts-drawer-send').addEventListener('click', function () {
+  }
+  function showSuccess(confirmation, summaryText, demo) {
+    form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-wa,.ts-drawer-alt')
+      .forEach(function (el) { el.style.display = 'none'; });
+    freshaBtn.style.display = 'none';
+    status.textContent = '';
+    var succ = form.querySelector('.ts-drawer-success');
+    succ.querySelector('.ts-success-num').textContent = confirmation;
+    succ.querySelector('.ts-success-summary').textContent = summaryText;
+    succ.querySelector('.ts-success-note').textContent = demo
+      ? 'DEMO version: this confirmation number is for preview only — no email was sent. On the real website your booking is emailed to Trees Spa instantly. To book now, use WhatsApp, email or Fresha below.'
+      : 'This is a booking request — Trees Spa will confirm shortly by phone/WhatsApp or email. Please keep your confirmation number.';
+    var v = formVals();
+    var links = succ.querySelector('.ts-success-links');
+    links.innerHTML = '';
+    var wa = document.createElement('a');
+    wa.href = 'https://wa.me/84888343779?text=' + encodeURIComponent(waMessage(v, confirmation));
+    wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Message us on WhatsApp';
+    links.appendChild(wa);
+    if (current.fresha) {
+      var fr = document.createElement('a');
+      fr.href = current.fresha; fr.target = '_blank'; fr.rel = 'noopener';
+      fr.textContent = 'or book instantly on Fresha';
+      links.appendChild(fr);
+    }
+    if (demo) {
+      var mail = document.createElement('a');
+      mail.href = 'mailto:treesspa@gmail.com?subject=' +
+        encodeURIComponent('[Trees Spa Booking] ' + confirmation + ' — ' + current.service) +
+        '&body=' + encodeURIComponent(waMessage(v, confirmation));
+      mail.textContent = 'Email Trees Spa';
+      links.appendChild(mail);
+    }
+    succ.hidden = false;
+    succ.scrollIntoView({ block: 'center' });
+  }
+  /* Primary: own booking engine (confirmation number + email to the spa). */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
     if (!form.reportValidity()) return;
-    var v = formVals(); status.textContent = 'Sending booking request…';
+    var v = formVals();
+    var submitBtn = form.querySelector('.ts-drawer-submit');
+    if (window.TS_DEMO) {
+      var demoNum = 'TS-' + v.date.replace(/-/g, '') + '-' +
+        String(Math.floor(1000 + Math.random() * 9000));
+      showSuccess(demoNum, current.service + ' · ' + current.duration + ' · ' +
+        v.date + ' ' + v.time + ' · ' + v.guests + ' guest(s)', true);
+      return;
+    }
+    var cfg = window.TS_BOOK || {};
+    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please use WhatsApp below.'; return; }
+    submitBtn.disabled = true; status.textContent = 'Sending booking request…';
     var data = new FormData();
-    data.append('_wpcf7', '4'); data.append('_wpcf7_version', '6.2.7');
-    data.append('_wpcf7_locale', 'en_US'); data.append('_wpcf7_unit_tag', 'wpcf7-f4-o1');
-    data.append('_wpcf7_container_post', '21');
-    data.append('your-name', v.name); data.append('your-phone', v.phone); data.append('your-email', '');
-    data.append('service', current.service); data.append('duration', current.duration || '60 min');
+    data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
+    data.append('service', current.service); data.append('duration', current.duration);
+    data.append('price', current.price);
+    data.append('your-name', v.name); data.append('your-phone', v.phone);
+    data.append('your-email', form['your-email'] ? form['your-email'].value.trim() : '');
     data.append('booking-date', v.date); data.append('booking-time', v.time);
-    data.append('guests', v.guests); data.append('your-note', (current.price ? 'Price: ' + current.price + '. ' : '') + v.note);
-    fetch('/wp-json/contact-form-7/v1/contact-forms/4/feedback', { method: 'POST', body: data })
+    data.append('guests', v.guests); data.append('your-note', v.note);
+    data.append('ts-website', form['ts-website'] ? form['ts-website'].value : '');
+    fetch(cfg.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        status.textContent = res.status === 'mail_sent'
-          ? 'Booking request sent! We will confirm shortly. Cảm ơn bạn!'
-          : (res.message || 'Could not send by email just now.') + ' Or tap “Confirm on WhatsApp”.';
+        submitBtn.disabled = false;
+        if (res && res.success) showSuccess(res.data.confirmation, res.data.summary, false);
+        else status.textContent = (res && res.data && res.data.message) ||
+          'Could not send your booking — please use WhatsApp below.';
       })
-      .catch(function () { status.textContent = 'Could not send by email — please tap “Confirm on WhatsApp” instead.'; });
+      .catch(function () {
+        submitBtn.disabled = false;
+        status.textContent = 'Could not send your booking — please use WhatsApp below.';
+      });
+  });
+  /* Secondary: WhatsApp */
+  form.querySelector('.ts-drawer-wa').addEventListener('click', function () {
+    if (!form.reportValidity()) return;
+    window.open('https://wa.me/84888343779?text=' + encodeURIComponent(waMessage(formVals(), '')),
+      '_blank', 'noopener');
+    status.textContent = 'Opening WhatsApp with your booking details…';
   });
 })();
 
@@ -355,11 +432,11 @@
    now) opens the booking drawer prefilled. Mobile: panel = bottom sheet. */
 (function () {
   'use strict';
-  var RATE = 25000;
-  function usd(vnd) { return '~$' + Math.max(1, Math.round(vnd / RATE)); }
   function fmt(vnd) { return vnd.toLocaleString('en-US'); }
 
   document.querySelectorAll('.ts-menu2').forEach(function (menu) {
+    var RATE = parseInt(menu.getAttribute('data-usd-rate'), 10) || 25000;
+    function usd(vnd) { return '~$' + Math.max(1, Math.round(vnd / RATE)); }
     var list = menu.querySelector('.ts-menu2-list'),
         panel = menu.querySelector('.ts-panel'),
         services = Array.prototype.slice.call(menu.querySelectorAll('.ts-svc'));
@@ -378,6 +455,10 @@
         pGood = panel.querySelector('.ts-panel-good'),
         pChips = panel.querySelector('.ts-panel-chips'),
         pBook = panel.querySelector('.ts-panel-book'),
+        pFresha = panel.querySelector('.ts-panel-fresha'),
+        pPromo = panel.querySelector('.ts-panel-promo'),
+        pCouple = panel.querySelector('.ts-panel-couple'),
+        pVideo = panel.querySelector('.ts-panel-video'),
         pClose = panel.querySelector('.ts-panel-close');
     var current = null; /* {name, options:[{dur,price}], selected:index} */
     var panelFallbackImg = pImg ? (pImg.getAttribute('src') || '') : '';
@@ -404,7 +485,11 @@
         detail: (svc.querySelector('.ts-svc-detail') || {}).textContent.trim(),
         good: (svc.querySelector('.ts-svc-good') || {}).textContent.trim(),
         imgSrc: img ? (img.getAttribute('src') || img.src) : '', imgAlt: img ? img.alt : '',
-        options: parsePrices((svc.querySelector('.ts-svc-prices') || {}).textContent)
+        options: parsePrices((svc.querySelector('.ts-svc-prices') || {}).textContent),
+        promo: svc.getAttribute('data-promo') || '',
+        couple: svc.getAttribute('data-couple') || '',
+        video: svc.getAttribute('data-video') || '',
+        fresha: svc.getAttribute('data-fresha') || ''
       };
     }
 
@@ -426,7 +511,7 @@
       svc.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
       svc.setAttribute('aria-label', d.name + (d.options.length
         ? ', from ' + fmt(d.options[0].price) + ' VND' : ''));
-      if (d.options.length) {
+      if (d.options.length && !svc.querySelector('.ts-svc-from')) {
         var from = document.createElement('div'); from.className = 'ts-svc-from';
         var durs = d.options.map(function (o) { return parseInt(o.dur, 10); });
         var durLabel = durs.length > 1 ? Math.min.apply(null, durs) + '–' + Math.max.apply(null, durs) + ' min'
@@ -437,15 +522,21 @@
         from.querySelector('.ts-from-usd').textContent = usd(d.options[0].price) + ' USD';
         svc.appendChild(from);
       }
-      var arrow = document.createElement('span');
-      arrow.className = 'ts-svc-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '›';
-      svc.appendChild(arrow);
+      if (!svc.querySelector('.ts-svc-arrow')) {
+        var arrow = document.createElement('span');
+        arrow.className = 'ts-svc-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '›';
+        svc.appendChild(arrow);
+      }
       svc.addEventListener('click', function () { select(i, true); });
       svc.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i, true); }
         else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
-          var next = (i + (e.key === 'ArrowDown' ? 1 : -1) + services.length) % services.length;
+          var step = e.key === 'ArrowDown' ? 1 : -1, next = i;
+          for (var k = 0; k < services.length; k++) {
+            next = (next + step + services.length) % services.length;
+            if (!services[next].hidden) break;
+          }
           services[next].focus(); select(next, false);
         }
       });
@@ -473,7 +564,7 @@
       var o = option || current.options[current.selected] || current.options[0];
       if (!o) return;
       closeSheet();
-      if (window.TreesSpaBook) window.TreesSpaBook(current.name, o.dur, fmt(o.price) + ' VND');
+      if (window.TreesSpaBook) window.TreesSpaBook(current.name, o.dur, fmt(o.price) + ' VND', current.fresha);
       else window.location.href = '/contact-us/?service=' + encodeURIComponent(current.name) +
         '&duration=' + encodeURIComponent(o.dur) + '#booking';
     }
@@ -482,7 +573,7 @@
     function select(i, openSheet) {
       var svc = services[i], d = dataOf(svc);
       /* default duration: middle option (90 min massage), else first */
-      current = { name: d.name, options: d.options,
+      current = { name: d.name, options: d.options, fresha: d.fresha,
                   selected: d.options.length > 1 ? 1 : 0 };
       services.forEach(function (s, j) {
         s.classList.toggle('ts-selected', j === i);
@@ -495,6 +586,13 @@
       if (pName) pName.textContent = d.name;
       if (pDetail) pDetail.textContent = d.detail;
       if (pGood) pGood.textContent = d.good;
+      if (pPromo) { pPromo.hidden = !d.promo;
+        pPromo.textContent = d.promo ? 'Promotion: ' + d.promo + '₫' : ''; }
+      if (pCouple) { pCouple.hidden = !d.couple;
+        pCouple.textContent = d.couple ? 'Couple price: ' + d.couple + '₫' : ''; }
+      if (pVideo) { pVideo.hidden = !d.video;
+        var va = pVideo.querySelector('a'); if (va && d.video) va.href = d.video; }
+      if (pFresha) { pFresha.hidden = !d.fresha; if (d.fresha) pFresha.href = d.fresha; }
       renderChips();
       panel.classList.remove('ts-panel-flash'); void panel.offsetWidth;
       panel.classList.add('ts-panel-flash');
@@ -515,6 +613,29 @@
     backdrop.addEventListener('click', closeSheet);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeSheet();
+    });
+
+    /* Category filter chips (Herbal-style): instant filter, panel follows. */
+    menu.querySelectorAll('.ts-filter-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var f = chip.getAttribute('data-filter');
+        menu.querySelectorAll('.ts-filter-chip').forEach(function (c) {
+          var on = c === chip;
+          c.classList.toggle('ts-active', on);
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        services.forEach(function (svc) {
+          svc.hidden = f !== 'all' && svc.getAttribute('data-cat') !== f;
+        });
+        menu.querySelectorAll('.ts-cat').forEach(function (h) {
+          h.hidden = f !== 'all' && h.getAttribute('data-cat') !== f;
+        });
+        var sel = menu.querySelector('.ts-svc.ts-selected');
+        if (!sel || sel.hidden) {
+          var firstVisible = services.filter(function (svc) { return !svc.hidden; })[0];
+          if (firstVisible) select(services.indexOf(firstVisible), false);
+        }
+      });
     });
 
     select(0, false); /* default: first service (Aroma Massage), sheet closed on mobile */

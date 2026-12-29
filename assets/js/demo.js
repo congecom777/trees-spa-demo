@@ -1,14 +1,8 @@
-// Demo-only: email forms cannot send on static hosting -> route to WhatsApp
+// Demo-only: no server on GitHub Pages. Booking drawer generates a DEMO
+// confirmation number client-side (labelled demo, WhatsApp/email/Fresha links);
+// on WordPress hosting the real engine emails treesspa@gmail.com.
+window.TS_DEMO = true;
 document.addEventListener('DOMContentLoaded', function () {
-  var send = document.querySelector('.ts-drawer-send');
-  if (send) {
-    send.textContent = 'Send by email (demo — please use WhatsApp)';
-    send.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      var st = document.querySelector('.ts-drawer-status');
-      if (st) st.textContent = 'This is a demo, so email booking is off — please tap \u201cConfirm on WhatsApp\u201d above.';
-    }, true);
-  }
   document.querySelectorAll('form.wpcf7-form').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault(); e.stopImmediatePropagation();

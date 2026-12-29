@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 4.1.0
+Version: 5.0.0
 Text Domain: kadence-child
 */
 :root{
@@ -545,3 +545,100 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .ts-svc-from .ts-from-price{display:block;font-size:14px;}
   .ts-svc-from .ts-from-usd{display:block;font-size:11px;margin-left:0;line-height:1.3;}
 }
+
+/* ===== v5: ultra-compact menu + category filters (Herbal density) ts-menu-ultra-v5 ===== */
+.ts-menu5{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.88fr);gap:32px;align-items:start;text-align:left;}
+.ts-menu5 .ts-menu2-list,.ts-menu5 .ts-menu2-side{min-width:0;}
+.entry-content .ts-menu5 p.ts-menu2-hint{font-size:12.5px;margin:0 0 8px;line-height:1.45;}
+.ts-menu-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;}
+.ts-filter-chip{font-family:"Jost",sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.04em;background:#fff;border:1.5px solid #d8cba6;color:var(--ts-green-dark);border-radius:999px;padding:5px 14px;cursor:pointer;transition:all .2s;line-height:1.35;}
+.ts-filter-chip:hover{border-color:var(--ts-gold);color:#96742f;}
+.ts-filter-chip.ts-active{background:linear-gradient(135deg,var(--ts-green),var(--ts-green-dark));border-color:var(--ts-green);color:#fff;}
+.ts-filter-chip:focus-visible{outline:3px solid rgba(198,161,91,.65);outline-offset:2px;}
+.entry-content .ts-menu5 h3.ts-cat{font-size:11.5px;letter-spacing:.16em;margin:14px 0 0;padding-bottom:4px;}
+.entry-content .ts-menu5 h3.ts-cat:first-of-type{margin-top:4px;}
+.ts-menu5 .ts-svc{padding:7px 10px;margin:0 -10px;column-gap:10px;border-radius:8px;}
+.entry-content .ts-menu5 .ts-svc .ts-svc-name{font-size:15.5px;line-height:1.25;}
+.entry-content .ts-menu5 .ts-svc .ts-svc-badge{font-size:9px;padding:1px 7px;margin-left:7px;}
+.entry-content .ts-menu5 .ts-svc .ts-svc-desc{font-size:12.5px;line-height:1.3;margin-top:1px;}
+.ts-menu5 .ts-svc-from .ts-from-dur{font-size:10.5px;line-height:1.25;}
+.ts-menu5 .ts-svc-from .ts-from-price{font-size:14.5px;line-height:1.3;}
+.ts-menu5 .ts-svc-from .ts-from-usd{font-size:11.5px;}
+.ts-menu5 .ts-svc-arrow{font-size:15px;}
+.ts-menu5 .ts-svc[hidden],.ts-menu5 .ts-cat[hidden]{display:none !important;}
+/* Compact panel v5 */
+.ts-menu5 .ts-panel-img img{height:150px;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-badge{margin:13px 18px 0;}
+.entry-content .ts-menu5 .ts-panel h3.ts-panel-name{font-size:23px;margin:5px 18px 0;}
+.entry-content .ts-menu5 .ts-panel p{margin-left:18px;margin-right:18px;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-detail{margin-top:7px;font-size:14px;line-height:1.5;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-good{margin-top:6px;font-size:13.5px;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-tap{margin:12px 18px 7px;}
+.ts-menu5 .ts-panel-chips{margin:0 18px;gap:7px;}
+.ts-menu5 .ts-price-chip{padding:7px 6px;border-radius:11px;}
+.ts-menu5 .ts-chip-price{font-size:15px;}
+.ts-panel-fresha{display:block;width:calc(100% - 36px);margin:13px 18px 0;box-sizing:border-box;text-align:center;background:linear-gradient(135deg,var(--ts-gold),#b08a45);color:#fff !important;text-decoration:none;border-radius:999px;padding:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:13.5px;box-shadow:0 12px 28px rgba(176,138,69,.35);transition:transform .25s;}
+.ts-panel-fresha:hover{transform:translateY(-2px);color:#fff !important;}
+.ts-panel-fresha[hidden]{display:none;}
+.ts-menu5 .ts-panel-book{width:calc(100% - 36px);margin:9px 18px 0;padding:11px;background:#1faa55;box-shadow:0 10px 24px rgba(31,170,85,.3);font-size:13px;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-note{margin:9px 18px 15px;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-promo{margin-top:8px;font-weight:700;color:#96742f;font-size:14px;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-couple{margin-top:4px;font-size:13.5px;color:#4c5a51;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-video{margin-top:6px;font-size:13.5px;}
+.ts-panel-promo[hidden],.ts-panel-couple[hidden],.ts-panel-video[hidden]{display:none;}
+/* Drawer: Fresha primary, WhatsApp secondary */
+.ts-drawer-fresha{display:block;text-align:center;background:linear-gradient(135deg,var(--ts-gold),#b08a45);color:#fff !important;text-decoration:none;border-radius:999px;padding:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:14px;box-shadow:0 12px 28px rgba(176,138,69,.35);margin-bottom:10px;}
+.ts-drawer-fresha:hover{color:#fff !important;}
+/* Globe language selector in topbar */
+.ts-topbar-lang{display:flex;align-items:center;}
+.ts-topbar .gt_switcher_wrapper{font-size:13.5px;}
+@media(max-width:900px){
+  .ts-menu5{grid-template-columns:minmax(0,1fr);gap:0;}
+  .ts-menu5 .ts-svc{margin:0 -8px;padding:7px 8px;column-gap:8px;}
+  .entry-content .ts-menu5 .ts-svc .ts-svc-name{font-size:15px;}
+  .entry-content .ts-menu5 .ts-svc .ts-svc-desc{font-size:12px;}
+  .ts-menu5 .ts-svc-from .ts-from-dur{display:inline;font-size:10px;}
+  .ts-menu5 .ts-svc-from .ts-from-price{display:block;font-size:14px;line-height:1.3;}
+  .ts-menu5 .ts-svc-from .ts-from-usd{display:inline;font-size:11px;margin-left:0;}
+  .ts-filter-chip{padding:5px 12px;font-size:12px;}
+  .ts-menu5 .ts-panel-img img{height:140px;}
+  .entry-content .ts-menu5 .ts-panel p.ts-panel-note{margin-bottom:calc(15px + env(safe-area-inset-bottom));}
+}
+/* v5 density tune: rows ~54px desktop / ~56px mobile */
+.ts-menu5 .ts-svc{padding:6px 10px;row-gap:0;}
+.entry-content .ts-menu5 .ts-svc .ts-svc-name{line-height:1.2;}
+.entry-content .ts-menu5 .ts-svc .ts-svc-desc{line-height:1.25;}
+@media(max-width:900px){
+  .ts-menu5 .ts-svc{padding:6px 8px;}
+  .ts-menu5 .ts-svc-from .ts-from-dur{display:block;}
+  .ts-menu5 .ts-svc-from .ts-from-price{display:inline;}
+  .ts-menu5 .ts-svc-from .ts-from-usd{display:inline;margin-left:4px;}
+}
+.ts-menu5 .ts-svc{padding-top:5px;padding-bottom:5px;}
+.entry-content .ts-menu5 h3.ts-cat{margin-top:9px;}
+@media(max-width:900px){
+  .entry-content .ts-menu5 .ts-svc .ts-svc-name{font-size:14.5px;white-space:nowrap;}
+  .entry-content .ts-menu5 .ts-svc .ts-svc-badge{font-size:8px;padding:1px 5px;margin-left:5px;letter-spacing:.06em;}
+  .ts-menu5 .ts-svc-from .ts-from-price{font-size:13.5px;}
+  .ts-menu5 .ts-svc-from .ts-from-dur{font-size:9.5px;}
+  .ts-menu5 .ts-svc-from .ts-from-usd{font-size:10.5px;}
+}
+
+/* ===== v5 booking engine: own engine primary, Fresha/WhatsApp secondary ===== */
+.ts-honeypot{position:absolute !important;left:-9999px !important;width:1px !important;height:1px !important;opacity:0;}
+.ts-menu5 .ts-panel-book{background:linear-gradient(135deg,var(--ts-gold),#b08a45);box-shadow:0 12px 28px rgba(176,138,69,.35);margin-top:13px;padding:13px;font-size:13.5px;}
+.ts-panel-fresha{background:transparent;color:var(--ts-green) !important;border:2px solid var(--ts-green);box-shadow:none;margin-top:9px;padding:10px;font-size:12.5px;}
+.ts-panel-fresha:hover{background:var(--ts-green);color:#fff !important;transform:none;}
+.ts-drawer-submit{width:100%;background:linear-gradient(135deg,var(--ts-gold),#b08a45);color:#fff;border:none;border-radius:999px;padding:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-size:14px;cursor:pointer;box-shadow:0 12px 28px rgba(176,138,69,.35);}
+.ts-drawer-submit:disabled{opacity:.6;cursor:wait;}
+.ts-drawer-wa{margin-top:10px;}
+.ts-drawer-fresha{background:transparent;color:var(--ts-green) !important;border:2px solid var(--ts-green);box-shadow:none;padding:12px;font-size:13px;margin:10px 0 0;}
+.ts-drawer-fresha:hover{background:var(--ts-green);color:#fff !important;}
+.ts-drawer-success{text-align:center;background:var(--ts-cream);border:1.5px dashed var(--ts-gold);border-radius:18px;padding:26px 20px;margin-top:6px;}
+.ts-success-check{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:#1faa55;color:#fff;font-size:30px;line-height:56px;}
+.ts-success-title{font-family:"Playfair Display",Georgia,serif;font-size:25px;color:var(--ts-green-dark);margin:0 0 12px;}
+.ts-success-label{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#96742f;margin:0;}
+.ts-success-num{font-size:30px;font-weight:700;letter-spacing:.04em;color:var(--ts-green-dark);margin:4px 0 10px;}
+.ts-success-summary{font-size:15.5px;color:#43534a;margin:0 0 10px;}
+.ts-success-note{font-size:14px;color:#5a6b60;margin:0 0 14px;}
+.ts-success-links a{display:inline-block;margin:0 6px 8px;font-weight:700;font-size:13.5px;}
