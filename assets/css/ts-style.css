@@ -644,3 +644,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-success-links a{display:inline-block;margin:0 6px 8px;font-weight:700;font-size:13.5px;}
 .ts-success-links a.ts-success-wa{display:block;background:#1faa55;color:#fff !important;text-decoration:none;border-radius:999px;padding:15px;margin:0 0 12px;font-size:15px;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 12px 28px rgba(31,170,85,.32);}
 .ts-success-links a.ts-success-wa:hover{background:#178a45;}
+
+/* v5.1 Book Now hierarchy: primary = Fresha, secondary = own booking engine */
+.ts-panel-book{text-align:center;text-decoration:none;box-sizing:border-box;}
+.ts-panel-request{display:block;width:calc(100% - 36px);margin:9px 18px 0;background:transparent;color:var(--ts-green);border:2px solid var(--ts-green);border-radius:999px;padding:10px;font-family:"Jost",sans-serif;font-weight:700;letter-spacing:.04em;font-size:12.5px;cursor:pointer;transition:background .25s,color .25s;}
+.ts-panel-request:hover{background:var(--ts-green);color:#fff;}
+.ts-qb-booknow{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}

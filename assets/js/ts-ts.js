@@ -59,11 +59,10 @@
   function num(s) { var m = (s || '').replace(/,/g, '').match(/\d{5,}/); return m ? parseInt(m[0], 10) : 0; }
   var SERVICE_MAP = { 'Back, Neck & Shoulder': 'Back / Neck / Shoulder', 'Hairwash Ritual': 'Hairwash', 'Spa Packages': 'Not sure yet' };
   function svcName(n) { return SERVICE_MAP[n] || n; }
-  function bookUrl(service, duration) {
-    var q = '?service=' + encodeURIComponent(svcName(service));
-    if (duration) q += '&duration=' + encodeURIComponent(duration);
-    return '/contact-us/' + q + '#booking';
-  }
+  /* Owner 2026-12-29: primary Book Now buttons go to Fresha (new tab).
+     Own booking engine stays on price chips + "or request booking" links. */
+  var FRESHA_URL = window.TS_FRESHA_URL || 'https://www.fresha.com/a/trees-spa-da-nang-301-duong-dinh-nghe-da-nang-301-duong-dinh-nghe-f9sa5cux/booking?menu=true&dppub=true';
+  function bookUrl(service, duration) { return FRESHA_URL; }
 
   /* --- Service cards: USD approx, preselected Book link, duration chips --- */
   document.querySelectorAll('.ts-svc-card').forEach(function (card) {
@@ -77,7 +76,7 @@
       var chips = document.createElement('div'); chips.className = 'ts-dur-chips';
       chips.setAttribute('aria-label', 'Book ' + title + ' by duration');
       [60, 90, 120].forEach(function (d) {
-        var a = document.createElement('a'); a.href = bookUrl(title, d + ' min');
+        var a = document.createElement('a'); a.href = bookUrl(title, d + ' min'); a.target = '_blank'; a.rel = 'noopener';
         a.textContent = d + ' min'; chips.appendChild(a);
       });
       var body = card.querySelector('.ts-svc-body') || card;
@@ -103,7 +102,7 @@
     priceEl.appendChild(usdEl);
     var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
     var firstDur = Object.keys(prices)[0];
-    book.href = bookUrl(name, firstDur ? firstDur + ' min' : '');
+    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = 'Book Now';
     book.setAttribute('aria-label', 'Book ' + name);
     priceEl.appendChild(book);
     if (Object.keys(prices).length >= 3) massageItems.push({ item: item, name: name, prices: prices, priceEl: priceEl, usdEl: usdEl, book: book, small: small });
@@ -145,12 +144,7 @@
       return { service: form.service.value, duration: form.duration.value, date: form.date.value,
                time: form.time.value, guests: form.guests.value };
     }
-    form.addEventListener('submit', function (e) {
-      e.preventDefault(); var v = vals();
-      var msg = 'Hello Trees Spa! I would like to book: ' + v.service + ' (' + v.duration + ') on ' +
-        v.date + ' at ' + v.time + ' for ' + v.guests + ' guest(s). Please confirm. Thank you!';
-      window.open('https://wa.me/84888343779?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    });
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.querySelector('.ts-qb-form').addEventListener('click', function () {
       var v = vals();
       window.location.href = '/contact-us/?' + new URLSearchParams(v).toString() + '#booking';
@@ -302,16 +296,8 @@
       });
     });
   }
-  /* Menu items (Herbal-style menu: book right on the item, current duration/price) */
-  intercept('.ts-mi-book', function (a) {
-    var item = a.closest('.ts-menu-item'); if (!item) return null;
-    var url = new URL(a.href, window.location.href);
-    return { service: item.querySelector('.ts-mi-name').textContent.trim(),
-             duration: url.searchParams.get('duration') || '',
-             price: priceText(item.querySelector('.ts-mi-price')) };
-  });
   /* Duration chips + Book links on service cards */
-  intercept('.ts-dur-chips a, .ts-svc-card .ts-book-link a', function (a) {
+  intercept('.ts-dur-chips a', function (a) {
     var card = a.closest('.ts-svc-card'); if (!card) return null;
     var url = new URL(a.href, window.location.href);
     var duration = url.searchParams.get('duration') || '';
@@ -320,14 +306,6 @@
     if (duration && price.indexOf('550,000') === 0 && massage[duration]) price = massage[duration];
     return { service: url.searchParams.get('service') || card.querySelector('h3').textContent.trim(),
              duration: duration, price: price };
-  });
-  /* Ritual Book buttons */
-  intercept('.ts-ritual-book a', function (a) {
-    var r = a.closest('.ts-ritual'); if (!r) return null;
-    var priceEl = r.querySelector('.ts-ritual-price');
-    var m = priceEl ? priceEl.textContent.match(/(\d+)\s*Minutes/i) : null;
-    return { service: a.dataset.service || r.querySelector('h3').textContent.trim(),
-             duration: m ? m[1] + ' min' : '', price: priceText(priceEl) };
   });
 
   function formVals() {
@@ -456,7 +434,7 @@
         pGood = panel.querySelector('.ts-panel-good'),
         pChips = panel.querySelector('.ts-panel-chips'),
         pBook = panel.querySelector('.ts-panel-book'),
-        pFresha = panel.querySelector('.ts-panel-fresha'),
+        pRequest = panel.querySelector('.ts-panel-request'),
         pPromo = panel.querySelector('.ts-panel-promo'),
         pCouple = panel.querySelector('.ts-panel-couple'),
         pVideo = panel.querySelector('.ts-panel-video'),
@@ -569,7 +547,7 @@
       else window.location.href = '/contact-us/?service=' + encodeURIComponent(current.name) +
         '&duration=' + encodeURIComponent(o.dur) + '#booking';
     }
-    if (pBook) pBook.addEventListener('click', function () { book(); });
+    if (pRequest) pRequest.addEventListener('click', function () { book(); });
 
     function select(i, openSheet) {
       var svc = services[i], d = dataOf(svc);
@@ -593,7 +571,7 @@
         pCouple.textContent = d.couple ? 'Couple price: ' + d.couple + '₫' : ''; }
       if (pVideo) { pVideo.hidden = !d.video;
         var va = pVideo.querySelector('a'); if (va && d.video) va.href = d.video; }
-      if (pFresha) { pFresha.hidden = !d.fresha; if (d.fresha) pFresha.href = d.fresha; }
+      if (pBook && d.fresha) pBook.href = d.fresha; /* Book Now -> Fresha (per-service override) */
       renderChips();
       panel.classList.remove('ts-panel-flash'); void panel.offsetWidth;
       panel.classList.add('ts-panel-flash');
