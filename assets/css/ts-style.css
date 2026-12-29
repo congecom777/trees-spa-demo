@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 3.0.0
+Version: 4.0.0
 Text Domain: kadence-child
 */
 :root{
@@ -396,3 +396,85 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-drawer-status{font-size:14.5px;color:var(--ts-green);min-height:20px;}
 .ts-drawer-alt{font-size:13.5px;color:#5a6b60;text-align:center;margin-top:16px;}
 @media(prefers-reduced-motion:reduce){.ts-drawer{transition:none;}}
+
+/* ===== v4: simple menu list + side detail panel (Herbal-style structure) ===== */
+.ts-section:has(.ts-menu2){overflow-x:clip;} /* keep sticky panel working */
+.ts-menu2{text-align:left;}
+.ts-menu2>.wp-block-group__inner-container{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.92fr);gap:44px;align-items:start;}
+.ts-menu2-hint{color:#75837a;font-size:15px;margin:0 0 8px;}
+.ts-menu2-list .ts-cat{font-size:15px;font-family:"Jost",sans-serif;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ts-gold);margin:34px 0 6px;padding-bottom:10px;border-bottom:2px solid rgba(198,161,91,.45);}
+.ts-menu2-list .ts-cat:first-of-type{margin-top:10px;}
+.ts-svc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px;row-gap:2px;align-items:center;padding:17px 16px;margin:0 -16px;border-bottom:1px solid #e7dcc0;border-radius:14px;cursor:pointer;transition:background .25s,box-shadow .25s;}
+.ts-svc>.wp-block-group__inner-container{display:contents;}
+.ts-svc:hover{background:rgba(255,255,255,.75);}
+.ts-svc:focus-visible{outline:3px solid rgba(198,161,91,.65);outline-offset:2px;}
+.ts-svc.ts-selected{background:#fff;box-shadow:0 14px 34px rgba(15,49,37,.13);border-bottom-color:transparent;}
+.ts-svc.ts-selected::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--ts-gold),#b08a45);}
+.ts-svc-img,.ts-svc-detail,.ts-svc-good,.ts-svc-prices{display:none;}
+.ts-svc-badge{display:inline-block;grid-column:1;justify-self:start;background:linear-gradient(135deg,var(--ts-gold),#b08a45);color:#fff;border-radius:999px;padding:2px 12px;font-size:10.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin:0 0 4px;}
+.ts-svc-name{grid-column:1;font-family:"Playfair Display",Georgia,serif;font-size:23px;font-weight:600;color:var(--ts-green-dark);margin:0;line-height:1.25;}
+.ts-svc-desc{grid-column:1;color:#75837a;font-size:15px;margin:3px 0 0;line-height:1.55;}
+.ts-svc-from{grid-column:2;grid-row:1/-1;text-align:right;white-space:nowrap;}
+.ts-svc-from .ts-from-dur{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8a958c;}
+.ts-svc-from .ts-from-price{display:block;font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:700;color:var(--ts-green);line-height:1.3;}
+.ts-svc-from .ts-from-usd{display:block;font-size:13px;color:#8a958c;}
+.ts-svc-arrow{grid-column:3;grid-row:1/-1;justify-self:end;color:var(--ts-gold);font-size:20px;margin-left:2px;transition:transform .25s;}
+.ts-svc:hover .ts-svc-arrow,.ts-svc.ts-selected .ts-svc-arrow{transform:translateX(3px);}
+/* Side detail panel */
+.ts-menu2-side{position:sticky;top:104px;}
+.ts-panel{position:relative;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 56px rgba(15,49,37,.16);border:1px solid rgba(198,161,91,.25);}
+.ts-panel-img{margin:0;}
+.ts-panel-img img{width:100%;height:215px;object-fit:cover;display:block;}
+.ts-panel-badge{display:inline-block;background:linear-gradient(135deg,var(--ts-gold),#b08a45);color:#fff;border-radius:999px;padding:3px 14px;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin:22px 28px 0;}
+.ts-panel-badge:empty{display:none;}
+.ts-panel-name{font-size:36px;margin:8px 28px 0;}
+.ts-panel-detail{margin:12px 28px 0;color:#4c5a51;font-size:16.5px;line-height:1.7;}
+.ts-panel-good{margin:12px 28px 0;color:var(--ts-green);font-style:italic;font-size:15.5px;}
+.ts-panel-tap{margin:22px 28px 10px;font-size:12.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ts-gold);}
+.ts-panel-chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 28px;}
+.ts-price-chip{flex:1 1 100px;font-family:"Jost",sans-serif;background:var(--ts-cream);border:1.5px solid #d8cba6;border-radius:16px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .25s;color:var(--ts-green-dark);}
+.ts-price-chip:hover{border-color:var(--ts-gold);transform:translateY(-2px);box-shadow:0 10px 22px rgba(176,138,69,.25);}
+.ts-price-chip:focus-visible{outline:3px solid rgba(198,161,91,.65);outline-offset:2px;}
+.ts-price-chip.ts-chip-selected{background:linear-gradient(150deg,var(--ts-green),var(--ts-green-deep));border-color:var(--ts-green);color:#fff;}
+.ts-chip-dur{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85;}
+.ts-chip-price{display:block;font-family:"Playfair Display",Georgia,serif;font-size:21px;font-weight:700;line-height:1.35;}
+.ts-chip-usd{display:block;font-size:13px;opacity:.75;}
+.ts-panel-book{display:block;width:calc(100% - 56px);margin:20px 28px 0;background:linear-gradient(135deg,var(--ts-gold),#b08a45);color:#fff;border:none;border-radius:999px;padding:16px;font-family:"Jost",sans-serif;font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:14px;cursor:pointer;box-shadow:0 12px 28px rgba(176,138,69,.35);transition:transform .25s,box-shadow .25s;}
+.ts-panel-book:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(176,138,69,.45);}
+.ts-panel-book:focus-visible{outline:3px solid rgba(27,77,62,.55);outline-offset:2px;}
+.ts-panel-note{margin:14px 28px 26px;font-size:13.5px;color:#8a958c;text-align:center;}
+.ts-panel-close{display:none;}
+.ts-panel.ts-panel-flash{animation:ts-panel-in .45s ease;}
+@keyframes ts-panel-in{from{opacity:.35;transform:translateY(8px);}to{opacity:1;transform:none;}}
+/* Mobile: list full width, detail panel becomes a bottom sheet */
+@media(max-width:900px){
+  .ts-menu2>.wp-block-group__inner-container{grid-template-columns:minmax(0,1fr);gap:0;}
+  .ts-svc{margin:0 -10px;padding:15px 10px;}
+  .ts-svc-name{font-size:20px;}
+  .ts-svc-from .ts-from-price{font-size:19px;}
+  .ts-menu2-side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:100002;transform:translateY(112%);transition:transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none;}
+  .ts-menu2.ts-sheet-open .ts-menu2-side{transform:none;pointer-events:auto;}
+  .ts-panel{border-radius:26px 26px 0 0;max-height:82dvh;overflow-y:auto;box-shadow:0 -24px 60px rgba(0,0,0,.4);}
+  .ts-panel-img img{height:180px;}
+  .ts-panel-name{font-size:30px;}
+  .ts-panel-close{display:flex;position:absolute;top:14px;right:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:none;background:rgba(10,36,26,.72);color:#fff;font-size:18px;cursor:pointer;align-items:center;justify-content:center;}
+  .ts-menu2-backdrop{position:fixed;inset:0;background:rgba(7,26,18,.55);z-index:100001;opacity:0;pointer-events:none;transition:opacity .35s;}
+  .ts-menu2.ts-sheet-open .ts-menu2-backdrop{opacity:1;pointer-events:auto;}
+  .ts-panel-note{margin-bottom:calc(26px + env(safe-area-inset-bottom));}
+}
+@media(min-width:901px){.ts-menu2-backdrop{display:none;}}
+@media(prefers-reduced-motion:reduce){.ts-panel.ts-panel-flash{animation:none;}.ts-menu2-side{transition:none;}}
+/* v4 spacing fixes vs Kadence paragraph margins */
+.entry-content .ts-svc p{margin:0;}
+.entry-content .ts-svc .ts-svc-badge{margin:0 0 5px;}
+.entry-content .ts-svc .ts-svc-desc{margin-top:3px;}
+.entry-content .ts-panel h3.ts-panel-name{margin:10px 28px 0;}
+.entry-content .ts-panel p{margin-left:28px;margin-right:28px;}
+.entry-content .ts-panel p.ts-panel-badge{margin:22px 28px 0;}
+.entry-content .ts-panel p.ts-panel-detail{margin-top:12px;}
+.entry-content .ts-panel p.ts-panel-good{margin-top:12px;}
+.entry-content .ts-panel p.ts-panel-tap{margin:22px 28px 10px;}
+.entry-content .ts-panel p.ts-panel-note{margin:14px 28px 26px;}
+.entry-content .ts-menu2-list h3.ts-cat{margin:34px 0 6px;}
+.entry-content .ts-menu2 p.ts-menu2-hint{margin:0 0 8px;}
+@media(max-width:900px){.entry-content .ts-panel p.ts-panel-note{margin-bottom:calc(26px + env(safe-area-inset-bottom));}}

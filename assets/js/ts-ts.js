@@ -250,6 +250,7 @@
     document.body.style.overflow = 'hidden';
     setTimeout(function () { form.querySelector('[name=your-name]').focus(); }, 350);
   }
+  window.TreesSpaBook = openDrawer; /* used by v4 menu side panel */
   function closeDrawer() {
     drawer.classList.remove('ts-open'); overlay.hidden = true;
     document.body.style.overflow = '';
@@ -344,5 +345,157 @@
           : (res.message || 'Could not send by email just now.') + ' Or tap “Confirm on WhatsApp”.';
       })
       .catch(function () { status.textContent = 'Could not send by email — please tap “Confirm on WhatsApp” instead.'; });
+  });
+})();
+
+/* ===== v4: simple menu list + side detail panel =====
+   Service data is read from the editable blocks in each .ts-svc group
+   (name / desc / detail / good-for / prices text / image). Selecting a
+   service updates the sticky side panel; tapping a price chip (or Book
+   now) opens the booking drawer prefilled. Mobile: panel = bottom sheet. */
+(function () {
+  'use strict';
+  var RATE = 25000;
+  function usd(vnd) { return '~$' + Math.max(1, Math.round(vnd / RATE)); }
+  function fmt(vnd) { return vnd.toLocaleString('en-US'); }
+
+  document.querySelectorAll('.ts-menu2').forEach(function (menu) {
+    var list = menu.querySelector('.ts-menu2-list'),
+        panel = menu.querySelector('.ts-panel'),
+        services = Array.prototype.slice.call(menu.querySelectorAll('.ts-svc'));
+    if (!list || !panel || !services.length) return;
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Trees Spa treatments — choose one to see details');
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'ts-menu2-backdrop';
+    menu.appendChild(backdrop);
+
+    var pImg = panel.querySelector('.ts-panel-img img'),
+        pBadge = panel.querySelector('.ts-panel-badge'),
+        pName = panel.querySelector('.ts-panel-name'),
+        pDetail = panel.querySelector('.ts-panel-detail'),
+        pGood = panel.querySelector('.ts-panel-good'),
+        pChips = panel.querySelector('.ts-panel-chips'),
+        pBook = panel.querySelector('.ts-panel-book'),
+        pClose = panel.querySelector('.ts-panel-close');
+    var current = null; /* {name, options:[{dur,price}], selected:index} */
+
+    function parsePrices(text) {
+      var out = [], re = /(\d+)\s*min\s*([\d,]+)/g, m;
+      while ((m = re.exec(text || ''))) out.push({ dur: m[1] + ' min', price: parseInt(m[2].replace(/,/g, ''), 10) });
+      return out;
+    }
+    function dataOf(svc) {
+      var img = svc.querySelector('.ts-svc-img img');
+      return {
+        name: (svc.querySelector('.ts-svc-name') || {}).textContent.trim(),
+        badge: svc.querySelector('.ts-svc-badge') ? svc.querySelector('.ts-svc-badge').textContent.trim() : '',
+        detail: (svc.querySelector('.ts-svc-detail') || {}).textContent.trim(),
+        good: (svc.querySelector('.ts-svc-good') || {}).textContent.trim(),
+        imgSrc: img ? (img.currentSrc || img.src) : '', imgAlt: img ? img.alt : '',
+        options: parsePrices((svc.querySelector('.ts-svc-prices') || {}).textContent)
+      };
+    }
+
+    /* Row right side: duration range + from-price + USD (derived from editable prices) */
+    services.forEach(function (svc, i) {
+      var d = dataOf(svc);
+      svc.setAttribute('role', 'option');
+      svc.setAttribute('tabindex', i === 0 ? '0' : '-1');
+      svc.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      svc.setAttribute('aria-label', d.name + (d.options.length
+        ? ', from ' + fmt(d.options[0].price) + ' VND' : ''));
+      if (d.options.length) {
+        var from = document.createElement('div'); from.className = 'ts-svc-from';
+        var durs = d.options.map(function (o) { return parseInt(o.dur, 10); });
+        var durLabel = durs.length > 1 ? Math.min.apply(null, durs) + '–' + Math.max.apply(null, durs) + ' min'
+                                       : d.options[0].dur;
+        from.innerHTML = '<span class="ts-from-dur"></span><span class="ts-from-price"></span><span class="ts-from-usd"></span>';
+        from.querySelector('.ts-from-dur').textContent = durLabel;
+        from.querySelector('.ts-from-price').textContent = (d.options.length > 1 ? 'from ' : '') + fmt(d.options[0].price) + '₫';
+        from.querySelector('.ts-from-usd').textContent = usd(d.options[0].price) + ' USD';
+        svc.appendChild(from);
+      }
+      var arrow = document.createElement('span');
+      arrow.className = 'ts-svc-arrow'; arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '›';
+      svc.appendChild(arrow);
+      svc.addEventListener('click', function () { select(i, true); });
+      svc.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i, true); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          var next = (i + (e.key === 'ArrowDown' ? 1 : -1) + services.length) % services.length;
+          services[next].focus(); select(next, false);
+        }
+      });
+    });
+
+    function renderChips() {
+      pChips.innerHTML = '';
+      current.options.forEach(function (o, j) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ts-price-chip' + (j === current.selected ? ' ts-chip-selected' : '');
+        b.setAttribute('aria-label', 'Book ' + current.name + ', ' + o.dur + ', ' + fmt(o.price) + ' VND');
+        b.innerHTML = '<span class="ts-chip-dur"></span><span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
+        b.querySelector('.ts-chip-dur').textContent = o.dur;
+        b.querySelector('.ts-chip-price').textContent = fmt(o.price) + '₫';
+        b.querySelector('.ts-chip-usd').textContent = usd(o.price);
+        b.addEventListener('click', function () {
+          current.selected = j; renderChips();
+          book(o);
+        });
+        pChips.appendChild(b);
+      });
+    }
+    function book(option) {
+      var o = option || current.options[current.selected] || current.options[0];
+      if (!o) return;
+      closeSheet();
+      if (window.TreesSpaBook) window.TreesSpaBook(current.name, o.dur, fmt(o.price) + ' VND');
+      else window.location.href = '/contact-us/?service=' + encodeURIComponent(current.name) +
+        '&duration=' + encodeURIComponent(o.dur) + '#booking';
+    }
+    if (pBook) pBook.addEventListener('click', function () { book(); });
+
+    function select(i, openSheet) {
+      var svc = services[i], d = dataOf(svc);
+      /* default duration: middle option (90 min massage), else first */
+      current = { name: d.name, options: d.options,
+                  selected: d.options.length > 1 ? 1 : 0 };
+      services.forEach(function (s, j) {
+        s.classList.toggle('ts-selected', j === i);
+        s.setAttribute('aria-selected', j === i ? 'true' : 'false');
+        s.setAttribute('tabindex', j === i ? '0' : '-1');
+      });
+      if (pImg && d.imgSrc) { pImg.src = d.imgSrc; pImg.alt = d.imgAlt; }
+      if (pBadge) pBadge.textContent = d.badge;
+      if (pName) pName.textContent = d.name;
+      if (pDetail) pDetail.textContent = d.detail;
+      if (pGood) pGood.textContent = d.good;
+      renderChips();
+      panel.classList.remove('ts-panel-flash'); void panel.offsetWidth;
+      panel.classList.add('ts-panel-flash');
+      if (openSheet && window.matchMedia('(max-width: 900px)').matches) {
+        menu.classList.add('ts-sheet-open');
+        document.body.style.overflow = 'hidden';
+        if (pClose) setTimeout(function () { pClose.focus(); }, 350);
+      }
+    }
+    function closeSheet() {
+      if (!menu.classList.contains('ts-sheet-open')) return;
+      menu.classList.remove('ts-sheet-open');
+      document.body.style.overflow = '';
+      var sel = menu.querySelector('.ts-svc.ts-selected');
+      if (sel) sel.focus();
+    }
+    if (pClose) pClose.addEventListener('click', closeSheet);
+    backdrop.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSheet();
+    });
+
+    select(0, false); /* default: first service (Aroma Massage), sheet closed on mobile */
   });
 })();
