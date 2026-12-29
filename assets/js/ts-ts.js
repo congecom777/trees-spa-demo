@@ -358,8 +358,10 @@
     var links = succ.querySelector('.ts-success-links');
     links.innerHTML = '';
     var wa = document.createElement('a');
-    wa.href = 'https://wa.me/84888343779?text=' + encodeURIComponent(waMessage(v, confirmation));
-    wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Message us on WhatsApp';
+    wa.className = 'ts-success-wa';
+    wa.href = 'https://wa.me/84888343779?text=' + encodeURIComponent(
+      'Hello Trees Spa, I would like to confirm my booking #' + confirmation + '.');
+    wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Confirm on WhatsApp';
     links.appendChild(wa);
     if (current.fresha) {
       var fr = document.createElement('a');
