@@ -1,0 +1,348 @@
+/* Trees Spa v2 – lightweight interactions: sticky-header shadow, scroll reveal, menu tabs.
+   No libraries. Respects prefers-reduced-motion. */
+(function () {
+  'use strict';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Sticky header shadow + shrink on scroll */
+  function onScroll() {
+    document.body.classList.toggle('ts-scrolled', window.scrollY > 40);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Menu tabs: buttons in .ts-tabs-nav switch .ts-tab-panel groups in order */
+  document.querySelectorAll('.ts-tabs').forEach(function (wrap) {
+    var buttons = wrap.querySelectorAll('.ts-tabs-nav button');
+    var panels = wrap.querySelectorAll('.ts-tab-panel');
+    if (!buttons.length || !panels.length) return;
+    function activate(i) {
+      buttons.forEach(function (b, j) { b.classList.toggle('ts-active', i === j); b.setAttribute('aria-selected', i === j ? 'true' : 'false'); });
+      panels.forEach(function (p, j) { p.classList.toggle('ts-active', i === j); });
+    }
+    buttons.forEach(function (b, i) { b.addEventListener('click', function () { activate(i); }); });
+    activate(0);
+  });
+
+  /* Scroll reveal (ts-anim also enables tab panel switching) */
+  document.documentElement.classList.add('ts-anim');
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+  var targets = document.querySelectorAll(
+    '.ts-section .ts-wrap > *, .ts-svc-card, .ts-feature, .ts-contact-card, .ts-review-card, .ts-offers, .ts-menu-card, .wp-block-details'
+  );
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('ts-in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px 240px 0px' });
+  targets.forEach(function (el, i) {
+    if (el.closest('.ts-hero-cover, .ts-page-hero, .ts-cta-cover')) return;
+    el.classList.add('ts-reveal');
+    el.style.transitionDelay = (Math.min(i % 4, 3) * 70) + 'ms';
+    io.observe(el);
+  });
+  /* Safety: reveal everything after 4s no matter what (e.g. print/screenshot) */
+  setTimeout(function () {
+    document.querySelectorAll('.ts-reveal:not(.ts-in)').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight + 400) el.classList.add('ts-in');
+    });
+  }, 4000);
+})();
+
+/* ===== v3: quick-book, duration toggle, USD approx, booking prefill, lightbox, back-to-top =====
+   Prices are read from the editable page text; USD is approximate (25,000 VND ≈ $1). */
+(function () {
+  'use strict';
+  var RATE = 25000;
+  function usd(vnd) { return '≈ $' + Math.max(1, Math.round(vnd / RATE)); }
+  function num(s) { var m = (s || '').replace(/,/g, '').match(/\d{5,}/); return m ? parseInt(m[0], 10) : 0; }
+  var SERVICE_MAP = { 'Back, Neck & Shoulder': 'Back / Neck / Shoulder', 'Hairwash Ritual': 'Hairwash', 'Spa Packages': 'Not sure yet' };
+  function svcName(n) { return SERVICE_MAP[n] || n; }
+  function bookUrl(service, duration) {
+    var q = '?service=' + encodeURIComponent(svcName(service));
+    if (duration) q += '&duration=' + encodeURIComponent(duration);
+    return '/contact-us/' + q + '#booking';
+  }
+
+  /* --- Service cards: USD approx, preselected Book link, duration chips --- */
+  document.querySelectorAll('.ts-svc-card').forEach(function (card) {
+    var titleEl = card.querySelector('h3'), priceEl = card.querySelector('.ts-price'),
+        durEl = card.querySelector('.ts-duration'), link = card.querySelector('.ts-book-link a');
+    if (!titleEl || !priceEl) return;
+    var title = titleEl.textContent.trim(), vnd = num(priceEl.textContent);
+    if (vnd) { var u = document.createElement('span'); u.className = 'ts-usd'; u.textContent = usd(vnd) + ' USD'; priceEl.appendChild(u); }
+    if (link && vnd) link.href = bookUrl(title, '');
+    if (durEl && /60\s*\/\s*90\s*\/\s*120/.test(durEl.textContent)) {
+      var chips = document.createElement('div'); chips.className = 'ts-dur-chips';
+      chips.setAttribute('aria-label', 'Book ' + title + ' by duration');
+      [60, 90, 120].forEach(function (d) {
+        var a = document.createElement('a'); a.href = bookUrl(title, d + ' min');
+        a.textContent = d + ' min'; chips.appendChild(a);
+      });
+      var body = card.querySelector('.ts-svc-body') || card;
+      body.appendChild(chips);
+    }
+  });
+
+  /* --- Menu items: USD approx + Book chip; massage items get duration data --- */
+  var massageItems = [];
+  document.querySelectorAll('.ts-menu-item').forEach(function (item) {
+    var nameEl = item.querySelector('.ts-mi-name'), priceEl = item.querySelector('.ts-mi-price');
+    if (!nameEl || !priceEl) return;
+    var name = nameEl.textContent.trim(), small = priceEl.querySelector('small');
+    var smallText = small ? small.textContent : '';
+    var prices = {};
+    var base = num(priceEl.childNodes[0] ? priceEl.childNodes[0].textContent : '');
+    var m60 = smallText.match(/^(\d+)\s*min/);
+    if (base && m60) prices[m60[1]] = base;
+    var re = /(\d+)\s*min\s*([\d,]+)/g, mm;
+    while ((mm = re.exec(smallText))) prices[mm[1]] = parseInt(mm[2].replace(/,/g, ''), 10);
+    var usdEl = document.createElement('span'); usdEl.className = 'ts-usd';
+    if (base) usdEl.textContent = usd(base) + ' USD';
+    priceEl.appendChild(usdEl);
+    var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
+    var firstDur = Object.keys(prices)[0];
+    book.href = bookUrl(name, firstDur ? firstDur + ' min' : '');
+    book.setAttribute('aria-label', 'Book ' + name);
+    priceEl.appendChild(book);
+    if (Object.keys(prices).length >= 3) massageItems.push({ item: item, name: name, prices: prices, priceEl: priceEl, usdEl: usdEl, book: book, small: small });
+  });
+
+  /* --- Duration toggle (60/90/120) injected above each tabbed menu --- */
+  document.querySelectorAll('.ts-tabs').forEach(function (wrap) {
+    var items = massageItems.filter(function (x) { return wrap.contains(x.item); });
+    if (!items.length) return;
+    var toggle = document.createElement('div'); toggle.className = 'ts-dur-toggle';
+    toggle.setAttribute('role', 'group'); toggle.setAttribute('aria-label', 'Choose massage duration');
+    [60, 90, 120].forEach(function (d) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = d + ' min';
+      if (d === 60) b.classList.add('ts-active');
+      b.addEventListener('click', function () {
+        toggle.querySelectorAll('button').forEach(function (x) { x.classList.toggle('ts-active', x === b); });
+        items.forEach(function (x) {
+          var p = x.prices[d]; if (!p) return;
+          x.priceEl.childNodes[0].textContent = p.toLocaleString('en-US');
+          x.usdEl.textContent = usd(p) + ' USD';
+          if (x.small) x.small.textContent = d + ' min · VND';
+          x.book.href = bookUrl(x.name, d + ' min');
+        });
+      });
+      toggle.appendChild(b);
+    });
+    var note = document.createElement('p'); note.className = 'ts-usd-note';
+    note.textContent = 'USD prices are approximate (25,000 VND ≈ $1) — you pay in VND at the spa.';
+    wrap.parentNode.insertBefore(toggle, wrap);
+    wrap.parentNode.insertBefore(note, wrap.nextSibling);
+  });
+
+  /* --- Quick-book bar --- */
+  document.querySelectorAll('.ts-quickbook').forEach(function (form) {
+    var dateInput = form.querySelector('[name=date]');
+    var today = new Date(); dateInput.min = today.toISOString().slice(0, 10);
+    dateInput.value = dateInput.min;
+    function vals() {
+      return { service: form.service.value, duration: form.duration.value, date: form.date.value,
+               time: form.time.value, guests: form.guests.value };
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); var v = vals();
+      var msg = 'Hello Trees Spa! I would like to book: ' + v.service + ' (' + v.duration + ') on ' +
+        v.date + ' at ' + v.time + ' for ' + v.guests + ' guest(s). Please confirm. Thank you!';
+      window.open('https://wa.me/84888343779?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    });
+    form.querySelector('.ts-qb-form').addEventListener('click', function () {
+      var v = vals();
+      window.location.href = '/contact-us/?' + new URLSearchParams(v).toString() + '#booking';
+    });
+  });
+
+  /* --- Booking form prefill from URL (?service=&duration=&date=&time=&guests=) --- */
+  var params = new URLSearchParams(window.location.search);
+  var cf7 = document.querySelector('.wpcf7-form');
+  if (cf7 && params.has('service')) {
+    var set = function (name, val) {
+      if (!val) return; var el = cf7.querySelector('[name="' + name + '"]'); if (!el) return;
+      if (el.tagName === 'SELECT') {
+        for (var i = 0; i < el.options.length; i++)
+          if (el.options[i].text.trim().toLowerCase() === val.trim().toLowerCase()) { el.selectedIndex = i; return; }
+      } else el.value = val;
+    };
+    set('service', params.get('service')); set('duration', params.get('duration'));
+    set('booking-date', params.get('date')); set('booking-time', params.get('time'));
+    set('guests', (params.get('guests') || '').replace('+', ''));
+    var banner = document.createElement('p'); banner.className = 'ts-prefill ts-show';
+    banner.textContent = 'You are booking: ' + [params.get('service'), params.get('duration'),
+      params.get('date'), params.get('time')].filter(Boolean).join(' · ') +
+      ' — just add your name and phone below.';
+    cf7.parentNode.insertBefore(banner, cf7);
+  }
+
+  /* --- Gallery lightbox --- */
+  var galleryImgs = document.querySelectorAll('.ts-gallery2 img');
+  if (galleryImgs.length) {
+    var box = document.createElement('div'); box.className = 'ts-lightbox';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Photo viewer');
+    box.innerHTML = '<button type="button" aria-label="Close photo viewer">✕</button><figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(box);
+    var boxImg = box.querySelector('img'), boxCap = box.querySelector('figcaption'), closeBtn = box.querySelector('button');
+    function close() { box.classList.remove('ts-open'); document.body.style.overflow = ''; }
+    galleryImgs.forEach(function (img) {
+      img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', 'View larger: ' + (img.alt || 'Trees Spa photo'));
+      function open() { boxImg.src = img.currentSrc || img.src; boxImg.alt = img.alt; boxCap.textContent = img.alt;
+        box.classList.add('ts-open'); document.body.style.overflow = 'hidden'; closeBtn.focus(); }
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    closeBtn.addEventListener('click', close);
+    box.addEventListener('click', function (e) { if (e.target === box) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+
+  /* --- FAQ: one open at a time --- */
+  document.querySelectorAll('.wp-block-details').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (!d.open) return;
+      document.querySelectorAll('.wp-block-details[open]').forEach(function (o) { if (o !== d) o.open = false; });
+    });
+  });
+
+  /* --- Back to top --- */
+  var topBtn = document.querySelector('.ts-to-top');
+  if (topBtn) {
+    window.addEventListener('scroll', function () {
+      topBtn.classList.toggle('ts-show', window.scrollY > 700);
+    }, { passive: true });
+    topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+})();
+
+/* ===== Booking drawer: book directly from menu / service card / ritual ===== */
+(function () {
+  'use strict';
+  var drawer = document.querySelector('.ts-drawer'), overlay = document.querySelector('.ts-drawer-overlay');
+  if (!drawer) return;
+  var summary = drawer.querySelector('.ts-drawer-summary'), form = drawer.querySelector('.ts-drawer-form'),
+      status = drawer.querySelector('.ts-drawer-status'), closeBtn = drawer.querySelector('.ts-drawer-close');
+  var current = { service: '', duration: '', price: '' };
+  var dateInput = form.querySelector('[name=booking-date]');
+  dateInput.min = new Date().toISOString().slice(0, 10); dateInput.value = dateInput.min;
+  var lastFocus = null;
+
+  function openDrawer(service, duration, price) {
+    current = { service: service || 'Treatment', duration: duration || '', price: price || '' };
+    summary.innerHTML = '';
+    var strong = document.createElement('strong'); strong.textContent = current.service;
+    summary.appendChild(strong);
+    var line = document.createElement('span');
+    line.textContent = [current.duration, '301 Dương Đình Nghệ, Đà Nẵng'].filter(Boolean).join(' · ');
+    summary.appendChild(line);
+    if (current.price) {
+      summary.appendChild(document.createElement('br'));
+      var p = document.createElement('span'); p.className = 'ts-drawer-price'; p.textContent = current.price;
+      summary.appendChild(p);
+    }
+    status.textContent = '';
+    lastFocus = document.activeElement;
+    overlay.hidden = false; drawer.hidden = false;
+    requestAnimationFrame(function () { drawer.classList.add('ts-open'); });
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () { form.querySelector('[name=your-name]').focus(); }, 350);
+  }
+  function closeDrawer() {
+    drawer.classList.remove('ts-open'); overlay.hidden = true;
+    document.body.style.overflow = '';
+    setTimeout(function () { drawer.hidden = true; }, 450);
+    if (lastFocus) lastFocus.focus();
+  }
+  closeBtn.addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+    if (e.key === 'Tab' && !drawer.hidden) {
+      var f = drawer.querySelectorAll('button,input,select,textarea,a[href]');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  function priceText(el) {
+    if (!el) return '';
+    var t = el.textContent.replace(/≈ \$[\d,]+ USD/g, '').replace(/Book/g, '').trim().replace(/\s+/g, ' ');
+    var m = t.match(/(\d{3}(?:,\d{3})+)/);
+    return m ? m[1] + ' VND' : '';
+  }
+  function intercept(selector, extract) {
+    document.querySelectorAll(selector).forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var d = extract(a); if (!d) return;
+        e.preventDefault(); openDrawer(d.service, d.duration, d.price);
+      });
+    });
+  }
+  /* Menu items (Herbal-style menu: book right on the item, current duration/price) */
+  intercept('.ts-mi-book', function (a) {
+    var item = a.closest('.ts-menu-item'); if (!item) return null;
+    var url = new URL(a.href, window.location.href);
+    return { service: item.querySelector('.ts-mi-name').textContent.trim(),
+             duration: url.searchParams.get('duration') || '',
+             price: priceText(item.querySelector('.ts-mi-price')) };
+  });
+  /* Duration chips + Book links on service cards */
+  intercept('.ts-dur-chips a, .ts-svc-card .ts-book-link a', function (a) {
+    var card = a.closest('.ts-svc-card'); if (!card) return null;
+    var url = new URL(a.href, window.location.href);
+    var duration = url.searchParams.get('duration') || '';
+    var price = priceText(card.querySelector('.ts-price'));
+    var massage = { '60 min': '550,000 VND', '90 min': '690,000 VND', '120 min': '790,000 VND' };
+    if (duration && price.indexOf('550,000') === 0 && massage[duration]) price = massage[duration];
+    return { service: url.searchParams.get('service') || card.querySelector('h3').textContent.trim(),
+             duration: duration, price: price };
+  });
+  /* Ritual Book buttons */
+  intercept('.ts-ritual-book a', function (a) {
+    var r = a.closest('.ts-ritual'); if (!r) return null;
+    var priceEl = r.querySelector('.ts-ritual-price');
+    var m = priceEl ? priceEl.textContent.match(/(\d+)\s*Minutes/i) : null;
+    return { service: a.dataset.service || r.querySelector('h3').textContent.trim(),
+             duration: m ? m[1] + ' min' : '', price: priceText(priceEl) };
+  });
+
+  function formVals() {
+    return { name: form['your-name'].value.trim(), phone: form['your-phone'].value.trim(),
+             date: form['booking-date'].value, time: form['booking-time'].value,
+             guests: form.guests.value, note: form['your-note'].value.trim() };
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); var v = formVals();
+    var msg = 'Hello Trees Spa! I would like to book: ' + current.service +
+      (current.duration ? ' (' + current.duration + ')' : '') +
+      (current.price ? ' – ' + current.price : '') + ' on ' + v.date + ' at ' + v.time +
+      ' for ' + v.guests + ' guest(s). Name: ' + v.name + ', Phone: ' + v.phone +
+      (v.note ? '. Note: ' + v.note : '') + '. Please confirm. Thank you!';
+    window.open('https://wa.me/84888343779?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    status.textContent = 'Opening WhatsApp with your booking details…';
+  });
+  drawer.querySelector('.ts-drawer-send').addEventListener('click', function () {
+    if (!form.reportValidity()) return;
+    var v = formVals(); status.textContent = 'Sending booking request…';
+    var data = new FormData();
+    data.append('_wpcf7', '4'); data.append('_wpcf7_version', '6.2.7');
+    data.append('_wpcf7_locale', 'en_US'); data.append('_wpcf7_unit_tag', 'wpcf7-f4-o1');
+    data.append('_wpcf7_container_post', '21');
+    data.append('your-name', v.name); data.append('your-phone', v.phone); data.append('your-email', '');
+    data.append('service', current.service); data.append('duration', current.duration || '60 min');
+    data.append('booking-date', v.date); data.append('booking-time', v.time);
+    data.append('guests', v.guests); data.append('your-note', (current.price ? 'Price: ' + current.price + '. ' : '') + v.note);
+    fetch('/wp-json/contact-form-7/v1/contact-forms/4/feedback', { method: 'POST', body: data })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        status.textContent = res.status === 'mail_sent'
+          ? 'Booking request sent! We will confirm shortly. Cảm ơn bạn!'
+          : (res.message || 'Could not send by email just now.') + ' Or tap “Confirm on WhatsApp”.';
+      })
+      .catch(function () { status.textContent = 'Could not send by email — please tap “Confirm on WhatsApp” instead.'; });
+  });
+})();
