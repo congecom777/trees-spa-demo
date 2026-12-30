@@ -147,7 +147,25 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.querySelector('.ts-qb-form').addEventListener('click', function () {
       var v = vals();
-      window.location.href = '/contact-us/?' + new URLSearchParams(v).toString() + '#booking';
+      var base = { 'Aroma Treatment':550000,'Shiatsu Treatment':550000,'Hot Stone Treatment':550000,
+        'Back / Neck / Shoulder':550000,'Foot Reflexology':550000,'Hairwash':190000,
+        'Relaxing Facial':390000,'Body Scrub':390000,'Anti-Aging Facial':390000,
+        'Renewing Package':790000,'Charming Package':1190000,'Relaxing Package':1290000,
+        'Trees Spa Package':1690000 };
+      var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
+      var mins = parseInt(v.duration, 10) || 60;
+      var tier = { 60:550000, 90:690000, 120:790000 };
+      var orig = base[v.service] || 0;
+      if (orig === 550000 && tier[mins]) orig = tier[mins]; /* main treatments by duration */
+      var disc = orig && pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig;
+      if (window.TreesSpaBook) {
+        window.TreesSpaBook(v.service, v.duration,
+          disc ? disc.toLocaleString('en-US') + ' VND' : '', '',
+          { original: orig && pct ? orig.toLocaleString('en-US') + ' VND' : '',
+            percent: pct, date: v.date, time: v.time, guests: v.guests });
+      } else {
+        window.location.href = '/contact-us/?' + new URLSearchParams(v).toString() + '#booking';
+      }
     });
   });
 
@@ -267,6 +285,12 @@
       } else p.textContent = current.price;
       summary.appendChild(p);
     }
+    if (meta && meta.date) dateInput.value = meta.date;
+    if (meta && meta.time) {
+      for (var i = 0; i < timeSel.options.length; i++)
+        if (timeSel.options[i].value === meta.time) { timeSel.selectedIndex = i; break; }
+    }
+    if (meta && meta.guests && form.guests) form.guests.value = String(meta.guests).replace('+','');
     status.textContent = '';
     lastFocus = document.activeElement;
     overlay.hidden = false; drawer.hidden = false;
@@ -275,6 +299,23 @@
     setTimeout(function () { form.querySelector('[name=your-name]').focus(); }, 350);
   }
   window.TreesSpaBook = openDrawer; /* used by v4 menu side panel */
+  /* Contact-page form uses the same booking engine: CPT + #TS number + emails. */
+  document.querySelectorAll('.wpcf7-form').forEach(function (cf7) {
+    cf7.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      var get = function (n) { var el = cf7.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : ''; };
+      var service = get('service') || 'Treatment', duration = get('duration');
+      openDrawer(service, duration, '', '', { date: get('booking-date'),
+        time: get('booking-time'), guests: get('guests') });
+      form['your-name'].value = get('your-name');
+      form['your-phone'].value = get('your-phone');
+      if (form['your-email']) form['your-email'].value = get('your-email');
+      form['your-note'].value = get('your-note');
+      setTimeout(function () {
+        if (form.reportValidity()) form.requestSubmit();
+      }, 350);
+    }, true);
+  });
   function closeDrawer() {
     drawer.classList.remove('ts-open'); overlay.hidden = true;
     document.body.style.overflow = '';
