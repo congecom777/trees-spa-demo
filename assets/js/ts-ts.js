@@ -1237,7 +1237,7 @@ window.tsTrack = function (name, params) {
   var saveData = !!conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || '');
   var isMobile = window.matchMedia('(max-width: 767px)').matches;
   var src = window.TS_HERO_VIDEO || (location.hostname.indexOf('github.io') > -1
-    ? 'https://new.treesspa.vn/wp-content/uploads/2026/12/trees-spa-hero-loop-v72.mp4'
+    ? 'https://treesspa.vn/wp-content/uploads/2026/12/trees-spa-hero-loop-v72.mp4'
     : '/wp-content/uploads/2026/12/trees-spa-hero-loop-v72.mp4');
   var posterImg = hero.querySelector('.wp-block-cover__image-background');
   var poster = posterImg ? posterImg.currentSrc || posterImg.src : '';
@@ -1249,7 +1249,7 @@ window.tsTrack = function (name, params) {
   if (poster) video.poster = poster;
   video.muted = true; video.defaultMuted = true; video.volume = 0.35;
   video.loop = true; video.playsInline = true;
-  video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+  video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('autoplay', ''); video.autoplay = true;
   video.setAttribute('aria-hidden', 'true'); video.tabIndex = -1;
   video.preload = saveData ? 'none' : (isMobile ? 'metadata' : 'auto');
   if (!saveData) video.src = src;
