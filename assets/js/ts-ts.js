@@ -1,7 +1,11 @@
-/* ===== v8.3: currency by nationality/language (owner 2026-12-30) =====
+/* ===== v8.4: currency by nationality/language (owner 2026-12-30) =====
    Free, no API/IP: browser language + timezone, manual selector override.
    v8.3 rule: guest may change currency manually, but the NEXT language
    change clears that override and currency follows the new language again.
+   v8.4 fix: current GTranslate (url_structure "none") does NOT set the
+   googtrans cookie — it stores localStorage __GT_TRANSLATE_LANGS
+   {srcLang,tgtLang}. Reading only the cookie meant the chosen language
+   was never seen and currency stayed on browser-locale detection.
    VND is authoritative; converted figure is a labelled estimate.
    Rates: window.TS_FX from Settings (manual), defaults below. */
 (function () {
@@ -25,12 +29,27 @@
     [/Bangkok/,'THB'], [/Ho_Chi_Minh|Saigon/,'VND'], [/Tokyo/,'JPY'], [/Kolkata|Calcutta/,'INR'],
     [/Moscow/,'RUB'], [/Sydney|Melbourne|Brisbane|Perth|Adelaide/,'AUD'], [/London/,'GBP'],
     [/Paris|Berlin|Madrid|Rome|Amsterdam/,'EUR'], [/^America\//,'USD'] ];
+  var forcedLang = ''; /* set instantly by the pill change listener */
   function siteLang() { /* language guest chose in the pill (GTranslate) */
+    if (forcedLang) return forcedLang;
+    /* Current GTranslate: localStorage __GT_TRANSLATE_LANGS {tgtLang}.
+       Selecting English removes it, so the change listener below records
+       ts_site_lang; legacy googtrans cookie kept as fallback. */
+    try {
+      var stored = JSON.parse(localStorage.getItem('__GT_TRANSLATE_LANGS') || 'null');
+      if (stored && typeof stored.tgtLang === 'string' && stored.tgtLang)
+        return stored.tgtLang.toLowerCase();
+    } catch (e) {}
     var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
-    if (!m) return '';
-    var parts = decodeURIComponent(m[1]).split('/').filter(Boolean);
-    return (parts[parts.length - 1] || '').toLowerCase();
+    if (m) {
+      var parts = decodeURIComponent(m[1]).split('/').filter(Boolean);
+      var target = (parts[parts.length - 1] || '').toLowerCase();
+      if (target) return target;
+    }
+    try { return (localStorage.getItem('ts_site_lang') || '').toLowerCase(); }
+    catch (e) { return ''; }
   }
+  window.tsSiteLang = siteLang;
   function detect() {
     var sl = siteLang();
     if (sl === 'en') return 'USD'; /* guest explicitly chose English */
@@ -164,14 +183,28 @@
   function init() {
     decoratePrices(); buildSelector(); renderAll();
     /* Language-pill switch always wins: clear any manual currency override
-       and follow the new language (owner rule v8.3). Poll covers in-page
-       GTranslate switches; reload switches are handled at load above. */
+       and follow the new language (owner rule v8.3). Instant change-event
+       listener on the real GTranslate selector + storage polling (covers
+       browser-language autoswitch); reload switches handled at load. */
     var last = siteLang();
-    setInterval(function () {
+    function followLang() {
       var sl = siteLang();
       if (sl !== last) { last = sl; clearOverride(); current = detect(); renderAll();
         if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: false }); }
-    }, 500);
+    }
+    document.addEventListener('change', function (e) {
+      var el = e.target;
+      if (!el || !el.classList || !el.classList.contains('gt_selector')) return;
+      var target = String(el.value || '').split('|').pop().toLowerCase();
+      if (!target) return;
+      forcedLang = target;
+      try { localStorage.setItem('ts_site_lang', target); } catch (err) {}
+      /* GTranslate lib writes __GT_TRANSLATE_LANGS async; follow the
+         selector value immediately, poll reconciles after. */
+      last = target; clearOverride(); current = detect(); renderAll();
+      if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: false });
+    }, true);
+    setInterval(followLang, 400);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
@@ -250,7 +283,14 @@
         durEl = card.querySelector('.ts-duration'), link = card.querySelector('.ts-book-link a');
     if (!titleEl || !priceEl) return;
     var title = titleEl.textContent.trim(), vnd = num(priceEl.textContent);
-    if (vnd) { var u = document.createElement('span'); u.className = 'ts-usd notranslate'; setUsd(u, vnd); priceEl.appendChild(u); }
+    /* v8.4: reuse the converted-price span decoratePrices() added (it holds
+       the discounted price); appending another showed a duplicate figure
+       converted from the pre-discount price. */
+    if (vnd && !priceEl.querySelector('.ts-usd')) {
+      var nowEl = priceEl.querySelector('.ts-now');
+      var u = document.createElement('span'); u.className = 'ts-usd notranslate';
+      setUsd(u, nowEl ? num(nowEl.textContent) || vnd : vnd); priceEl.appendChild(u);
+    }
     if (link && vnd) link.href = bookUrl(title, '');
     if (durEl && /60\s*\/\s*90\s*\/\s*120/.test(durEl.textContent)) {
       /* v6.9: duration chip SELECTS and updates displayed price (was/disc/USD/label);
@@ -1047,17 +1087,13 @@
 /* ===== v5.1: language-specific term — EN Treatment / VI Trị liệu / other Massage.
    Owner instruction 2026-12-29: Vietnamese forced to "Trị liệu" (not GTranslate's
    "Điều trị"); KO/JA/ZH/FR/RU/TH keep "Massage" for search-term recognition.
-   Spans are notranslate; language read from googtrans cookie / html lang. ===== */
+   Spans are notranslate; language read via window.tsSiteLang (v8.4:
+   GTranslate localStorage, not the old googtrans cookie). ===== */
 (function () {
   'use strict';
   function termLang() {
-    var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
-    if (m) {
-      var parts = decodeURIComponent(m[1]).split('/').filter(Boolean);
-      var target = parts[parts.length - 1];
-      if (target && target !== 'en') return target === 'vi' ? 'vi' : 'other';
-      if (target === 'en') return 'en';
-    }
+    var target = window.tsSiteLang ? window.tsSiteLang() : '';
+    if (target) return target === 'vi' ? 'vi' : (target === 'en' ? 'en' : 'other');
     var lang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
     if (lang.indexOf('vi') === 0) return 'vi';
     if (lang.indexOf('en') === 0) return 'en';
