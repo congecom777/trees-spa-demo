@@ -792,3 +792,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+/* Lazy click-to-load embeds (TripAdvisor / Facebook) */
+document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var box=btn.parentElement,f=document.createElement('iframe');
+    f.src=box.dataset.src;f.loading='lazy';f.title=box.dataset.embed;
+    f.setAttribute('allowfullscreen','');box.innerHTML='';box.appendChild(f);
+  });
+});

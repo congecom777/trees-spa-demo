@@ -743,3 +743,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   padding:4px 26px 4px 32px;font-family:"Jost",sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;max-width:170px;height:30px;}
 .ts-topbar .gtranslate_wrapper .gt_selector option{color:#0f3125;background:#fff;}
 .ts-topbar .gtranslate_wrapper .gsatelites{display:none !important;}
+.ts-reviews-embed{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:900px;margin:32px auto}
+@media(max-width:768px){.ts-reviews-embed{grid-template-columns:1fr}}
+.ts-rev-card{background:#fff;border:1px solid #e5ddc8;border-radius:16px;padding:24px;text-align:center}
+.ts-rev-rating{font-size:20px;color:#1d3b2a}
+.ts-embed-btn{background:#1d3b2a;color:#e3c98f;border:0;border-radius:999px;padding:10px 22px;cursor:pointer;font-weight:600}
+.ts-embed-lazy iframe{border:0;width:100%;max-width:340px;height:500px}
+.ts-embed-lazy[data-embed=tripadvisor] iframe{height:120px}
+.ts-footer-social{text-align:center;padding:14px;background:#12291c;color:#e3c98f}
+.ts-footer-social a{color:#e3c98f;font-weight:600}
