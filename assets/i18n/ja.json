@@ -145,7 +145,7 @@
  "Confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk (ID: treesspa) after sending — or call": "申込みを送信した後、WhatsApp、Messenger、Zalo、LINE、またはKakaoTalk（ID: treesspa）で確定のご連絡をお願いいたします。お電話でも承ります",
  "Contact": "お問い合わせ",
  "Contact / Booking": "お問い合わせ / ご予約",
- "Contact Trees Spa": "Trees Spaに問い合わせる",
+ "Contact Trees Spa": "Trees Spaへ連絡する",
  "Contact form": "お問い合わせフォーム",
  "Contact us": "お問い合わせ",
  "Contact us for today’s special offers — now 30% OFF all treatments — discount already applied to every price on this page.": "本日の特典をご確認ください — 現在全マッサージ30%OFFで、このページの料金にはすでに割引が反映されています。",
@@ -602,5 +602,16 @@
  "Reviews": "口コミ",
  "FAQ": "よくある質問",
  "Visit": "アクセス",
- "Massage & wellness treatments near My Khe Beach — 301 Dương Đình Nghệ, open daily 09:00–22:00.": "ミーケービーチ近くのマッサージ＆ウェルネス — 301 Dương Đình Nghệ、毎日09:00–22:00営業。"
+ "Massage & wellness treatments near My Khe Beach — 301 Dương Đình Nghệ, open daily 09:00–22:00.": "ミーケービーチ近くのマッサージ＆ウェルネス — 301 Dương Đình Nghệ、毎日09:00–22:00営業。",
+ "Book on Fresha": "Freshaで予約する",
+ "Check Availability": "空き状況を確認",
+ "Enquire Now": "問い合わせる",
+ "Plan Your Spa Visit": "スパのご予約相談",
+ "Service Enquiry": "メニューのお問い合わせ",
+ "Enquiry Details": "お問い合わせ内容",
+ "Request ID": "受付番号",
+ "Prepare My Request": "メッセージを作成する",
+ "Estimated total: {price}": "お見積もり合計: {price}",
+ "Your Message Is Ready": "メッセージができました",
+ "My Enquiry": "私のお問い合わせ"
 }
