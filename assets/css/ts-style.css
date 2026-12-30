@@ -720,3 +720,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-drawer-summary .ts-off-badge{font-size:17px;padding:2px 9px;}
 .ts-ritual-price .ts-was{font-size:.66em;}
 .ts-price .ts-was{font-size:.72em;}
+.ts-seo-intro{max-width:860px;margin:26px auto 6px;text-align:center;font-size:16.5px;line-height:1.75;color:#43534a;padding:0 18px;}
+.ts-seo-intro a{color:var(--ts-green);font-weight:600;}
