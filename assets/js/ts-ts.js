@@ -1746,8 +1746,11 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  document.body.classList.add('ts-slides');
  var nav=document.createElement('nav');
  nav.className='ts-slidenav notranslate';nav.setAttribute('translate','no');nav.setAttribute('aria-label','Slide navigation');
- nav.innerHTML='<button type="button" class="ts-slide-home" aria-label="Home"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button><button type="button" class="ts-slide-prev" aria-label="Previous section">&#8593;</button><span class="ts-slide-countwrap"><span class="ts-slide-count" aria-live="polite"></span><span class="ts-slide-bar"><i></i></span></span><button type="button" class="ts-slide-next" aria-label="Next section">&#8595;</button>';
+ nav.innerHTML='<button type="button" class="ts-slide-prev" aria-label="Previous section"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button><span class="ts-slide-countwrap"><span class="ts-slide-count" aria-live="polite"></span><span class="ts-slide-bar"><i></i></span></span><button type="button" class="ts-slide-next" aria-label="Next section"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>';
  document.body.appendChild(nav);
+ var homeBtn=document.createElement('button');homeBtn.type='button';homeBtn.className='ts-slide-home ts-home-corner notranslate';homeBtn.setAttribute('translate','no');homeBtn.setAttribute('aria-label','Home');
+ homeBtn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
+ document.body.appendChild(homeBtn);
  var prog=document.createElement('div');prog.className='ts-slide-progress';document.body.appendChild(prog);
  var count=nav.querySelector('.ts-slide-count'),barFill=nav.querySelector('.ts-slide-bar i');
  function headerH(){return window.innerWidth<=1023?64:78;}
@@ -1821,9 +1824,9 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    var top=topOf(s),bot=top+s.offsetHeight-window.innerHeight;
    return dir>0?window.scrollY>=bot-6:window.scrollY<=top+6;
  }
- nav.querySelector('.ts-slide-home').addEventListener('click',function(){if(!blocked())go(0,-1);});
+ homeBtn.addEventListener('click',function(){if(!blocked())go(0,-1);});
  document.addEventListener('ts:langchange',function(){render();
-   nav.querySelector('.ts-slide-home').setAttribute('aria-label',window.tsT('Home'));
+   homeBtn.setAttribute('aria-label',window.tsT('Home'));
    nav.querySelector('.ts-slide-prev').setAttribute('aria-label',window.tsT('Previous section'));
    nav.querySelector('.ts-slide-next').setAttribute('aria-label',window.tsT('Next section'));});
  nav.querySelector('.ts-slide-prev').addEventListener('click',function(){if(!blocked())go(curIdx()-1,-1);});
@@ -1984,8 +1987,7 @@ rest=rest.slice(bi+best.length);}
 n.parentNode.replaceChild(frag,n);});}
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.ts-ritual h3,.ts-ritual-num').forEach(function(e){e.classList.add('notranslate');e.setAttribute('translate','no');});wrap(document.body);});})();
 
-/* v11.5 home button bottom-left while scrolling (pages without slide nav;
-   homepage slide nav carries its own home button) */
+/* v11.9 home button top-left while scrolling (separate from slide nav) */
 (function(){
  'use strict';
  function init(){
