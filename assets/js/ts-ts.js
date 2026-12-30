@@ -219,7 +219,7 @@
   if (!drawer) return;
   var summary = drawer.querySelector('.ts-drawer-summary'), form = drawer.querySelector('.ts-drawer-form'),
       status = drawer.querySelector('.ts-drawer-status'), closeBtn = drawer.querySelector('.ts-drawer-close');
-  var current = { service: '', duration: '', price: '', fresha: '' };
+  var current = { service: '', duration: '', price: '', fresha: '', original: '', percent: 0 };
   var freshaBtn = document.createElement('a');
   freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
   freshaBtn.textContent = 'or book instantly on Fresha';
@@ -228,9 +228,10 @@
   dateInput.min = new Date().toISOString().slice(0, 10); dateInput.value = dateInput.min;
   var lastFocus = null;
 
-  function openDrawer(service, duration, price, fresha) {
+  function openDrawer(service, duration, price, fresha, meta) {
     current = { service: service || 'Treatment', duration: duration || '', price: price || '',
-                fresha: fresha || window.TS_FRESHA_URL || '' };
+                fresha: fresha || window.TS_FRESHA_URL || '',
+                original: (meta && meta.original) || '', percent: (meta && meta.percent) || 0 };
     freshaBtn.href = current.fresha || '#';
     var mins = parseInt(current.duration, 10) || 60;
     var cfg = window.TS_BOOK || { openHour: 9, closeHour: 22, slotMinutes: 30 };
@@ -253,7 +254,17 @@
     summary.appendChild(line);
     if (current.price) {
       summary.appendChild(document.createElement('br'));
-      var p = document.createElement('span'); p.className = 'ts-drawer-price notranslate'; p.textContent = current.price;
+      var p = document.createElement('span'); p.className = 'ts-drawer-price notranslate';
+      if (current.original && current.percent) {
+        var was = document.createElement('s'); was.className = 'ts-was'; was.textContent = current.original;
+        var badge = document.createElement('span'); badge.className = 'ts-off-badge';
+        badge.textContent = '-' + current.percent + '%';
+        p.appendChild(was); p.appendChild(document.createTextNode(' '));
+        p.appendChild(badge); p.appendChild(document.createElement('br'));
+        var total = document.createElement('strong');
+        total.textContent = 'Total to pay at the spa: ' + current.price;
+        p.appendChild(total);
+      } else p.textContent = current.price;
       summary.appendChild(p);
     }
     status.textContent = '';
@@ -284,15 +295,22 @@
 
   function priceText(el) {
     if (!el) return '';
+    var now = el.querySelector('.ts-now');
+    if (now) return now.textContent.trim() + ' VND';
     var t = el.textContent.replace(/≈ \$[\d,]+ USD/g, '').replace(/Book/g, '').trim().replace(/\s+/g, ' ');
     var m = t.match(/(\d{3}(?:,\d{3})+)/);
     return m ? m[1] + ' VND' : '';
+  }
+  function promoMeta(originalNum) {
+    var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
+    if (!pct || !originalNum) return {};
+    return { original: originalNum.toLocaleString('en-US') + ' VND', percent: pct };
   }
   function intercept(selector, extract) {
     document.querySelectorAll(selector).forEach(function (a) {
       a.addEventListener('click', function (e) {
         var d = extract(a); if (!d) return;
-        e.preventDefault(); openDrawer(d.service, d.duration, d.price);
+        e.preventDefault(); openDrawer(d.service, d.duration, d.price, '', d.meta);
       });
     });
   }
@@ -302,10 +320,20 @@
     var url = new URL(a.href, window.location.href);
     var duration = url.searchParams.get('duration') || '';
     var price = priceText(card.querySelector('.ts-price'));
-    var massage = { '60 min': '550,000 VND', '90 min': '690,000 VND', '120 min': '790,000 VND' };
-    if (duration && price.indexOf('550,000') === 0 && massage[duration]) price = massage[duration];
+    var massage = { '60 min': 550000, '90 min': 690000, '120 min': 790000 };
+    var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
+    var meta = {};
+    if (duration && massage[duration]) {
+      var orig = massage[duration];
+      var disc = pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig;
+      price = disc.toLocaleString('en-US') + ' VND';
+      meta = promoMeta(orig);
+    } else if (pct && price) {
+      /* Original shown only when exact base is known; server recomputes for email. */
+      meta = { original: '', percent: pct };
+    }
     return { service: url.searchParams.get('service') || card.querySelector('h3').textContent.trim(),
-             duration: duration, price: price };
+             duration: duration, price: price, meta: meta };
   });
 
   function formVals() {
@@ -316,7 +344,7 @@
   function waMessage(v, confirmation) {
     return 'Hello Trees Spa! I would like to book: ' + current.service +
       (current.duration ? ' (' + current.duration + ')' : '') +
-      (current.price ? ' – ' + current.price : '') + ' on ' + v.date + ' at ' + v.time +
+      (current.price ? ' – ' + current.price + (current.percent ? ' (after -' + current.percent + '% promotion)' : '') : '') + ' on ' + v.date + ' at ' + v.time +
       ' for ' + v.guests + ' guest(s). Name: ' + v.name + ', Phone: ' + v.phone +
       (confirmation ? '. Confirmation: ' + confirmation : '') +
       (v.note ? '. Note: ' + v.note : '') + '. Please confirm. Thank you!';
@@ -377,6 +405,8 @@
     data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
     data.append('service', current.service); data.append('duration', current.duration);
     data.append('price', current.price);
+    data.append('original_price', current.original || '');
+    data.append('discount_percent', current.percent || '');
     data.append('your-name', v.name); data.append('your-phone', v.phone);
     data.append('your-email', form['your-email'] ? form['your-email'].value.trim() : '');
     data.append('booking-date', v.date); data.append('booking-time', v.time);
@@ -415,6 +445,12 @@
 
   document.querySelectorAll('.ts-menu2').forEach(function (menu) {
     var RATE = parseInt(menu.getAttribute('data-usd-rate'), 10) || 25000;
+    var PROMO = parseInt(menu.getAttribute('data-promo-percent'), 10) || 0;
+    var PROMO_LABEL = menu.getAttribute('data-promo-label') || (PROMO + '% OFF');
+    function discPrice(price, exclude) {
+      if (!PROMO || exclude) return price;
+      return Math.round(price * (100 - PROMO) / 100 / 1000) * 1000;
+    }
     function usd(vnd) { return '~$' + Math.max(1, Math.round(vnd / RATE)); }
     var list = menu.querySelector('.ts-menu2-list'),
         panel = menu.querySelector('.ts-panel'),
@@ -468,7 +504,8 @@
         promo: svc.getAttribute('data-promo') || '',
         couple: svc.getAttribute('data-couple') || '',
         video: svc.getAttribute('data-video') || '',
-        fresha: svc.getAttribute('data-fresha') || ''
+        fresha: svc.getAttribute('data-fresha') || '',
+        exclude: svc.getAttribute('data-promo-exclude') === '1'
       };
     }
 
@@ -489,16 +526,19 @@
       svc.setAttribute('tabindex', i === 0 ? '0' : '-1');
       svc.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
       svc.setAttribute('aria-label', d.name + (d.options.length
-        ? ', from ' + fmt(d.options[0].price) + ' VND' : ''));
+        ? ', from ' + fmt(discPrice(d.options[0].price, d.exclude)) + ' VND' : ''));
       if (d.options.length && !svc.querySelector('.ts-svc-from')) {
         var from = document.createElement('div'); from.className = 'ts-svc-from';
         var durs = d.options.map(function (o) { return parseInt(o.dur, 10); });
         var durLabel = durs.length > 1 ? Math.min.apply(null, durs) + '–' + Math.max.apply(null, durs) + ' min'
                                        : d.options[0].dur;
-        from.innerHTML = '<span class="ts-from-dur"></span><span class="ts-from-price"></span><span class="ts-from-usd"></span>';
+        var fromDisc = discPrice(d.options[0].price, d.exclude);
+        from.innerHTML = '<span class="ts-from-dur"></span>' +
+          (fromDisc < d.options[0].price ? '<span class="ts-from-was"><s>' + fmt(d.options[0].price) + '₫</s></span><span class="ts-off-badge">-' + PROMO + '%</span>' : '') +
+          '<span class="ts-from-price"></span><span class="ts-from-usd"></span>';
         from.querySelector('.ts-from-dur').textContent = durLabel;
-        from.querySelector('.ts-from-price').textContent = (d.options.length > 1 ? 'from ' : '') + fmt(d.options[0].price) + '₫';
-        from.querySelector('.ts-from-usd').textContent = usd(d.options[0].price) + ' USD';
+        from.querySelector('.ts-from-price').textContent = (d.options.length > 1 ? 'from ' : '') + fmt(fromDisc) + '₫';
+        from.querySelector('.ts-from-usd').textContent = usd(fromDisc) + ' USD';
         svc.appendChild(from);
       }
       if (!svc.querySelector('.ts-svc-arrow')) {
@@ -527,11 +567,15 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'ts-price-chip' + (j === current.selected ? ' ts-chip-selected' : '');
-        b.setAttribute('aria-label', 'Book ' + current.name + ', ' + o.dur + ', ' + fmt(o.price) + ' VND');
-        b.innerHTML = '<span class="ts-chip-dur"></span><span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
+        var disc = discPrice(o.price, current.exclude);
+        b.setAttribute('aria-label', 'Book ' + current.name + ', ' + o.dur + ', ' + fmt(disc) + ' VND' +
+          (disc < o.price ? ' after -' + PROMO + '% promotion' : ''));
+        b.innerHTML = '<span class="ts-chip-dur"></span>' +
+          (disc < o.price ? '<span class="ts-chip-was"><s>' + fmt(o.price) + '₫</s></span>' : '') +
+          '<span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
         b.querySelector('.ts-chip-dur').textContent = o.dur;
-        b.querySelector('.ts-chip-price').textContent = fmt(o.price) + '₫';
-        b.querySelector('.ts-chip-usd').textContent = usd(o.price);
+        b.querySelector('.ts-chip-price').textContent = fmt(disc) + '₫';
+        b.querySelector('.ts-chip-usd').textContent = usd(disc);
         b.addEventListener('click', function () {
           current.selected = j; renderChips();
           book(o);
@@ -543,7 +587,9 @@
       var o = option || current.options[current.selected] || current.options[0];
       if (!o) return;
       closeSheet();
-      if (window.TreesSpaBook) window.TreesSpaBook(current.name, o.dur, fmt(o.price) + ' VND', current.fresha);
+      var disc = discPrice(o.price, current.exclude);
+      if (window.TreesSpaBook) window.TreesSpaBook(current.name, o.dur, fmt(disc) + ' VND', current.fresha,
+        disc < o.price ? { original: fmt(o.price) + ' VND', percent: PROMO } : {});
       else window.location.href = '/contact-us/?service=' + encodeURIComponent(current.name) +
         '&duration=' + encodeURIComponent(o.dur) + '#booking';
     }
@@ -552,7 +598,7 @@
     function select(i, openSheet) {
       var svc = services[i], d = dataOf(svc);
       /* default duration: middle option (90 min treatment), else first */
-      current = { name: d.name, options: d.options, fresha: d.fresha,
+      current = { name: d.name, options: d.options, fresha: d.fresha, exclude: d.exclude,
                   selected: d.options.length > 1 ? 1 : 0 };
       services.forEach(function (s, j) {
         s.classList.toggle('ts-selected', j === i);
@@ -565,8 +611,12 @@
       if (pName) { pName.innerHTML = window.tsWrapTerm ? window.tsWrapTerm(d.name) : d.name; if (window.tsApplyTermLang) window.tsApplyTermLang(); }
       if (pDetail) pDetail.textContent = d.detail;
       if (pGood) pGood.textContent = d.good;
-      if (pPromo) { pPromo.hidden = !d.promo;
-        pPromo.textContent = d.promo ? 'Promotion: ' + d.promo + '₫' : ''; }
+      if (pPromo) {
+        if (PROMO && !d.exclude) { pPromo.hidden = false;
+          pPromo.textContent = PROMO_LABEL + ' applied — prices below are after discount'; }
+        else { pPromo.hidden = !d.promo;
+          pPromo.textContent = d.promo ? 'Promotion: ' + d.promo + '₫' : ''; }
+      }
       if (pCouple) { pCouple.hidden = !d.couple;
         pCouple.textContent = d.couple ? 'Couple price: ' + d.couple + '₫' : ''; }
       if (pVideo) { pVideo.hidden = !d.video;

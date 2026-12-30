@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 5.0.0
+Version: 5.2.0
 Text Domain: kadence-child
 */
 :root{
@@ -650,3 +650,34 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-panel-request{display:block;width:calc(100% - 36px);margin:9px 18px 0;background:transparent;color:var(--ts-green);border:2px solid var(--ts-green);border-radius:999px;padding:10px;font-family:"Jost",sans-serif;font-weight:700;letter-spacing:.04em;font-size:12.5px;cursor:pointer;transition:background .25s,color .25s;}
 .ts-panel-request:hover{background:var(--ts-green);color:#fff;}
 .ts-qb-booknow{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
+
+/* ===== v5.2: site-wide discount promotion (backend-editable %) ===== */
+.ts-off-badge{display:inline-block;background:#b32d2e;color:#fff;font-size:10px;font-weight:700;letter-spacing:.03em;border-radius:4px;padding:1px 5px;line-height:1.35;vertical-align:middle;white-space:nowrap;}
+.ts-was,.ts-from-was,.ts-chip-was{color:#8a968d;font-size:11.5px;font-weight:500;}
+.ts-was s,.ts-from-was s,.ts-chip-was s{text-decoration:line-through;}
+.ts-price-wrap .ts-now{color:var(--ts-green-dark);}
+.ts-price-wrap .ts-off-badge{margin-left:2px;}
+.ts-hint-off{color:#b32d2e;}
+/* Menu rows: dur / was+badge / discounted+usd — stays ~55px */
+.ts-menu5 .ts-svc-from{text-align:right;line-height:1.25;}
+.ts-menu5 .ts-svc-from .ts-from-dur{display:block;}
+.ts-menu5 .ts-svc-from .ts-from-was{font-size:11px;margin-right:4px;}
+.ts-menu5 .ts-svc-from .ts-off-badge{font-size:9.5px;padding:0 4px;}
+.ts-menu5 .ts-svc-from .ts-from-price{display:block;color:var(--ts-green-dark);}
+.ts-menu5 .ts-svc-from .ts-from-usd{display:inline;margin-left:4px;}
+/* Panel chips: dur / was / discounted / usd */
+.ts-menu5 .ts-chip-was{display:block;font-size:11px;line-height:1.3;}
+.ts-menu5 .ts-chip-price{color:var(--ts-green-dark);font-weight:700;}
+.entry-content .ts-menu5 .ts-panel p.ts-panel-promo{color:#b32d2e;}
+/* Drawer summary discount lines */
+.ts-drawer-price .ts-was{font-size:14px;margin-right:4px;}
+.ts-drawer-price strong{color:var(--ts-green-dark);}
+@media(max-width:900px){
+  .ts-menu5 .ts-svc-from .ts-from-was{font-size:10.5px;}
+  .ts-menu5 .ts-svc-from .ts-off-badge{font-size:9px;}
+  .ts-menu5 .ts-svc-from .ts-from-price{display:block;font-size:13.5px;}
+}
+/* v5.2 density: discounted price + USD on one line, rows back to ~55-60px */
+.ts-menu5 .ts-svc-from .ts-from-price{display:inline-block;}
+.ts-menu5 .ts-svc-from{white-space:nowrap;}
+@media(max-width:900px){.ts-menu5 .ts-svc-from .ts-from-price{display:inline-block;}}
