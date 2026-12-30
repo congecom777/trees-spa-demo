@@ -1666,3 +1666,29 @@ document.addEventListener('click',function(e){if(!d.contains(e.target))set(false
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
 d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){set(false);});});
 })();
+
+/* v10.0 Google-style review header (real name/avatar via data-reviewer/data-avatar when available) */
+(function(){
+ var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+ document.querySelectorAll('.ts-review-card').forEach(function(card){
+  if(card.querySelector('.ts-review-head'))return;
+  var rev=card.querySelector('.ts-reviewer');
+  var raw=(card.getAttribute('data-reviewer')||(rev&&rev.getAttribute('data-reviewer'))||'').trim();
+  var avatar=(card.getAttribute('data-avatar')||(rev&&rev.getAttribute('data-avatar'))||'').trim();
+  var label=rev?rev.textContent.trim():'';
+  var summary=/Trees Spa/i.test(label);
+  var name=raw||(summary?'Trees Spa Da Nang':'Google guest');
+  var sub=summary?'Google rating':'Google review · 5★';
+  var head=document.createElement('div');head.className='ts-review-head notranslate';head.setAttribute('translate','no');
+  var av=document.createElement('span');av.className='ts-review-avatar';av.setAttribute('aria-hidden','true');
+  if(avatar){var img=document.createElement('img');img.src=avatar;img.alt='';img.loading='lazy';av.appendChild(img);}
+  else av.textContent=name.charAt(0).toUpperCase();
+  var meta=document.createElement('div');meta.className='ts-review-meta';
+  var nm=document.createElement('p');nm.className='ts-review-name';nm.textContent=name;
+  var sb=document.createElement('p');sb.className='ts-review-sub';sb.textContent=sub;
+  meta.appendChild(nm);meta.appendChild(sb);head.appendChild(av);head.appendChild(meta);
+  var g=document.createElement('span');g.className='ts-review-g notranslate';g.setAttribute('role','img');g.setAttribute('aria-label','Google');g.innerHTML=G;
+  var inner=card.querySelector('.wp-block-group__inner-container')||card;
+  inner.insertBefore(head,inner.firstChild);card.appendChild(g);
+ });
+})();
