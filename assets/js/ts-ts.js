@@ -466,8 +466,10 @@
   var current = { service: '', duration: '', price: '', fresha: '', original: '', percent: 0 };
   var freshaBtn = document.createElement('a');
   freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
-  freshaBtn.textContent = 'or book instantly on Fresha →';
+  freshaBtn.innerHTML = 'or book instantly on <span class="notranslate">Fresha</span> →';
   form.appendChild(freshaBtn);
+  /* v8.9 honeypot: readonly blocks browser autofill of the trap field;
+     only a real focus (never happens, hidden) removes readonly. */
   var hpField = form['ts-qx7v9'];
   if (hpField) hpField.addEventListener('focus', function () { hpField.removeAttribute('readonly'); });
   var dateInput = form.querySelector('[name=booking-date]');
@@ -720,7 +722,7 @@
     mailBtn.href = 'mailto:treesspa@gmail.com?subject=' +
       encodeURIComponent('[Trees Spa Booking] #' + confirmation + ' — ' + current.service + ' ' + current.duration) +
       '&body=' + encodeURIComponent(msg + '\n\nPlease confirm my booking. Thank you!');
-    mailBtn.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">✉️</span> Email Trees Spa';
+    mailBtn.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">✉️</span> Email <span class="notranslate">Trees Spa</span>';
     mailBtn.addEventListener('click', function () {
       copyText(msg);
       toast.hidden = false;
@@ -731,7 +733,7 @@
     /* Option 2: Message — messaging apps. */
     var opt2 = document.createElement('p'); opt2.className = 'ts-confirm-opt';
     opt2.textContent = 'Option 2 — Send Request by Message'; links.appendChild(opt2);
-    var grid = document.createElement('div'); grid.className = 'ts-confirm-grid';
+    var grid = document.createElement('div'); grid.className = 'ts-confirm-grid notranslate'; grid.setAttribute('translate','no');
     function btn(cls, icon, label) {
       var a = document.createElement('a');
       a.className = 'ts-confirm-btn ' + cls; a.href = '#';
@@ -770,7 +772,7 @@
       var fr = document.createElement('a');
       fr.className = 'ts-confirm-alt';
       fr.href = current.fresha; fr.target = '_blank'; fr.rel = 'noopener';
-      fr.textContent = 'or book instantly on Fresha';
+      fr.innerHTML = 'or book instantly on <span class="notranslate">Fresha</span>';
       links.appendChild(fr);
     }
     succ.hidden = false;
@@ -789,7 +791,7 @@
       return;
     }
     var cfg = window.TS_BOOK || {};
-    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.'; return; }
+    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.'; return; }
     submitBtn.disabled = true; status.textContent = 'Sending booking request…';
     var data = new FormData();
     data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
@@ -808,11 +810,11 @@
         submitBtn.disabled = false;
         if (res && res.success) showSuccess(res.data.confirmation, res.data.summary, false);
         else status.textContent = (res && res.data && res.data.message) ||
-          'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.';
+          'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.';
       })
       .catch(function () {
         submitBtn.disabled = false;
-        status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.';
+        status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.';
       });
   });
 })();
@@ -1483,3 +1485,52 @@ window.tsTrack = function (name, params) {
  var v=document.createElement('p');v.className='ts-rituals-value has-text-align-center';
  v.textContent='One booking \u00b7 one complete journey \u00b7 120\u2013150 minutes';
  lead.insertAdjacentElement('afterend',v);})();
+
+/* v9.4: GTranslate must not alter treesspa (lowercase, double s) email/Kakao ID */
+(function(){function fix(n){if(n.nodeType===3){var v=n.nodeValue.replace(/\btree+s+pa@gmail\.com\b/gi,'treesspa@gmail.com').replace(/(?<![\w@.-])tree+s+pa(?![\w.-])/gi,'treesspa');if(v!==n.nodeValue)n.nodeValue=v;}else if(n.nodeType===1&&!/SCRIPT|STYLE|TEXTAREA/.test(n.tagName)){n.childNodes.forEach(fix);}}
+function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',function(){run();new MutationObserver(function(m){m.forEach(function(x){x.addedNodes.forEach(fix);if(x.type==='characterData')fix(x.target);});}).observe(document.body,{childList:true,subtree:true,characterData:true});});})();
+
+/* v9.5 slide-scroll: Shevet-style chapters, proximity snap, never hijack wheel/touch */
+(function(){
+ 'use strict';
+ var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-section'));
+ if(secs.length<4)return;
+ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var LABELS=[[/green escape/i,'Welcome'],[/most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/honest prices|menu/i,'Prices'],[/wellness experience/i,'Experience'],[/today at/i,'Today'],[/inside trees|gallery/i,'Gallery'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
+ var chapters=[];
+ secs.forEach(function(sec,i){
+   var label=i===0?'Home':'Section '+(i+1),h=sec.querySelector('h1,h2');
+   if(h){for(var k=0;k<LABELS.length;k++)if(LABELS[k][0].test(h.textContent)){label=LABELS[k][1];break;}}
+   if(!sec.id)sec.id='slide-'+label.toLowerCase().replace(/[^a-z]+/g,'-');
+   chapters.push({sec:sec,label:label});
+ });
+ document.documentElement.classList.add('ts-slides');
+ document.body.classList.add('ts-slides');
+ var cur=0,nav=document.createElement('nav');
+ nav.className='ts-slidenav notranslate';nav.setAttribute('translate','no');nav.setAttribute('aria-label','Slide navigation');
+ nav.innerHTML='<button type="button" class="ts-slide-prev" aria-label="Previous section">&#8593;</button><span class="ts-slide-count" aria-live="polite"></span><button type="button" class="ts-slide-next" aria-label="Next section">&#8595;</button>';
+ document.body.appendChild(nav);
+ var count=nav.querySelector('.ts-slide-count');
+ function pad(n){return (n<10?'0':'')+n;}
+ function render(){count.textContent=pad(cur+1)+' / '+pad(chapters.length)+' '+chapters[cur].label;}
+ function go(i){cur=Math.max(0,Math.min(chapters.length-1,i));chapters[cur].sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});render();if(history.replaceState)history.replaceState(null,'','#'+chapters[cur].sec.id);}
+ nav.querySelector('.ts-slide-prev').addEventListener('click',function(){go(cur-1);});
+ nav.querySelector('.ts-slide-next').addEventListener('click',function(){go(cur+1);});
+ if('IntersectionObserver' in window){
+   var io=new IntersectionObserver(function(es){es.forEach(function(e){
+     if(!e.isIntersecting)return;
+     var idx=chapters.findIndex(function(c){return c.sec===e.target;});
+     if(idx<0||idx===cur)return;cur=idx;render();
+     if(window.scrollY>80&&history.replaceState)history.replaceState(null,'','#'+chapters[cur].sec.id);
+   });},{rootMargin:'-45% 0px -50% 0px'});
+   chapters.forEach(function(c){io.observe(c.sec);});
+ }
+ document.addEventListener('keydown',function(e){
+   if(e.metaKey||e.ctrlKey||e.altKey)return;
+   var t=e.target;if(t&&(/INPUT|SELECT|TEXTAREA/.test(t.tagName)||t.isContentEditable))return;
+   if(document.querySelector('.ts-drawer.ts-open'))return;
+   if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+   else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+ });
+ render();
+})();
