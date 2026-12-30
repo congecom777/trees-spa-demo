@@ -10,8 +10,10 @@
    Rates: window.TS_FX from Settings (manual), defaults below. */
 (function () {
   'use strict';
-  var DEFAULT_RATES = { USD:25000, KRW:18, CNY:3500, INR:300, TWD:800, THB:730,
-                        RUB:260, JPY:165, EUR:27000, AUD:16500, GBP:32000 };
+  /* v8.7 Vietcombank cash-buying 2026-12-30 15:10 (INR/RUB transfer-buying,
+     TWD manual — not quoted by VCB). Daily auto-update on WordPress. */
+  var DEFAULT_RATES = { USD:25750, KRW:16.87, CNY:3798.83, INR:275.75, TWD:800, THB:674.04,
+                        RUB:299.40, JPY:153.92, EUR:26881.65, AUD:16407.85, GBP:32198.26 };
   var cfg = window.TS_FX || {};
   var RATES = {}; Object.keys(DEFAULT_RATES).forEach(function (k) {
     var v = cfg.rates && parseFloat(cfg.rates[k]); RATES[k] = v > 0 ? v : DEFAULT_RATES[k];
@@ -110,7 +112,7 @@
   function noteText() {
     return current === 'VND'
       ? 'Prices in VND — you pay in VND at the spa.'
-      : 'Prices in VND; ' + current + ' is an estimate (rates updated ' + UPDATED + ') — you pay in VND at the spa.';
+      : 'Prices in VND; ' + current + ' estimate — ' + (current === 'TWD' ? 'manual rate' : 'Vietcombank cash buying rate') + ', updated ' + UPDATED + '; pay in VND at the spa.';
   }
   function renderAll() {
     document.querySelectorAll('.ts-usd,.ts-from-usd,.ts-chip-usd').forEach(function (el) {
