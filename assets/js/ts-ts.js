@@ -1712,3 +1712,18 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
   return '<div class="wp-block-group ts-review-card ts-review-'+r.ch+'"><div class="ts-review-head notranslate" translate="no"><span class="ts-review-avatar" aria-hidden="true">'+r.name.charAt(0).toUpperCase()+'</span><div class="ts-review-meta"><p class="ts-review-name">'+r.name+'</p><p class="ts-review-sub">'+r.sub+'</p></div><span class="ts-review-g notranslate" role="img">'+r.logo+'</span></div><p class="ts-stars">'+r.stars+'</p><p class="ts-quote">'+r.text+'</p></div>';
  }).join('');
 })();
+
+/* v10.4 proper Zalo / KakaoTalk / LINE brand icons in contact dock */
+(function(){
+ var bubble='M12 3C6.5 3 2 6.6 2 11.1c0 2.9 1.9 5.4 4.7 6.8-.2.8-.8 2.8-1 3.4 0 .1 0 .2.1.3.1.1.2.1.3 0 .4-.2 4.3-2.8 5-3.2.3 0 .6.1.9.1 5.5 0 10-3.6 10-8.1S17.5 3 12 3z';
+ function icon(bg,fg,txt,fs){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+bg+'" d="'+bubble+'"/><text x="12" y="13.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="'+fs+'" font-weight="800" font-style="italic" fill="'+fg+'">'+txt+'</text></svg>';}
+ var z=document.querySelector('.ts-float-zalo');if(z)z.innerHTML=icon('#fff','#0068ff','Zalo','7');
+ var k=document.querySelector('.ts-float-kakao');if(k)k.innerHTML=icon('#3c1e1e','#fee500','TALK','5.2');
+ var menu=document.querySelector('.ts-float-menu');
+ if(menu&&!menu.querySelector('.ts-float-line')){
+  var a=document.createElement('a');a.className='ts-float-line';a.setAttribute('role','menuitem');
+  a.href='https://line.me/ti/p/EKt6MiNYWl';a.target='_blank';a.rel='noopener';
+  a.title='LINE';a.setAttribute('aria-label','Chat on LINE');a.innerHTML=icon('#fff','#06c755','LINE','6');
+  menu.appendChild(a);
+ }
+})();
