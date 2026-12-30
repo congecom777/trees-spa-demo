@@ -39,7 +39,7 @@
     /* v11.2: version the dictionary URL with the script version so a
        cached old dictionary is never served after a translation update */
     var vm = src.match(/[?&](?:v|ver)=([^&]+)/);
-    var q = '?v=' + (vm ? vm[1] : '115');
+    var q = '?v=' + (vm ? vm[1] : '116');
     if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json' + q;
     var dir = src.replace(/[^/]+(\?.*)?$/, '');
     /* demo: assets/js/ts-ts.js -> assets/i18n/ ; WP theme: ts.js -> i18n/ */
@@ -188,6 +188,17 @@
   }
   window.TreesSpaI18n = { lang: function () { return lang; }, set: setLang,
     t: function (s) { return (dict && dict[s]) || s; } };
+  /* v11.5: dynamic UI strings (built in JS with numbers/prices) translate
+     as whole natural sentences via {placeholder} templates in the same
+     dictionaries — never word-by-word fragments. Modules re-render on
+     ts:langchange (dispatched after apply(), so templates win). */
+  window.tsT = function (key, vars) {
+    var out = (dict && dict[key]) || key;
+    if (vars) Object.keys(vars).forEach(function (k) {
+      out = out.split('{' + k + '}').join(String(vars[k]));
+    });
+    return out;
+  };
   /* Set before currency module reads ts_site_lang. */
   try { localStorage.setItem('ts_site_lang', lang); } catch (e) {}
   document.documentElement.setAttribute('lang', lang === 'zh-cn' ? 'zh-CN' : lang === 'zh-tw' ? 'zh-TW' : lang);
@@ -308,8 +319,10 @@
   }
   function noteText() {
     return current === 'VND'
-      ? 'Prices in VND — you pay in VND at the spa.'
-      : 'Prices in VND; ' + current + ' estimate — ' + (current === 'TWD' ? 'manual rate' : 'Vietcombank cash buying rate') + ', updated ' + UPDATED + '; pay in VND at the spa.';
+      ? window.tsT('Prices in VND — you pay in VND at the spa.')
+      : window.tsT('Prices in VND; {cur} estimate — {rate}, updated {date}; pay in VND at the spa.',
+          { cur: current, date: UPDATED,
+            rate: window.tsT(current === 'TWD' ? 'manual rate' : 'Vietcombank cash buying rate') });
   }
   function renderAll() {
     document.querySelectorAll('.ts-usd,.ts-from-usd,.ts-chip-usd').forEach(function (el) {
@@ -328,7 +341,7 @@
     document.querySelectorAll('.ts-usd-note').forEach(function (n) { n.textContent = noteText(); });
     var sel = document.querySelector('.ts-cur-select');
     if (sel) { sel.value = override || 'AUTO';
-      if (sel.options[0]) sel.options[0].textContent = 'Auto · ' + detect(); }
+      if (sel.options[0]) sel.options[0].textContent = window.tsT('Auto') + ' · ' + detect(); }
     document.documentElement.setAttribute('data-ts-currency', current);
   }
   function setCurrency(code, manual) {
@@ -351,7 +364,7 @@
     sel.setAttribute('aria-label', 'Show estimated prices in your currency');
     sel.title = 'Estimated prices in your currency — VND is the real price';
     var auto = document.createElement('option'); auto.value = 'AUTO';
-    auto.textContent = 'Auto · ' + current; sel.appendChild(auto);
+    auto.textContent = window.tsT('Auto') + ' · ' + current; sel.appendChild(auto);
     Object.keys(NAMES).forEach(function (code) {
       var o = document.createElement('option'); o.value = code;
       o.textContent = code + ' · ' + NAMES[code]; sel.appendChild(o);
@@ -359,7 +372,7 @@
     sel.value = override || 'AUTO';
     sel.addEventListener('change', function () {
       setCurrency(sel.value, true);
-      auto.textContent = 'Auto · ' + detect();
+      auto.textContent = window.tsT('Auto') + ' · ' + detect();
     });
     wrap.appendChild(sel); host.appendChild(wrap);
   }
@@ -497,6 +510,7 @@
       var req = document.createElement('button'); req.type = 'button'; req.className = 'ts-card-request';
       function discOf(orig) { return pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig; }
       function selectDur(d, btn) {
+        chosenDur = d;
         var orig = PRICES[d], disc = discOf(orig);
         chips.querySelectorAll('button').forEach(function (x) {
           var on = x === btn; x.classList.toggle('ts-chip-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -507,17 +521,18 @@
         if (was) was.textContent = orig.toLocaleString('en-US');
         if (now) now.textContent = disc.toLocaleString('en-US');
         if (badge) badge.textContent = '-' + pct + '%';
-        if (small) small.textContent = 'VND / ' + d + ' min';
+        if (small) small.textContent = window.tsT('VND / {d} min', { d: d });
         if (usdEl) setUsd(usdEl, disc);
-        durEl.textContent = d + ' min selected';
+        durEl.textContent = window.tsT('{d} min selected', { d: d });
         card.dataset.tsDuration = d + ' min';
         card.dataset.tsPrice = disc.toLocaleString('en-US') + ' VND';
         card.dataset.tsOriginal = orig.toLocaleString('en-US') + ' VND';
-        req.textContent = 'Request booking · ' + d + ' min · ' + disc.toLocaleString('en-US') + '₫';
+        req.textContent = window.tsT('Request booking · {d} min · {price}₫', { d: d, price: disc.toLocaleString('en-US') });
         if (link) link.setAttribute('aria-label', 'Book ' + title + ' ' + d + ' min on Fresha');
       }
+      var chosenDur = 60;
       [60, 90, 120].forEach(function (d) {
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = d + ' min';
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = window.tsT('{d} min', { d: d });
         b.setAttribute('aria-pressed', d === 60 ? 'true' : 'false');
         b.addEventListener('click', function () { selectDur(d, b); });
         chips.appendChild(b);
@@ -533,6 +548,12 @@
       var body = card.querySelector('.ts-svc-body') || card;
       body.appendChild(chips); body.appendChild(req);
       selectDur(60, chips.querySelector('button'));
+      document.addEventListener('ts:langchange', function () {
+        chips.querySelectorAll('button').forEach(function (b, i) {
+          b.textContent = window.tsT('{d} min', { d: [60, 90, 120][i] });
+        });
+        selectDur(chosenDur, chips.querySelectorAll('button')[[60, 90, 120].indexOf(chosenDur)]);
+      });
     }
   });
 
@@ -554,7 +575,7 @@
     priceEl.appendChild(usdEl);
     var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
     var firstDur = Object.keys(prices)[0];
-    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = 'Book instantly!';
+    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = window.tsT('Book instantly!');
     book.setAttribute('aria-label', 'Book ' + name);
     priceEl.appendChild(book);
     if (Object.keys(prices).length >= 3) massageItems.push({ item: item, name: name, prices: prices, priceEl: priceEl, usdEl: usdEl, book: book, small: small });
@@ -565,9 +586,9 @@
     var items = massageItems.filter(function (x) { return wrap.contains(x.item); });
     if (!items.length) return;
     var toggle = document.createElement('div'); toggle.className = 'ts-dur-toggle';
-    toggle.setAttribute('role', 'group'); toggle.setAttribute('aria-label', 'Choose treatment duration');
+    toggle.setAttribute('role', 'group'); toggle.setAttribute('aria-label', window.tsT('Choose duration'));
     [60, 90, 120].forEach(function (d) {
-      var b = document.createElement('button'); b.type = 'button'; b.textContent = d + ' min';
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = window.tsT('{d} min', { d: d });
       if (d === 60) b.classList.add('ts-active');
       b.addEventListener('click', function () {
         toggle.querySelectorAll('button').forEach(function (x) { x.classList.toggle('ts-active', x === b); });
@@ -575,7 +596,7 @@
           var p = x.prices[d]; if (!p) return;
           x.priceEl.childNodes[0].textContent = p.toLocaleString('en-US');
           setUsd(x.usdEl, p);
-          if (x.small) x.small.textContent = d + ' min · VND';
+          if (x.small) x.small.textContent = window.tsT('{d} min', { d: d }) + ' · VND';
           x.book.href = bookUrl(x.name, d + ' min');
         });
       });
@@ -602,9 +623,8 @@
     set('booking-date', params.get('date')); set('booking-time', params.get('time'));
     set('guests', (params.get('guests') || '').replace('+', ''));
     var banner = document.createElement('p'); banner.className = 'ts-prefill ts-show';
-    banner.textContent = 'You are booking: ' + [params.get('service'), params.get('duration'),
-      params.get('date'), params.get('time')].filter(Boolean).join(' · ') +
-      ' — just add your name and phone below.';
+    banner.textContent = window.tsT('You are booking: {x}', { x: [params.get('service'), params.get('duration'),
+      params.get('date'), params.get('time')].filter(Boolean).join(' · ') });
     cf7.parentNode.insertBefore(banner, cf7);
   }
 
@@ -613,7 +633,7 @@
   if (galleryImgs.length) {
     var box = document.createElement('div'); box.className = 'ts-lightbox';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Photo viewer');
-    box.innerHTML = '<button type="button" aria-label="Close photo viewer">✕</button><figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
+    box.innerHTML = '<button type="button" aria-label="' + window.tsT('Close photo viewer') + '">✕</button><figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
     document.body.appendChild(box);
     var boxImg = box.querySelector('img'), boxCap = box.querySelector('figcaption'), closeBtn = box.querySelector('button');
     function close() { box.classList.remove('ts-open'); document.body.style.overflow = ''; }
@@ -658,7 +678,12 @@
   var current = { service: '', duration: '', price: '', fresha: '', original: '', percent: 0 };
   var freshaBtn = document.createElement('a');
   freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
-  freshaBtn.innerHTML = 'or book instantly on <span class="notranslate">Fresha</span> →';
+  function renderFreshaBtn() {
+    freshaBtn.innerHTML = window.tsT('or book instantly on Fresha')
+      .replace('Fresha', '<span class="notranslate">Fresha</span>') + ' →';
+  }
+  renderFreshaBtn();
+  document.addEventListener('ts:langchange', renderFreshaBtn);
   form.appendChild(freshaBtn);
   /* v8.9 honeypot: readonly blocks browser autofill of the trap field;
      only a real focus (never happens, hidden) removes readonly. */
@@ -703,13 +728,13 @@
         p.appendChild(was); p.appendChild(document.createTextNode(' '));
         p.appendChild(badge); p.appendChild(document.createElement('br'));
         var total = document.createElement('strong');
-        total.textContent = 'Total to pay at the spa: ' + current.price;
+        total.textContent = window.tsT('Total to pay at the spa: {price}', { price: current.price });
         p.appendChild(total);
       } else p.textContent = current.price;
       var vndN = parseInt(String(current.price).replace(/\D/g, ''), 10);
       var approx = window.TreesSpaCurrency && vndN ? TreesSpaCurrency.format(vndN) : '';
       if (approx) { var ap = document.createElement('span'); ap.className = 'ts-usd notranslate';
-        ap.setAttribute('data-vnd', vndN); ap.textContent = approx + ' (estimate)';
+        ap.setAttribute('data-vnd', vndN); ap.textContent = window.tsT('{approx} (estimate)', { approx: approx });
         p.appendChild(document.createElement('br')); p.appendChild(ap); }
       summary.appendChild(p);
     }
@@ -763,13 +788,13 @@
           var sl = byTime[opt.value];
           if (!sl) return;
           opt.disabled = sl.full;
-          opt.textContent = opt.value + (res.data.closed ? ' — closed' : sl.full ? ' — full' : sl.remaining <= 2 ? ' — ' + sl.remaining + ' left' : '');
+          opt.textContent = opt.value + (res.data.closed ? ' — ' + window.tsT('closed') : sl.full ? ' — ' + window.tsT('full') : sl.remaining <= 2 ? ' — ' + window.tsT('{n} left', { n: sl.remaining }) : '');
           if (!sl.full && !firstFree) firstFree = opt;
         });
-        if (res.data.closed) status.textContent = res.data.closed + ' Please choose another date.';
+        if (res.data.closed) status.textContent = res.data.closed + ' ' + window.tsT('Please choose another date.');
         else if (timeSel.selectedOptions[0] && timeSel.selectedOptions[0].disabled && firstFree) {
           timeSel.value = firstFree.value;
-          status.textContent = 'That time is full — we selected the next available time.';
+          status.textContent = window.tsT('That time is full — we selected the next available time.');
         }
       }).catch(function () {});
   }
@@ -890,41 +915,42 @@
     var succ = form.querySelector('.ts-drawer-success');
     succ.querySelector('.ts-success-num').textContent = '#' + confirmation;
     succ.querySelector('.ts-success-summary').textContent = summaryText;
-    succ.querySelector('.ts-success-note').textContent = demo
+    succ.querySelector('.ts-success-note').textContent = window.tsT(demo
       ? 'DEMO version: this confirmation number is for preview only — no email was sent. On the real website your booking is emailed to Trees Spa instantly. To book now, confirm via a channel below.'
-      : 'This is a booking request — please confirm via one channel below so we can hold your time. Keep your confirmation number.';
+      : 'This is a booking request — please confirm via one channel below so we can hold your time. Keep your confirmation number.');
     var v = formVals();
     var msg = waMessage(v, confirmation);
     var ch = channels();
     var links = succ.querySelector('.ts-success-links');
     links.innerHTML = '';
     var title = document.createElement('p'); title.className = 'ts-confirm-title';
-    title.textContent = 'Send your request';
+    title.textContent = window.tsT('Send your request');
     links.appendChild(title);
     var sub = document.createElement('p'); sub.className = 'ts-confirm-sub';
-    sub.textContent = 'Choose how to send — your booking details are filled in for you.';
+    sub.textContent = window.tsT('Choose how to send — your booking details are filled in for you.');
     links.appendChild(sub);
     var toast = document.createElement('p');
     toast.className = 'ts-confirm-toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
     /* Option 1: Email — prefilled mailto, guest just presses Send. */
     var opt1 = document.createElement('p'); opt1.className = 'ts-confirm-opt';
-    opt1.textContent = 'Option 1 — Send Request by Email'; links.appendChild(opt1);
+    opt1.textContent = window.tsT('Option 1 — Send Request by Email'); links.appendChild(opt1);
     var mailBtn = document.createElement('a');
     mailBtn.className = 'ts-confirm-btn ts-confirm-email';
     mailBtn.href = 'mailto:treesspa@gmail.com?subject=' +
       encodeURIComponent('[Trees Spa Booking] #' + confirmation + ' — ' + current.service + ' ' + current.duration) +
       '&body=' + encodeURIComponent(msg + '\n\nPlease confirm my booking. Thank you!');
-    mailBtn.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">✉️</span> Email <span class="notranslate">Trees Spa</span>';
+    mailBtn.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">✉️</span> ' +
+      window.tsT('Email Trees Spa').replace('Trees Spa', '<span class="notranslate">Trees Spa</span>');
     mailBtn.addEventListener('click', function () {
       copyText(msg);
       toast.hidden = false;
-      toast.textContent = 'Opening your email app — just press Send. (Booking details also copied.)';
+      toast.textContent = window.tsT('Opening your email app — just press Send. (Booking details also copied.)');
       if (window.tsTrack) tsTrack('booking_confirm_channel', { channel: 'Email' });
     });
     links.appendChild(mailBtn);
     /* Option 2: Message — messaging apps. */
     var opt2 = document.createElement('p'); opt2.className = 'ts-confirm-opt';
-    opt2.textContent = 'Option 2 — Send Request by Message'; links.appendChild(opt2);
+    opt2.textContent = window.tsT('Option 2 — Send Request by Message'); links.appendChild(opt2);
     var grid = document.createElement('div'); grid.className = 'ts-confirm-grid notranslate'; grid.setAttribute('translate','no');
     function btn(cls, icon, label) {
       var a = document.createElement('a');
@@ -937,9 +963,9 @@
         e.preventDefault();
         copyText(msg).then(function (ok) {
           toast.hidden = false;
-          toast.textContent = ok
-            ? 'Message copied — paste it in ' + appName + ' to confirm.' + (extra || '')
-            : 'Please copy your booking details and send them in ' + appName + '.' + (extra || '');
+          toast.textContent = (ok
+            ? window.tsT('Message copied — paste it in {app} to confirm.', { app: appName })
+            : window.tsT('Please copy your booking details and send them in {app}.', { app: appName })) + (extra || '');
           if (window.tsTrack) tsTrack('booking_confirm_channel', { channel: appName });
           if (url) window.open(url, '_blank', 'noopener');
         });
@@ -964,7 +990,7 @@
       var fr = document.createElement('a');
       fr.className = 'ts-confirm-alt';
       fr.href = current.fresha; fr.target = '_blank'; fr.rel = 'noopener';
-      fr.innerHTML = 'or book instantly on <span class="notranslate">Fresha</span>';
+      fr.innerHTML = window.tsT('or book instantly on Fresha').replace('Fresha', '<span class="notranslate">Fresha</span>');
       links.appendChild(fr);
     }
     succ.hidden = false;
@@ -979,12 +1005,12 @@
     if (window.TS_DEMO) {
       var demoNum = 'TS' + String(Math.floor(100000 + Math.random() * 900000));
       showSuccess(demoNum, current.service + ' · ' + current.duration + ' · ' +
-        v.date + ' ' + v.time + ' · ' + v.guests + ' guest(s)', true);
+        v.date + ' ' + v.time + ' · ' + window.tsT('{n} guest(s)', { n: v.guests }), true);
       return;
     }
     var cfg = window.TS_BOOK || {};
-    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.'; return; }
-    submitBtn.disabled = true; status.textContent = 'Sending booking request…';
+    if (!cfg.ajaxUrl) { status.textContent = window.tsT('Online booking is unavailable — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.'); return; }
+    submitBtn.disabled = true; status.textContent = window.tsT('Sending booking request…');
     var data = new FormData();
     data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
     data.append('service', current.service); data.append('duration', current.duration);
@@ -1002,11 +1028,11 @@
         submitBtn.disabled = false;
         if (res && res.success) showSuccess(res.data.confirmation, res.data.summary, false);
         else status.textContent = (res && res.data && res.data.message) ||
-          'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.';
+          window.tsT('Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.');
       })
       .catch(function () {
         submitBtn.disabled = false;
-        status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.';
+        status.textContent = window.tsT('Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.');
       });
   });
 })();
@@ -1116,7 +1142,7 @@
           (fromDisc < fromOrig ? '<span class="ts-from-was"><s>' + fmt(fromOrig) + '₫</s></span><span class="ts-off-badge">-' + PROMO + '%</span>' : '') +
           '<span class="ts-from-price"></span><span class="ts-from-usd"></span>';
         from.querySelector('.ts-from-dur').textContent = durLabel;
-        from.querySelector('.ts-from-price').textContent = (d.options.length > 1 ? 'from ' : '') + fmt(fromDisc) + '₫';
+        from.querySelector('.ts-from-price').textContent = d.options.length > 1 ? window.tsT('from {price}₫', { price: fmt(fromDisc) }) : fmt(fromDisc) + '₫';
         setUsd(from.querySelector('.ts-from-usd'), fromDisc);
         svc.appendChild(from);
       }
@@ -1152,7 +1178,7 @@
         b.innerHTML = '<span class="ts-chip-dur"></span>' +
           (disc < o.price ? '<span class="ts-chip-was"><s>' + fmt(o.price) + '₫</s></span>' : '') +
           '<span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
-        b.querySelector('.ts-chip-dur').textContent = o.dur;
+        b.querySelector('.ts-chip-dur').textContent = window.tsT('{d} min', { d: parseInt(o.dur, 10) });
         b.querySelector('.ts-chip-price').textContent = fmt(disc) + '₫';
         setUsd(b.querySelector('.ts-chip-usd'), disc);
         b.setAttribute('aria-pressed', j === current.selected ? 'true' : 'false');
@@ -1168,13 +1194,13 @@
     function renderSelected() {
       var o = current.options[current.selected]; if (!o) { pSelected.textContent = ''; return; }
       var disc = discPrice(o.price, current.exclude);
-      pSelected.innerHTML = 'Selected: <strong></strong> ' +
+      pSelected.innerHTML = window.tsT('Selected:') + ' <strong></strong> ' +
         (disc < o.price ? '<s>' + fmt(o.price) + '₫</s> <span class="ts-off-badge">-' + PROMO + '%</span> ' : '') +
         '<strong>' + fmt(disc) + '₫</strong> <span class="ts-from-usd notranslate" data-vnd="' + disc + '">' + usd(disc) + '</span>';
-      pSelected.querySelector('strong').textContent = o.dur;
-      if (pRequest) pRequest.textContent = 'Request booking · ' + o.dur + ' · ' + fmt(disc) + '₫';
+      pSelected.querySelector('strong').textContent = window.tsT('{d} min', { d: parseInt(o.dur, 10) });
+      if (pRequest) pRequest.textContent = window.tsT('Request booking · {d} min · {price}₫', { d: parseInt(o.dur, 10), price: fmt(disc) });
       var tap = panel.querySelector('.ts-panel-tap');
-      if (tap) tap.textContent = 'Choose a duration — price updates instantly';
+      if (tap) tap.textContent = window.tsT('Choose a duration — price updates instantly');
       /* Menu row price follows the selected duration too. */
       var row = services.filter(function (x) { return x.classList.contains('ts-selected'); })[0];
       if (row) {
@@ -1217,12 +1243,12 @@
       if (pGood) pGood.textContent = d.good;
       if (pPromo) {
         if (PROMO && !d.exclude) { pPromo.hidden = false;
-          pPromo.textContent = PROMO_LABEL + ' applied — prices below are after discount'; }
+          pPromo.textContent = window.tsT('{pct}% OFF applied — prices below are after discount', { pct: PROMO }); }
         else { pPromo.hidden = !d.promo;
-          pPromo.textContent = d.promo ? 'Promotion: ' + d.promo + '₫' : ''; }
+          pPromo.textContent = d.promo ? window.tsT('Promotion: {x}₫', { x: d.promo }) : ''; }
       }
       if (pCouple) { pCouple.hidden = !d.couple;
-        pCouple.textContent = d.couple ? 'Couple price: ' + d.couple + '₫' : ''; }
+        pCouple.textContent = d.couple ? window.tsT('Couple price: {x}₫', { x: d.couple }) : ''; }
       if (pVideo) { pVideo.hidden = !d.video;
         var va = pVideo.querySelector('a'); if (va && d.video) va.href = d.video; }
       if (pBook && d.fresha) pBook.href = d.fresha; /* Book Now -> Fresha (per-service override) */
@@ -1242,6 +1268,10 @@
       var sel = menu.querySelector('.ts-svc.ts-selected');
       if (sel) sel.focus();
     }
+    var curSvcIdx = 0;
+    var _select = select;
+    select = function (i, openSheet) { curSvcIdx = i; _select(i, openSheet); };
+    document.addEventListener('ts:langchange', function () { if (current) _select(curSvcIdx, false); });
     if (pClose) pClose.addEventListener('click', closeSheet);
     backdrop.addEventListener('click', closeSheet);
     document.addEventListener('keydown', function (e) {
@@ -1454,18 +1484,19 @@ window.tsTrack = function (name, params) {
   var soundBtn = document.createElement('button');
   soundBtn.type = 'button'; soundBtn.className = 'ts-sound-btn';
   soundBtn.setAttribute('aria-label', 'Turn music on');
-  soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">&#128263;</span><span class="ts-sound-label">Sound off</span>';
+  soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">&#128263;</span><span class="ts-sound-label">' + window.tsT('Sound off') + '</span>';
   hero.appendChild(soundBtn);
   function ensureSrc() { if (!video.src) { video.src = src; video.load(); } }
   function setSound(on) {
     if (on) ensureSrc();
     video.muted = !on;
-    soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">' + (on ? '&#128266;' : '&#128263;') + '</span><span class="ts-sound-label">' + (on ? 'Sound on' : 'Sound off') + '</span>';
+    soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">' + (on ? '&#128266;' : '&#128263;') + '</span><span class="ts-sound-label">' + window.tsT(on ? 'Sound on' : 'Sound off') + '</span>';
     soundBtn.classList.toggle('ts-sound-on', !!on);
     soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    soundBtn.setAttribute('aria-label', on ? 'Mute music' : 'Turn music on');
+    soundBtn.setAttribute('aria-label', window.tsT(on ? 'Mute music' : 'Turn music on'));
     if (on) video.play().catch(function () {});
   }
+  document.addEventListener('ts:langchange', function () { setSound(!video.muted); });
   soundBtn.addEventListener('click', function () { setSound(video.muted); tsTrack('hero_sound_toggle', { on: video.muted ? 0 : 1 }); });
 
   function autoplayMuted() {
@@ -1532,7 +1563,7 @@ window.tsTrack = function (name, params) {
   autoplayWithSound(function () {
     intro.classList.add('ts-intro-needs-sound');
     var b = intro.querySelector('.ts-intro-sound');
-    if (b) b.innerHTML = 'Tap anywhere for sound &#128266;';
+    if (b) b.innerHTML = window.tsT('Tap anywhere for sound') + ' &#128266;';
   });
   intro.addEventListener('pointerdown', function (e) {
     if (e.target.closest('.ts-intro-mute,.ts-intro-skip,.ts-intro-prices')) return;
@@ -1714,7 +1745,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  document.body.classList.add('ts-slides');
  var nav=document.createElement('nav');
  nav.className='ts-slidenav notranslate';nav.setAttribute('translate','no');nav.setAttribute('aria-label','Slide navigation');
- nav.innerHTML='<button type="button" class="ts-slide-prev" aria-label="Previous section">&#8593;</button><span class="ts-slide-countwrap"><span class="ts-slide-count" aria-live="polite"></span><span class="ts-slide-bar"><i></i></span></span><button type="button" class="ts-slide-next" aria-label="Next section">&#8595;</button>';
+ nav.innerHTML='<button type="button" class="ts-slide-home" aria-label="Home"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></button><button type="button" class="ts-slide-prev" aria-label="Previous section">&#8593;</button><span class="ts-slide-countwrap"><span class="ts-slide-count" aria-live="polite"></span><span class="ts-slide-bar"><i></i></span></span><button type="button" class="ts-slide-next" aria-label="Next section">&#8595;</button>';
  document.body.appendChild(nav);
  var prog=document.createElement('div');prog.className='ts-slide-progress';document.body.appendChild(prog);
  var count=nav.querySelector('.ts-slide-count'),barFill=nav.querySelector('.ts-slide-bar i');
@@ -1726,7 +1757,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    secs.forEach(function(s,i){if(topOf(s)+headerH()<=mid)idx=i;});return idx;}
  function pad(n){return (n<10?'0':'')+n;}
  var cur=curIdx(),off=false,anim=null,lockUntil=0;
- function render(){count.textContent=pad(cur+1)+' / '+pad(chapters.length)+' '+chapters[cur].label;
+ function render(){count.textContent=pad(cur+1)+' / '+pad(chapters.length)+' '+(window.tsT?window.tsT(chapters[cur].label):chapters[cur].label);
    barFill.style.width=((cur+1)/chapters.length*100)+'%';}
  /* scroll-linked crossfade/parallax: --tsp = -1 (above) .. 0 (centred) .. 1 (below) */
  var ticking=false;
@@ -1789,6 +1820,11 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    var top=topOf(s),bot=top+s.offsetHeight-window.innerHeight;
    return dir>0?window.scrollY>=bot-6:window.scrollY<=top+6;
  }
+ nav.querySelector('.ts-slide-home').addEventListener('click',function(){if(!blocked())go(0,-1);});
+ document.addEventListener('ts:langchange',function(){render();
+   nav.querySelector('.ts-slide-home').setAttribute('aria-label',window.tsT('Home'));
+   nav.querySelector('.ts-slide-prev').setAttribute('aria-label',window.tsT('Previous section'));
+   nav.querySelector('.ts-slide-next').setAttribute('aria-label',window.tsT('Next section'));});
  nav.querySelector('.ts-slide-prev').addEventListener('click',function(){if(!blocked())go(curIdx()-1,-1);});
  nav.querySelector('.ts-slide-next').addEventListener('click',function(){if(!blocked())go(curIdx()+1,1);});
  if(!reduce){
@@ -1946,3 +1982,21 @@ var sp=document.createElement('span');sp.className='notranslate';sp.setAttribute
 rest=rest.slice(bi+best.length);}
 n.parentNode.replaceChild(frag,n);});}
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.ts-ritual h3,.ts-ritual-num').forEach(function(e){e.classList.add('notranslate');e.setAttribute('translate','no');});wrap(document.body);});})();
+
+/* v11.5 home button bottom-left while scrolling (pages without slide nav;
+   homepage slide nav carries its own home button) */
+(function(){
+ 'use strict';
+ function init(){
+  if(document.querySelector('.ts-slidenav')||document.querySelector('.ts-home-btn'))return;
+  var a=document.createElement('a');a.className='ts-home-btn notranslate';a.setAttribute('translate','no');
+  a.href=window.TS_HOME_URL||(location.hostname.indexOf('github.io')>-1?'/trees-spa-demo/':'/');a.setAttribute('aria-label',window.tsT?window.tsT('Home'):'Home');
+  a.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
+  document.body.appendChild(a);
+  function onScroll(){a.classList.toggle('ts-show',window.scrollY>400);}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  document.addEventListener('ts:langchange',function(){a.setAttribute('aria-label',window.tsT('Home'));});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0);});
+ else setTimeout(init,0);
+})();
