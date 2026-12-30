@@ -140,7 +140,7 @@
     priceEl.appendChild(usdEl);
     var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
     var firstDur = Object.keys(prices)[0];
-    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = 'Book on Fresha';
+    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = 'Book instantly!';
     book.setAttribute('aria-label', 'Book ' + name);
     priceEl.appendChild(book);
     if (Object.keys(prices).length >= 3) massageItems.push({ item: item, name: name, prices: prices, priceEl: priceEl, usdEl: usdEl, book: book, small: small });
