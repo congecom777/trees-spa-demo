@@ -442,7 +442,7 @@
     return {
       whatsapp: c.whatsapp || 'https://wa.me/84888343779',
       messenger: c.messenger || 'https://m.me/treesspadanang',
-      line: c.line || '', kakao: c.kakao || 'https://qr.kakao.com/talk/4m14439x5pLZgaRN9StD7gqHPWw-', kakaoId: c.kakaoId || 'treesspa',
+      line: c.line || 'https://line.me/ti/p/EKt6MiNYWl', kakao: c.kakao || 'https://qr.kakao.com/talk/4m14439x5pLZgaRN9StD7gqHPWw-', kakaoId: c.kakaoId || 'treesspa',
       zalo: c.zalo || 'https://zalo.me/0888343779'
     };
   }
@@ -511,7 +511,7 @@
     zl.addEventListener('click', copyAndOpen(ch.zalo, 'Zalo'));
     var ln = btn('ts-confirm-line', '🟢', 'LINE');
     ln.addEventListener('click', copyAndOpen(ch.line, 'LINE',
-      ch.line ? '' : ' (Search Trees Spa Da Nang on LINE.)'));
+      ''));
     var kk = btn('ts-confirm-kakao', '💛', 'KakaoTalk');
     kk.addEventListener('click', copyAndOpen(ch.kakao, 'KakaoTalk',
       ch.kakao ? '' : ' (KakaoTalk ID: ' + ch.kakaoId + ')'));
