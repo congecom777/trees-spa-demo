@@ -1410,7 +1410,7 @@ window.tsTrack = function (name, params) {
   /* Section rail (desktop): dots for main chapters, click = smooth jump */
   var LABELS = [
     [/green escape/i, 'Welcome'], [/four journeys|ritual/i, 'Rituals'],
-    [/most loved/i, 'Treatments'], [/confidence/i, 'Why Trees'],
+    [/most popular|most loved/i, 'Treatments'], [/confidence/i, 'Why Trees'],
     [/final prices|honest prices/i, 'Prices'], [/complete relaxation/i, 'Packages'],
     [/wellness experience/i, 'Experience'], [/today at/i, 'Today'],
     [/inside trees/i, 'Gallery'], [/guests say/i, 'Reviews'],
@@ -1504,7 +1504,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-section,.ts-ritual')); /* v10.2 each ritual is its own slide */
  if(secs.length<4)return;
  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- var LABELS=[[/green escape/i,'Welcome'],[/most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/final prices|honest prices|menu/i,'Prices'],[/today at/i,'Today'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
+ var LABELS=[[/green escape/i,'Welcome'],[/most popular|most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/final prices|honest prices|menu/i,'Prices'],[/today at/i,'Today'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
  var chapters=[];
  secs.forEach(function(sec,i){
    var label=i===0?'Home':'Section '+(i+1),h=sec.querySelector('h1,h2');
@@ -1736,3 +1736,16 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
   var p=card.querySelector('p');if(p)p.innerHTML='<span class="notranslate">KakaoTalk</span> ID: <strong class="notranslate">treesspa</strong><br><a class="notranslate" href="https://line.me/ti/p/EKt6MiNYWl" target="_blank" rel="noopener">LINE</a><br><a class="notranslate" href="mailto:treesspa@gmail.com">treesspa@gmail.com</a>';
  });
 })();
+
+/* v10.8 ritual/package names stay untranslated in every language */
+(function(){var NAMES=['Trees Signature Ritual','Mudness Ritual','Facial Ritual','Body Ritual','Hairwash Ritual','Aroma Ritual','Trees Spa Package','Renewing Package','Charming Package','Relaxing Package'];
+function wrap(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.tagName)||p.closest('.notranslate'))return NodeFilter.FILTER_REJECT;return NAMES.some(function(x){return n.nodeValue.indexOf(x)>-1;})?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+nodes.forEach(function(n){var frag=document.createDocumentFragment(),rest=n.nodeValue;
+while(rest){var best=null,bi=-1;NAMES.forEach(function(x){var i=rest.indexOf(x);if(i>-1&&(bi<0||i<bi)){bi=i;best=x;}});
+if(!best){frag.appendChild(document.createTextNode(rest));break;}
+if(bi>0)frag.appendChild(document.createTextNode(rest.slice(0,bi)));
+var sp=document.createElement('span');sp.className='notranslate';sp.setAttribute('translate','no');sp.textContent=best;frag.appendChild(sp);
+rest=rest.slice(bi+best.length);}
+n.parentNode.replaceChild(frag,n);});}
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.ts-ritual h3,.ts-ritual-num').forEach(function(e){e.classList.add('notranslate');e.setAttribute('translate','no');});wrap(document.body);});})();
