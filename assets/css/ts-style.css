@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 6.1.0
+Version: 6.2.0
 Text Domain: kadence-child
 */
 :root{
@@ -791,3 +791,14 @@ body.page .entry-header,body.page .entry-hero{display:none !important}
 .ts-ta-wide{display:flex;justify-content:center;margin:14px auto;max-width:100%;overflow-x:auto}
 .ts-ta-wide .TA_cdsratingsonlywide{margin:0 auto}
 @media(max-width:640px){.ts-photo-band{min-height:300px}.ts-photo-band-copy{padding:24px}.ts-photo-band-copy strong{font-size:27px}}
+
+/* v6.2: package-card price row — badge inside card, never clipped */
+.ts-price-row{flex-wrap:wrap;row-gap:8px}
+.ts-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;white-space:normal;min-width:0;max-width:100%}
+.ts-price .ts-off-badge,.ts-price-wrap .ts-off-badge{font-size:15px;font-weight:800;padding:2px 9px;border-radius:6px;flex:none}
+.ts-ritual-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.ts-ritual-price .ts-off-badge{font-size:17px;padding:3px 10px;flex:none}
+.ts-panel-promo .ts-off-badge{font-size:.95em}
+.ts-drawer-summary .ts-off-badge{font-size:15px;padding:2px 8px}
+.ts-svc-card,.ts-card{min-width:0}
+@media(max-width:640px){.ts-price{font-size:22px}.ts-price .ts-off-badge{font-size:14px;padding:2px 8px}.ts-ritual-price{font-size:23px}.ts-ritual-price .ts-off-badge{font-size:15px}}
