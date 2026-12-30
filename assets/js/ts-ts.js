@@ -526,15 +526,16 @@
       svc.setAttribute('tabindex', i === 0 ? '0' : '-1');
       svc.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
       svc.setAttribute('aria-label', d.name + (d.options.length
-        ? ', from ' + fmt(discPrice(d.options[0].price, d.exclude)) + ' VND' : ''));
+        ? ', from ' + fmt(discPrice(Math.min.apply(null, d.options.map(function(o){return o.price;})), d.exclude)) + ' VND' : ''));
       if (d.options.length && !svc.querySelector('.ts-svc-from')) {
         var from = document.createElement('div'); from.className = 'ts-svc-from';
         var durs = d.options.map(function (o) { return parseInt(o.dur, 10); });
         var durLabel = durs.length > 1 ? Math.min.apply(null, durs) + '–' + Math.max.apply(null, durs) + ' min'
                                        : d.options[0].dur;
-        var fromDisc = discPrice(d.options[0].price, d.exclude);
+        var fromOrig = Math.min.apply(null, d.options.map(function (o) { return o.price; }));
+        var fromDisc = discPrice(fromOrig, d.exclude);
         from.innerHTML = '<span class="ts-from-dur"></span>' +
-          (fromDisc < d.options[0].price ? '<span class="ts-from-was"><s>' + fmt(d.options[0].price) + '₫</s></span><span class="ts-off-badge">-' + PROMO + '%</span>' : '') +
+          (fromDisc < fromOrig ? '<span class="ts-from-was"><s>' + fmt(fromOrig) + '₫</s></span><span class="ts-off-badge">-' + PROMO + '%</span>' : '') +
           '<span class="ts-from-price"></span><span class="ts-from-usd"></span>';
         from.querySelector('.ts-from-dur').textContent = durLabel;
         from.querySelector('.ts-from-price').textContent = (d.options.length > 1 ? 'from ' : '') + fmt(fromDisc) + '₫';

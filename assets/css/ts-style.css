@@ -703,3 +703,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-card-featured .ts-from-was,.ts-section-green .ts-from-was{color:rgba(247,240,222,.78);}
 /* Active filter/tab chips: keep white text on hover too */
 .ts-filter-chip.ts-active:hover,.ts-tabs-nav button.ts-active:hover{color:#fff;}
+
+/* v5.3b: discount badge is the eye-catcher — larger than the price font */
+.ts-off-badge{font-size:1.18em;font-weight:800;background:#c1272d;color:#fff;border-radius:6px;padding:2px 8px;letter-spacing:.02em;box-shadow:0 4px 12px rgba(193,39,45,.35);vertical-align:baseline;}
+.ts-ritual-price .ts-off-badge{font-size:1.15em;padding:3px 10px;}
+.ts-price .ts-off-badge,.ts-price-wrap .ts-off-badge{font-size:1.18em;}
+/* Compact menu rows: badge still bigger/bolder than row price, fits 55px row */
+.ts-menu5 .ts-svc-from .ts-off-badge{font-size:15px;font-weight:800;padding:1px 7px;border-radius:5px;}
+.ts-menu5 .ts-svc-from .ts-from-price{font-size:14.5px;}
+@media(max-width:900px){
+  .ts-menu5 .ts-svc-from .ts-off-badge{font-size:13.5px;padding:0 6px;}
+  .ts-menu5 .ts-svc-from .ts-from-price{font-size:13px;}
+}
+/* Panel chips + drawer badge */
+.ts-panel-promo .ts-off-badge{font-size:1.1em;}
+.ts-drawer-summary .ts-off-badge{font-size:17px;padding:2px 9px;}
+.ts-ritual-price .ts-was{font-size:.66em;}
+.ts-price .ts-was{font-size:.72em;}
