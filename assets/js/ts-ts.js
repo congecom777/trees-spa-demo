@@ -35,13 +35,17 @@
   var scriptEl = document.currentScript;
   function dictUrl(code) {
     var file = code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code;
-    if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json';
     var src = scriptEl && scriptEl.src ? scriptEl.src : '';
+    /* v11.2: version the dictionary URL with the script version so a
+       cached old dictionary is never served after a translation update */
+    var vm = src.match(/[?&](?:v|ver)=([^&]+)/);
+    var q = '?v=' + (vm ? vm[1] : '113');
+    if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json' + q;
     var dir = src.replace(/[^/]+(\?.*)?$/, '');
     /* demo: assets/js/ts-ts.js -> assets/i18n/ ; WP theme: ts.js -> i18n/ */
     if (/ts-ts\.js/.test(src)) dir += '../i18n/';
     else dir += 'i18n/';
-    return dir + file + '.json';
+    return dir + file + '.json' + q;
   }
   function skip(el) {
     return !el || el.closest('script,style,noscript,.notranslate,[translate="no"],.ts-lang-select,.ts-cur-select');
