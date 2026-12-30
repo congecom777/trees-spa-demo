@@ -1465,3 +1465,10 @@ window.tsTrack = function (name, params) {
   window.addEventListener('resize', onScroll);
   update();
 })();
+
+/* v8.6 Rituals intro value line (factual: packages run 120-150 min) */
+(function(){var head=document.querySelector('.ts-rituals-head');if(!head||head.querySelector('.ts-rituals-value'))return;
+ var lead=head.querySelector('.ts-lead');if(!lead)return;
+ var v=document.createElement('p');v.className='ts-rituals-value has-text-align-center';
+ v.textContent='One booking \u00b7 one complete journey \u00b7 120\u2013150 minutes';
+ lead.insertAdjacentElement('afterend',v);})();
