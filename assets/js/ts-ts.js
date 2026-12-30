@@ -1,3 +1,167 @@
+/* ===== v11.0: STATIC professional translations (owner 2026-12-30) =====
+   Dynamic GTranslate removed — too many machine-translation errors.
+   Fixed, human-reviewed dictionaries per language in i18n/{lang}.json,
+   lazy-loaded only for the chosen language. English is the source.
+   Ritual/Package/Aroma/brand names stay untranslated by design.
+   First visit follows device language; manual choice remembered
+   (ts_site_lang). Currency follows language (module below). */
+(function () {
+  'use strict';
+  var LANGS = [
+    ['ko', '한국어'], ['zh-CN', '简体中文'], ['hi', 'हिन्दी'], ['en', 'English'],
+    ['zh-TW', '繁體中文'], ['th', 'ไทย'], ['ru', 'Русский'], ['vi', 'Tiếng Việt'],
+    ['ja', '日本語'], ['fr', 'Français']
+  ];
+  var CODES = LANGS.map(function (l) { return l[0].toLowerCase(); });
+  function normCode(c) {
+    c = String(c || '').toLowerCase();
+    if (c === 'zh-tw' || c === 'zh-hk' || c === 'zh-mo') return 'zh-tw';
+    if (c.indexOf('zh') === 0) return 'zh-cn';
+    var base = c.split('-')[0];
+    return CODES.indexOf(base) > -1 ? base : '';
+  }
+  function initialLang() {
+    try {
+      var saved = normCode(localStorage.getItem('ts_site_lang'));
+      if (saved) return saved;
+    } catch (e) {}
+    var nav = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (var i = 0; i < nav.length; i++) { var c = normCode(nav[i]); if (c) return c; }
+    return 'en';
+  }
+  var lang = initialLang();
+  var dict = null, dictLang = '';
+  var origText = new WeakMap(), origAttr = new WeakMap();
+  var scriptEl = document.currentScript;
+  function dictUrl(code) {
+    var file = code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code;
+    if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json';
+    var src = scriptEl && scriptEl.src ? scriptEl.src : '';
+    var dir = src.replace(/[^/]+(\?.*)?$/, '');
+    /* demo: assets/js/ts-ts.js -> assets/i18n/ ; WP theme: ts.js -> i18n/ */
+    if (/ts-ts\.js/.test(src)) dir += '../i18n/';
+    else dir += 'i18n/';
+    return dir + file + '.json';
+  }
+  function skip(el) {
+    return !el || el.closest('script,style,noscript,.notranslate,[translate="no"],.ts-lang-select,.ts-cur-select');
+  }
+  function translateTextNode(node) {
+    if (!origText.has(node)) origText.set(node, node.nodeValue);
+    var orig = origText.get(node);
+    if (!dict) { if (node.nodeValue !== orig) node.nodeValue = orig; return; }
+    var key = orig.replace(/\s+/g, ' ').trim();
+    if (!key) return;
+    var hit = dict[key];
+    if (hit == null) return;
+    var lead = (orig.match(/^\s*/) || [''])[0], tail = (orig.match(/\s*$/) || [''])[0];
+    var next = lead + hit + tail;
+    if (node.nodeValue !== next) node.nodeValue = next;
+  }
+  var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+  function translateAttrs(el) {
+    if (!origAttr.has(el)) {
+      var store = {};
+      ATTRS.forEach(function (a) { if (el.hasAttribute(a)) store[a] = el.getAttribute(a); });
+      origAttr.set(el, store);
+    }
+    var store = origAttr.get(el);
+    ATTRS.forEach(function (a) {
+      if (!(a in store)) return;
+      var key = store[a].replace(/\s+/g, ' ').trim();
+      var hit = dict ? dict[key] : null;
+      el.setAttribute(a, hit != null ? hit : store[a]);
+    });
+  }
+  var applying = false;
+  function apply(root) {
+    if (applying) return; applying = true;
+    try {
+      root = root || document.body;
+      if (!root) return;
+      if (root.nodeType === 3) { if (!skip(root.parentElement)) translateTextNode(root); return; }
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          return skip(n.parentElement) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(translateTextNode);
+      if (root.querySelectorAll) root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(function (el) {
+        if (!skip(el)) translateAttrs(el);
+      });
+      if (document.title) {
+        if (!apply._title) apply._title = document.title;
+        var t = dict && dict[apply._title.replace(/\s+/g, ' ').trim()];
+        document.title = t || apply._title;
+      }
+    } finally { applying = false; }
+  }
+  function setLang(code, manual) {
+    code = normCode(code) || 'en';
+    lang = code;
+    try { localStorage.setItem('ts_site_lang', code); } catch (e) {}
+    document.documentElement.setAttribute('lang', code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code);
+    document.documentElement.setAttribute('data-ts-lang', code);
+    var sel = document.querySelector('.ts-lang-select');
+    if (sel && sel.value !== code) sel.value = code;
+    function done() {
+      apply(document.body);
+      if (window.tsApplyTermLang) window.tsApplyTermLang();
+      document.dispatchEvent(new CustomEvent('ts:langchange', { detail: { lang: code, manual: !!manual } }));
+      if (window.tsTrack) tsTrack('language_switch', { language: code });
+    }
+    if (code === 'en') { dict = null; dictLang = 'en'; done(); return; }
+    if (dictLang === code && dict) { done(); return; }
+    fetch(dictUrl(code), { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { if (lang === code) { dict = d; dictLang = code; done(); } })
+      .catch(function () { if (lang === code) { dict = null; dictLang = ''; done(); } });
+  }
+  function buildSwitcher() {
+    var host = document.querySelector('.ts-topbar-lang');
+    if (!host || host.querySelector('.ts-lang-select')) return;
+    host.querySelectorAll('.gtranslate_wrapper').forEach(function (g) { g.remove(); });
+    var wrap = document.createElement('span');
+    wrap.className = 'ts-lang-wrap notranslate'; wrap.setAttribute('translate', 'no');
+    var globe = document.createElement('span');
+    globe.className = 'ts-lang-globe'; globe.setAttribute('aria-hidden', 'true');
+    globe.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>';
+    var sel = document.createElement('select');
+    sel.className = 'ts-lang-select'; sel.setAttribute('aria-label', 'Language');
+    LANGS.forEach(function (l) {
+      var o = document.createElement('option');
+      o.value = l[0].toLowerCase(); o.textContent = l[1]; sel.appendChild(o);
+    });
+    sel.value = lang;
+    sel.addEventListener('change', function () { setLang(sel.value, true); });
+    wrap.appendChild(globe); wrap.appendChild(sel);
+    host.insertBefore(wrap, host.firstChild);
+  }
+  window.TreesSpaI18n = { lang: function () { return lang; }, set: setLang,
+    t: function (s) { return (dict && dict[s]) || s; } };
+  /* Set before currency module reads ts_site_lang. */
+  try { localStorage.setItem('ts_site_lang', lang); } catch (e) {}
+  document.documentElement.setAttribute('lang', lang === 'zh-cn' ? 'zh-CN' : lang === 'zh-tw' ? 'zh-TW' : lang);
+  function init() {
+    buildSwitcher();
+    setLang(lang, false);
+    /* Translate dynamically added content (booking drawer, panels). */
+    var queued = false;
+    new MutationObserver(function (muts) {
+      if (applying || !dict || queued) return;
+      var added = [];
+      muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 || n.nodeType === 3) added.push(n); }); });
+      if (!added.length) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; added.forEach(function (n) { apply(n.nodeType === 3 ? n : n); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
 /* ===== v8.4: currency by nationality/language (owner 2026-12-30) =====
    Free, no API/IP: browser language + timezone, manual selector override.
    v8.3 rule: guest may change currency manually, but the NEXT language
@@ -32,22 +196,8 @@
     [/Moscow/,'RUB'], [/Sydney|Melbourne|Brisbane|Perth|Adelaide/,'AUD'], [/London/,'GBP'],
     [/Paris|Berlin|Madrid|Rome|Amsterdam/,'EUR'], [/^America\//,'USD'] ];
   var forcedLang = ''; /* set instantly by the pill change listener */
-  function siteLang() { /* language guest chose in the pill (GTranslate) */
+  function siteLang() { /* v11 static i18n: ts_site_lang only */
     if (forcedLang) return forcedLang;
-    /* Current GTranslate: localStorage __GT_TRANSLATE_LANGS {tgtLang}.
-       Selecting English removes it, so the change listener below records
-       ts_site_lang; legacy googtrans cookie kept as fallback. */
-    try {
-      var stored = JSON.parse(localStorage.getItem('__GT_TRANSLATE_LANGS') || 'null');
-      if (stored && typeof stored.tgtLang === 'string' && stored.tgtLang)
-        return stored.tgtLang.toLowerCase();
-    } catch (e) {}
-    var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
-    if (m) {
-      var parts = decodeURIComponent(m[1]).split('/').filter(Boolean);
-      var target = (parts[parts.length - 1] || '').toLowerCase();
-      if (target) return target;
-    }
     try { return (localStorage.getItem('ts_site_lang') || '').toLowerCase(); }
     catch (e) { return ''; }
   }
@@ -194,18 +344,13 @@
       if (sl !== last) { last = sl; clearOverride(); current = detect(); renderAll();
         if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: false }); }
     }
-    document.addEventListener('change', function (e) {
-      var el = e.target;
-      if (!el || !el.classList || !el.classList.contains('gt_selector')) return;
-      var target = String(el.value || '').split('|').pop().toLowerCase();
+    document.addEventListener('ts:langchange', function (e) {
+      var target = String((e.detail && e.detail.lang) || '').toLowerCase();
       if (!target) return;
       forcedLang = target;
-      try { localStorage.setItem('ts_site_lang', target); } catch (err) {}
-      /* GTranslate lib writes __GT_TRANSLATE_LANGS async; follow the
-         selector value immediately, poll reconciles after. */
       last = target; clearOverride(); current = detect(); renderAll();
       if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: false });
-    }, true);
+    });
     setInterval(followLang, 400);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -1203,7 +1348,7 @@ window.tsTrack = function (name, params) {
   }, true);
   document.addEventListener('change', function (e) {
     var el = e.target;
-    if (el && (el.classList.contains('gt_selector') || el.closest && el.closest('.gtranslate_wrapper,.ts-topbar-lang'))) {
+    if (el && (el.classList.contains('ts-lang-select'))) {
       tsTrack('language_switch', { language: el.value || '' });
     }
   }, true);
