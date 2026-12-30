@@ -1354,7 +1354,7 @@ window.tsTrack = function (name, params) {
     if (!sound) autoplayMuted();
     setTimeout(function () { intro.remove(); }, 750);
     if (choice === 'prices') {
-      var target = Array.prototype.find.call(document.querySelectorAll('.ts-section h2'), function (h) { return /honest prices|menu & prices|prices/i.test(h.textContent); }) ||
+      var target = Array.prototype.find.call(document.querySelectorAll('.ts-section h2'), function (h) { return /final prices|honest prices|menu & prices|prices/i.test(h.textContent); }) ||
         document.querySelector('#menu,.ts-menu-section');
       if (target) setTimeout(function () { (target.closest('.ts-section') || target).scrollIntoView({ behavior: 'smooth' }); }, 80);
     }
@@ -1411,7 +1411,7 @@ window.tsTrack = function (name, params) {
   var LABELS = [
     [/green escape/i, 'Welcome'], [/four journeys|ritual/i, 'Rituals'],
     [/most loved/i, 'Treatments'], [/confidence/i, 'Why Trees'],
-    [/honest prices/i, 'Prices'], [/complete relaxation/i, 'Packages'],
+    [/final prices|honest prices/i, 'Prices'], [/complete relaxation/i, 'Packages'],
     [/wellness experience/i, 'Experience'], [/today at/i, 'Today'],
     [/inside trees/i, 'Gallery'], [/guests say/i, 'Reviews'],
     [/frequently/i, 'FAQ'], [/find your way/i, 'Visit']
@@ -1504,7 +1504,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-section'));
  if(secs.length<4)return;
  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- var LABELS=[[/green escape/i,'Welcome'],[/most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/honest prices|menu/i,'Prices'],[/wellness experience/i,'Experience'],[/today at/i,'Today'],[/inside trees|gallery/i,'Gallery'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
+ var LABELS=[[/green escape/i,'Welcome'],[/most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/final prices|honest prices|menu/i,'Prices'],[/wellness experience/i,'Experience'],[/today at/i,'Today'],[/inside trees|gallery/i,'Gallery'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
  var chapters=[];
  secs.forEach(function(sec,i){
    var label=i===0?'Home':'Section '+(i+1),h=sec.querySelector('h1,h2');
