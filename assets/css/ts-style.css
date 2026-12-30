@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 5.2.0
+Version: 5.3.0
 Text Domain: kadence-child
 */
 :root{
@@ -681,3 +681,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-menu5 .ts-svc-from .ts-from-price{display:inline-block;}
 .ts-menu5 .ts-svc-from{white-space:nowrap;}
 @media(max-width:900px){.ts-menu5 .ts-svc-from .ts-from-price{display:inline-block;}}
+
+/* ===== v5.3: contrast fix — light text on dark selected/active states ===== */
+/* Selected price chip (dark green): every line light */
+.ts-price-chip.ts-chip-selected,
+.ts-price-chip.ts-chip-selected:hover,
+.ts-price-chip.ts-chip-selected:focus-visible{color:#fff;}
+.ts-price-chip.ts-chip-selected .ts-chip-dur{color:#fff;opacity:.92;}
+.ts-price-chip.ts-chip-selected .ts-chip-was{color:rgba(247,240,222,.78);}
+.ts-price-chip.ts-chip-selected .ts-chip-price{color:var(--ts-gold-light);font-weight:700;}
+.ts-price-chip.ts-chip-selected .ts-chip-usd{color:rgba(255,255,255,.88);opacity:1;}
+.ts-price-chip.ts-chip-selected .ts-now{color:var(--ts-gold-light);}
+/* Booking drawer summary card (dark green): all labels + total light */
+.ts-drawer-summary{color:#eef4ef;}
+.ts-drawer-summary .ts-drawer-price{color:var(--ts-gold-light);}
+.ts-drawer-summary .ts-drawer-price .ts-was{color:rgba(247,240,222,.78);}
+.ts-drawer-summary .ts-drawer-price strong{color:#fff;font-family:"Jost",sans-serif;font-size:18px;font-weight:700;display:block;margin-top:4px;}
+/* Discount price elements inside any dark section/card */
+.ts-card-featured .ts-now,.ts-section-green .ts-now,.ts-offers .ts-now,.ts-stats .ts-now{color:var(--ts-gold-light);}
+.ts-card-featured .ts-was,.ts-section-green .ts-was,.ts-offers .ts-was,.ts-stats .ts-was,
+.ts-card-featured .ts-from-was,.ts-section-green .ts-from-was{color:rgba(247,240,222,.78);}
+/* Active filter/tab chips: keep white text on hover too */
+.ts-filter-chip.ts-active:hover,.ts-tabs-nav button.ts-active:hover{color:#fff;}
