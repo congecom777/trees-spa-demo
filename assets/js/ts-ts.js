@@ -468,6 +468,8 @@
   freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
   freshaBtn.textContent = 'or book instantly on Fresha →';
   form.appendChild(freshaBtn);
+  var hpField = form['ts-qx7v9'];
+  if (hpField) hpField.addEventListener('focus', function () { hpField.removeAttribute('readonly'); });
   var dateInput = form.querySelector('[name=booking-date]');
   dateInput.min = new Date().toISOString().slice(0, 10); dateInput.value = dateInput.min;
   var lastFocus = null;
@@ -799,7 +801,7 @@
     data.append('your-email', form['your-email'] ? form['your-email'].value.trim() : '');
     data.append('booking-date', v.date); data.append('booking-time', v.time);
     data.append('guests', v.guests); data.append('your-note', v.note);
-    data.append('ts-website', form['ts-website'] ? form['ts-website'].value : '');
+    data.append('ts-qx7v9', form['ts-qx7v9'] ? form['ts-qx7v9'].value : '');
     fetch(cfg.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (res) {
