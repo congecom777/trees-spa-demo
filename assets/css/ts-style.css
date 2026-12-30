@@ -755,3 +755,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ts-ta-widget{display:flex;justify-content:center;margin:12px auto}
 .ts-ta-widget ul{list-style:none;margin:0;padding:0}
 .ts-ta-widget img{max-width:220px;height:auto}
+/* v5.9 staging=demo hardening (wins over Customizer defaults) */
+.ts-topbar{background:#12291c !important;color:#e9f0ea !important}
+.ts-topbar a{color:#fff !important}
+.site-branding .custom-logo,.site-branding .site-logo img{max-height:74px !important;width:auto !important}
+@media(max-width:768px){.site-branding .custom-logo,.site-branding .site-logo img{max-height:50px !important}}
+.main-navigation a{text-transform:uppercase !important}
+body.page .entry-header,body.page .entry-hero{display:none !important}
+.ts-topbar-lang{margin-left:auto}
+.ts-topbar .gtranslate_wrapper .gglobe{width:20px !important;height:20px !important}
