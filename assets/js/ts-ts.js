@@ -1501,13 +1501,14 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    only a fresh gesture at their edge advances a slide. Esc exits. */
 (function(){
  'use strict';
- var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-section'));
+ var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-section,.ts-ritual')); /* v10.2 each ritual is its own slide */
  if(secs.length<4)return;
  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  var LABELS=[[/green escape/i,'Welcome'],[/most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/final prices|honest prices|menu/i,'Prices'],[/wellness experience/i,'Experience'],[/today at/i,'Today'],[/inside trees|gallery/i,'Gallery'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
  var chapters=[];
  secs.forEach(function(sec,i){
    var label=i===0?'Home':'Section '+(i+1),h=sec.querySelector('h1,h2');
+   if(sec.classList.contains('ts-ritual')){var rn=sec.querySelector('.ts-ritual-num');label='Ritual '+(rn?rn.textContent.trim().slice(0,2):'');if(!sec.id)sec.id='slide-ritual-'+label.slice(-2);}
    if(h){for(var k=0;k<LABELS.length;k++)if(LABELS[k][0].test(h.textContent)){label=LABELS[k][1];break;}}
    if(!sec.id)sec.id='slide-'+label.toLowerCase().replace(/[^a-z]+/g,'-');
    chapters.push({sec:sec,label:label});
@@ -1697,7 +1698,7 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
 (function(){
  var wrap=document.querySelector('.ts-reviews .wp-block-group__inner-container')||document.querySelector('.ts-reviews');if(!wrap||wrap.dataset.v101)return;wrap.dataset.v101='1';
  var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
- var TA='<span class="ts-chan-logo ts-chan-ta" aria-label="Tripadvisor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="13" r="4.2" fill="#fff"/><circle cx="17" cy="13" r="4.2" fill="#fff"/><circle cx="7" cy="13" r="1.8" fill="#000"/><circle cx="17" cy="13" r="1.8" fill="#000"/><path d="M2 8c3-2.4 6.6-3.6 10-3.6S19 5.6 22 8" stroke="#00aa6c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Tripadvisor</span>';
+ var TA='<span class="ts-chan-logo ts-chan-ta" aria-label="Tripadvisor" title="Tripadvisor"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M3 5.5C8 2.8 13.2 1.5 18 1.5S28 2.8 33 5.5" stroke="#00aa6c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="10.5" cy="14" r="6.5" fill="#fff" stroke="#000" stroke-width="1.6"/><circle cx="25.5" cy="14" r="6.5" fill="#fff" stroke="#000" stroke-width="1.6"/><circle cx="10.5" cy="14" r="2.7" fill="#000"/><circle cx="25.5" cy="14" r="2.7" fill="#000"/><path d="M15.8 10.5 18 13l2.2-2.5" stroke="#000" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
  var KL='<span class="ts-chan-logo ts-chan-klook" aria-label="Klook">klook</span>';
  var R=[
   {ch:'google',logo:G,name:'Trees Spa Da Nang',sub:'Google · 4.8 ★ · 632 reviews',stars:'★★★★★',text:'4.8 ★ from 632 Google reviews — read the latest guest reviews on Google Maps.'},
