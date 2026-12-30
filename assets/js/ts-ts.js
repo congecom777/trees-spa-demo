@@ -474,13 +474,32 @@
     var links = succ.querySelector('.ts-success-links');
     links.innerHTML = '';
     var title = document.createElement('p'); title.className = 'ts-confirm-title';
-    title.textContent = 'Confirm your booking';
+    title.textContent = 'Send your request';
     links.appendChild(title);
     var sub = document.createElement('p'); sub.className = 'ts-confirm-sub';
-    sub.textContent = 'Tap a channel — your booking details are filled in or copied for you.';
+    sub.textContent = 'Choose how to send — your booking details are filled in for you.';
     links.appendChild(sub);
     var toast = document.createElement('p');
     toast.className = 'ts-confirm-toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
+    /* Option 1: Email — prefilled mailto, guest just presses Send. */
+    var opt1 = document.createElement('p'); opt1.className = 'ts-confirm-opt';
+    opt1.textContent = 'Option 1 — Send Request by Email'; links.appendChild(opt1);
+    var mailBtn = document.createElement('a');
+    mailBtn.className = 'ts-confirm-btn ts-confirm-email';
+    mailBtn.href = 'mailto:treesspa@gmail.com?subject=' +
+      encodeURIComponent('[Trees Spa Booking] #' + confirmation + ' — ' + current.service + ' ' + current.duration) +
+      '&body=' + encodeURIComponent(msg + '\n\nPlease confirm my booking. Thank you!');
+    mailBtn.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">✉️</span> Email Trees Spa';
+    mailBtn.addEventListener('click', function () {
+      copyText(msg);
+      toast.hidden = false;
+      toast.textContent = 'Opening your email app — just press Send. (Booking details also copied.)';
+      if (window.tsTrack) tsTrack('booking_confirm_channel', { channel: 'Email' });
+    });
+    links.appendChild(mailBtn);
+    /* Option 2: Message — messaging apps. */
+    var opt2 = document.createElement('p'); opt2.className = 'ts-confirm-opt';
+    opt2.textContent = 'Option 2 — Send Request by Message'; links.appendChild(opt2);
     var grid = document.createElement('div'); grid.className = 'ts-confirm-grid';
     function btn(cls, icon, label) {
       var a = document.createElement('a');
@@ -510,8 +529,7 @@
     var zl = btn('ts-confirm-zalo', '💙', 'Zalo');
     zl.addEventListener('click', copyAndOpen(ch.zalo, 'Zalo'));
     var ln = btn('ts-confirm-line', '🟢', 'LINE');
-    ln.addEventListener('click', copyAndOpen(ch.line, 'LINE',
-      ''));
+    ln.addEventListener('click', copyAndOpen(ch.line, 'LINE', ''));
     var kk = btn('ts-confirm-kakao', '💛', 'KakaoTalk');
     kk.addEventListener('click', copyAndOpen(ch.kakao, 'KakaoTalk',
       ch.kakao ? '' : ' (KakaoTalk ID: ' + ch.kakaoId + ')'));
@@ -523,15 +541,6 @@
       fr.href = current.fresha; fr.target = '_blank'; fr.rel = 'noopener';
       fr.textContent = 'or book instantly on Fresha';
       links.appendChild(fr);
-    }
-    if (demo) {
-      var mail = document.createElement('a');
-      mail.className = 'ts-confirm-alt';
-      mail.href = 'mailto:treesspa@gmail.com?subject=' +
-        encodeURIComponent('[Trees Spa Booking] ' + confirmation + ' — ' + current.service) +
-        '&body=' + encodeURIComponent(msg);
-      mail.textContent = 'Email Trees Spa';
-      links.appendChild(mail);
     }
     succ.hidden = false;
     succ.scrollIntoView({ block: 'center' });
