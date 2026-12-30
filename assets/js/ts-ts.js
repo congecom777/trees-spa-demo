@@ -794,6 +794,18 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
       v.addEventListener('canplay', function once() { v.removeEventListener('canplay', once); v.play().catch(function () {}); });
     });
   }
+  /* Try autoplay WITH sound (Shevet pattern). Chrome/Safari normally block
+     unmuted autoplay without a prior user gesture, so on rejection we start
+     muted instantly and arm first-tap-anywhere to turn the music on. */
+  function autoplayWithSound(v, onBlocked) {
+    v.muted = false; v.removeAttribute('muted');
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {
+      v.muted = true; v.setAttribute('muted', '');
+      autoplay(v);
+      if (onBlocked) onBlocked();
+    });
+  }
   var heroVideo = makeVideo('ts-hero-video');
   hero.insertBefore(heroVideo, hero.firstChild);
   if (posterImg) posterImg.style.opacity = '0';
@@ -815,10 +827,10 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   try { seen = sessionStorage.getItem('ts_intro_done') === '1'; } catch (e) {}
   function startHero(sound, atTime) {
     if (typeof atTime === 'number' && isFinite(atTime)) { try { heroVideo.currentTime = atTime; } catch (e) {} }
-    if (!reduce) autoplay(heroVideo);
+    if (!reduce) { if (sound) { heroVideo.muted = false; heroVideo.play().catch(function () { autoplay(heroVideo); setSound(false); }); } else autoplay(heroVideo); }
     setSound(!!sound);
   }
-  if (seen || reduce) { startHero(false); return; }
+  if (seen || reduce) { startHero(false); if (!reduce) autoplayWithSound(heroVideo, function () { setSound(false); }); else setSound(false); return; }
 
   var intro = document.createElement('div');
   intro.className = 'ts-intro'; intro.setAttribute('role', 'dialog');
@@ -837,7 +849,16 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
     '</div></div>');
   document.body.appendChild(intro);
   document.body.classList.add('ts-intro-open');
-  autoplay(iv);
+  autoplayWithSound(iv, function () {
+    intro.classList.add('ts-intro-needs-sound');
+    var b = intro.querySelector('.ts-intro-sound');
+    if (b) b.innerHTML = 'Tap anywhere for sound &#128266;';
+  });
+  /* First click/tap anywhere on intro (except Mute/Skip) turns music on. */
+  intro.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.ts-intro-mute,.ts-intro-skip')) return;
+    if (iv.muted) { iv.muted = false; iv.play().catch(function () {}); intro.classList.remove('ts-intro-needs-sound'); }
+  });
   var done = false;
   function enter(sound) {
     if (done) return; done = true;
@@ -850,9 +871,9 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   }
   intro.querySelector('.ts-intro-sound').addEventListener('click', function () { enter(true); });
   intro.querySelector('.ts-intro-mute').addEventListener('click', function () { enter(false); });
-  intro.querySelector('.ts-intro-skip').addEventListener('click', function () { enter(false); });
+  intro.querySelector('.ts-intro-skip').addEventListener('click', function () { enter(!iv.muted); });
   document.addEventListener('keydown', function esc(e) {
-    if (e.key === 'Escape') { enter(false); document.removeEventListener('keydown', esc); }
+    if (e.key === 'Escape') { enter(!iv.muted); document.removeEventListener('keydown', esc); }
   });
   intro.querySelector('.ts-intro-sound').focus();
 })();
