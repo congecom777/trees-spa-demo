@@ -767,7 +767,7 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   });
 });
 
-/* ===== v6.5 video hero + intro: Enter with sound / Mute / Skip ===== */
+/* ===== v6.6 video hero + intro autoplay: Enter with sound / Mute / Skip ===== */
 (function () {
   'use strict';
   var hero = document.querySelector('.ts-hero-cover');
@@ -782,10 +782,17 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   function makeVideo(cls) {
     var v = document.createElement('video');
     v.className = cls; v.src = src; if (poster) v.poster = poster;
-    v.muted = true; v.loop = true; v.playsInline = true;
-    v.setAttribute('playsinline', ''); v.preload = 'metadata';
+    v.muted = true; v.defaultMuted = true; v.autoplay = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('autoplay', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
     v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
     return v;
+  }
+  function autoplay(v) {
+    v.muted = true;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {
+      v.addEventListener('canplay', function once() { v.removeEventListener('canplay', once); v.play().catch(function () {}); });
+    });
   }
   var heroVideo = makeVideo('ts-hero-video');
   hero.insertBefore(heroVideo, hero.firstChild);
@@ -808,7 +815,7 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   try { seen = sessionStorage.getItem('ts_intro_done') === '1'; } catch (e) {}
   function startHero(sound, atTime) {
     if (typeof atTime === 'number' && isFinite(atTime)) { try { heroVideo.currentTime = atTime; } catch (e) {} }
-    if (!reduce) heroVideo.play().catch(function () {});
+    if (!reduce) autoplay(heroVideo);
     setSound(!!sound);
   }
   if (seen || reduce) { startHero(false); return; }
@@ -830,7 +837,7 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
     '</div></div>');
   document.body.appendChild(intro);
   document.body.classList.add('ts-intro-open');
-  iv.play().catch(function () {});
+  autoplay(iv);
   var done = false;
   function enter(sound) {
     if (done) return; done = true;
