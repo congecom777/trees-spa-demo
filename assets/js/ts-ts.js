@@ -39,7 +39,7 @@
     /* v11.2: version the dictionary URL with the script version so a
        cached old dictionary is never served after a translation update */
     var vm = src.match(/[?&](?:v|ver)=([^&]+)/);
-    var q = '?v=' + (vm ? vm[1] : '114');
+    var q = '?v=' + (vm ? vm[1] : '115');
     if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json' + q;
     var dir = src.replace(/[^/]+(\?.*)?$/, '');
     /* demo: assets/js/ts-ts.js -> assets/i18n/ ; WP theme: ts.js -> i18n/ */
