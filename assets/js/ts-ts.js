@@ -782,7 +782,7 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   function makeVideo(cls) {
     var v = document.createElement('video');
     v.className = cls; v.src = src; if (poster) v.poster = poster;
-    v.muted = true; v.defaultMuted = true; v.autoplay = true; v.loop = true; v.playsInline = true;
+    v.muted = true; v.defaultMuted = true; v.volume = 0.35; v.autoplay = true; v.loop = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('autoplay', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
     v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
     return v;
@@ -813,11 +813,13 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   var soundBtn = document.createElement('button');
   soundBtn.type = 'button'; soundBtn.className = 'ts-sound-btn';
   soundBtn.setAttribute('aria-label', 'Turn music on');
-  soundBtn.innerHTML = '&#128263;';
+  soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">&#128263;</span><span class="ts-sound-label">Sound off</span>';
   hero.appendChild(soundBtn);
   function setSound(on) {
     heroVideo.muted = !on;
-    soundBtn.innerHTML = on ? '&#128266;' : '&#128263;';
+    soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">' + (on ? '&#128266;' : '&#128263;') + '</span><span class="ts-sound-label">' + (on ? 'Sound on' : 'Sound off') + '</span>';
+    soundBtn.classList.toggle('ts-sound-on', !!on);
+    soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     soundBtn.setAttribute('aria-label', on ? 'Mute music' : 'Turn music on');
     if (on) heroVideo.play().catch(function () {});
   }

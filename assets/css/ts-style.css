@@ -864,7 +864,7 @@ h1,h2,h3,h4,p,li,a,span,strong{overflow-wrap:break-word}
 .ts-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
 .ts-hero-cover .wp-block-cover__background{z-index:1;}
 .ts-hero-cover .wp-block-cover__inner-container{position:relative;z-index:2;}
-.ts-sound-btn{position:absolute;right:22px;bottom:22px;z-index:3;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(10,36,26,.62);color:#fff;font-size:21px;cursor:pointer;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;}
+.ts-sound-btn{position:absolute;right:22px;top:22px;z-index:6;min-width:132px;height:56px;padding:0 18px 0 14px;border-radius:999px;border:2px solid #fff;background:#0a241a;color:#fff;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);display:flex;align-items:center;gap:9px;font:700 15px "Jost",sans-serif;letter-spacing:.04em;}.ts-sound-btn .ts-sound-ico{font-size:24px;line-height:1;}.ts-sound-btn.ts-sound-on{background:#c6a15b;color:#0a241a;border-color:#fff;}.ts-sound-btn:hover,.ts-sound-btn:focus-visible{background:#fff;color:#0a241a;outline:3px solid #c6a15b;outline-offset:2px;}
 .ts-sound-btn:hover{background:rgba(198,161,91,.85);}
 .ts-intro{position:fixed;inset:0;z-index:100000;background:#0a241a;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .7s ease;}
 .ts-intro.ts-intro-out{opacity:0;pointer-events:none;}
@@ -880,7 +880,7 @@ h1,h2,h3,h4,p,li,a,span,strong{overflow-wrap:break-word}
 .ts-intro-btns .ts-intro-sound{background:var(--ts-gold);border-color:var(--ts-gold);color:#0a241a;}
 .ts-intro-btns .ts-intro-sound:hover{background:#fff;border-color:#fff;}
 body.ts-intro-open{overflow:hidden;}
-@media(max-width:640px){.ts-intro-btns{flex-direction:column;align-items:stretch;max-width:320px;margin:0 auto;}.ts-sound-btn{right:14px;bottom:84px;}}
+@media(max-width:640px){.ts-intro-btns{flex-direction:column;align-items:stretch;max-width:320px;margin:0 auto;}.ts-sound-btn{right:14px;top:14px;min-width:124px;height:54px;}}
 
 /* v6.6 sound blocked by browser: prominent tap-for-sound state */
 .ts-intro-needs-sound .ts-intro-sound{animation:ts-sound-pulse 1.6s ease-in-out infinite;box-shadow:0 0 0 0 rgba(198,161,91,.55)}
