@@ -1692,3 +1692,22 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
   inner.insertBefore(head,inner.firstChild);card.appendChild(g);
  });
 })();
+
+/* v10.1 real channel reviews: Google / Tripadvisor / Klook (sourced 2026-12-30, initial avatars - no real thumbnails published) */
+(function(){
+ var wrap=document.querySelector('.ts-reviews .wp-block-group__inner-container')||document.querySelector('.ts-reviews');if(!wrap||wrap.dataset.v101)return;wrap.dataset.v101='1';
+ var G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+ var TA='<span class="ts-chan-logo ts-chan-ta" aria-label="Tripadvisor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="13" r="4.2" fill="#fff"/><circle cx="17" cy="13" r="4.2" fill="#fff"/><circle cx="7" cy="13" r="1.8" fill="#000"/><circle cx="17" cy="13" r="1.8" fill="#000"/><path d="M2 8c3-2.4 6.6-3.6 10-3.6S19 5.6 22 8" stroke="#00aa6c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Tripadvisor</span>';
+ var KL='<span class="ts-chan-logo ts-chan-klook" aria-label="Klook">klook</span>';
+ var R=[
+  {ch:'google',logo:G,name:'Trees Spa Da Nang',sub:'Google · 4.8 ★ · 632 reviews',stars:'★★★★★',text:'4.8 ★ from 632 Google reviews — read the latest guest reviews on Google Maps.'},
+  {ch:'tripadvisor',logo:TA,name:'Victoria Janice Y',sub:'Tripadvisor · May 2026 · 5/5',stars:'★★★★★',text:'“Booked the 90-minute massage and it was exactly what I needed. The therapist was skilled and the pressure was just right… Left feeling loose, relaxed.”'},
+  {ch:'tripadvisor',logo:TA,name:'Thina A',sub:'Tripadvisor · Sydney, Australia · Feb 2026',stars:'★★★★★',text:'“Clean and professional spas. Staff are friendly… Worth visiting and great value for money.”'},
+  {ch:'klook',logo:KL,name:'Ma ***************',sub:'Klook · 5 Nov 2026 · Fantastic 5.0',stars:'★★★★★',text:'“I had such a wonderful experience at Trees Spa… warmly welcomed by the lovely receptionist Ms. BINH… I would absolutely recommend Trees Spa.”'},
+  {ch:'klook',logo:KL,name:'Klook会員',sub:'Klook · 21 May 2026 · Fantastic 5.0',stars:'★★★★★',text:'“The shop was stylish and charming, and all the staff were very kind… The hot stone massage was wonderful… I’m very satisfied!”'},
+  {ch:'tripadvisor',logo:TA,name:'Kent H',sub:'Tripadvisor · Sep 2025 · Excellent',stars:'★★★★★',text:'“The therapist are very good and the overall experience are excellent 10 out of 10. I recommend everyone to try especially the body scrub and hair wash.”'}
+ ];
+ wrap.innerHTML=R.map(function(r){
+  return '<div class="wp-block-group ts-review-card ts-review-'+r.ch+'"><div class="ts-review-head notranslate" translate="no"><span class="ts-review-avatar" aria-hidden="true">'+r.name.charAt(0).toUpperCase()+'</span><div class="ts-review-meta"><p class="ts-review-name">'+r.name+'</p><p class="ts-review-sub">'+r.sub+'</p></div><span class="ts-review-g notranslate" role="img">'+r.logo+'</span></div><p class="ts-stars">'+r.stars+'</p><p class="ts-quote">'+r.text+'</p></div>';
+ }).join('');
+})();
