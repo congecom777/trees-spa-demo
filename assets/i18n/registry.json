@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 629,
+ "total_keys": 633,
  "counts": {
-  "ko": 629,
-  "zh-CN": 629,
-  "hi": 629,
-  "zh-TW": 629,
-  "th": 629,
-  "ru": 629,
-  "vi": 629,
-  "ja": 629,
-  "fr": 629
+  "ko": 633,
+  "zh-CN": 633,
+  "hi": 633,
+  "zh-TW": 633,
+  "th": 633,
+  "ru": 633,
+  "vi": 633,
+  "ja": 633,
+  "fr": 633
  },
  "entries": [
   {
@@ -1866,7 +1866,7 @@
   },
   {
    "key": "Call",
-   "category": "static-content",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -2889,6 +2889,22 @@
    "missing_in": []
   },
   {
+   "key": "Easy Enquiry",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Edit each description in the page editor to list exactly which treatments are included.",
    "category": "static-content",
    "present_in": [
@@ -3674,6 +3690,22 @@
   },
   {
    "key": "Full Menu & Booking",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Full Menu & Prices",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -5771,6 +5803,22 @@
   {
    "key": "Please ask our team when you book — we will confirm the payment options available on the day of your visit.",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Please choose a future time. Last start is 20:00 and treatments end by 22:00.",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -7914,6 +7962,22 @@
   },
   {
    "key": "To receive, confirm, remind and manage your booking; to reply to enquiries and complaints; to keep the website secure; and to understand aggregate website usage. We do not sell personal data.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Today",
    "category": "static-content",
    "present_in": [
     "ko",

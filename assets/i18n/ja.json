@@ -110,7 +110,7 @@
  "Booking request received!": "ご予約申込みを受け付けました！",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "ご予約申込み時の収集項目：お名前、電話/WhatsApp番号、メール（任意）、ご希望のマッサージ、日時、人数、ご要望。",
  "Business registration code:": "事業登録番号：",
- "Call": "電話する",
+ "Call": "電話",
  "Call +84 888 343 779": "+84 888 343 779に電話する",
  "Call / WhatsApp / Zalo": "電話 /WhatsApp/ Zalo",
  "Call Trees Spa": "Trees Spaに電話する",
@@ -627,5 +627,9 @@
  "· 301 Dương Đình Nghệ, An Hải, Đà Nẵng ·": "· 301 Dương Đình Nghệ, An Hải, Đà Nẵng ·",
  "Dương Đình Nghệ, Đà Nẵng": "Dương Đình Nghệ, Đà Nẵng",
  "KakaoTalk ID:": "KakaoTalk ID:",
- "Message": "メッセージ"
+ "Message": "メッセージ",
+ "Please choose a future time. Last start is 20:00 and treatments end by 22:00.": "今後の時間をお選びください。最終受付20:00、終了は22:00までです。",
+ "Today": "今日",
+ "Easy Enquiry": "簡単お問い合わせ",
+ "Full Menu & Prices": "全メニューと料金"
 }

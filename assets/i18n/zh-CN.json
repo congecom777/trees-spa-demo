@@ -111,7 +111,7 @@
  "Booking request received!": "已收到您的预约申请！",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "预约时您填的：姓名、电话／WhatsApp 号码、邮箱（可不填）、疗程、日期和时间、人数，还有您写的备注。",
  "Business registration code:": "个体经营登记编号：",
- "Call": "拨打电话",
+ "Call": "致电",
  "Call +84 888 343 779": "拨打 +84 888 343 779",
  "Call / WhatsApp / Zalo": "热线 / WhatsApp / Zalo",
  "Call Trees Spa": "致电 Trees Spa",
@@ -627,5 +627,9 @@
  "Check Availability · {d} min · {price}₫": "查看可预约时间 · {d} 分钟 · {price}₫",
  "Hairwash Ritual": "Hairwash Ritual",
  "Ritual": "Ritual",
- "Message": "消息"
+ "Message": "消息",
+ "Please choose a future time. Last start is 20:00 and treatments end by 22:00.": "请选择未来的时间。最晚开始20:00，疗程22:00前结束。",
+ "Today": "今天",
+ "Easy Enquiry": "便捷咨询",
+ "Full Menu & Prices": "完整菜单与价格"
 }
