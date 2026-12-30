@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 6.8.0
+Version: 6.9.0
 Text Domain: kadence-child
 */
 :root{
@@ -919,3 +919,13 @@ html.ts-anim .ts-reveal.ts-in{opacity:1;transform:none}
   html.ts-anim .ts-reveal{opacity:1;transform:none;transition:none}
   .ts-ritual figure img{transform:none !important}
 }
+/* v6.9 duration chips select + price update */
+.ts-dur-chips button{font-size:14px;font-weight:700;border:1.5px solid #d8cba6;border-radius:999px;padding:7px 16px;color:var(--ts-green-dark);background:var(--ts-cream);cursor:pointer;font-family:inherit}
+.ts-dur-chips button.ts-chip-on{background:linear-gradient(150deg,var(--ts-green),var(--ts-green-deep));border-color:var(--ts-green);color:#fff}
+.ts-card-request{display:block;width:100%;margin-top:10px;background:transparent;border:2px solid var(--ts-green);color:var(--ts-green);border-radius:999px;padding:11px 14px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
+.ts-card-request:hover{background:var(--ts-green);color:#fff}
+.ts-panel-selected{font-size:17px;margin:12px 0 4px;color:var(--ts-green-dark)}
+.ts-panel-selected s{color:#8a968c}
+.ts-drawer-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ts-drawer-chips button{font-size:14.5px;font-weight:700;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 18px;background:transparent;color:#fff;cursor:pointer;font-family:inherit}
+.ts-drawer-chips button.ts-chip-on{background:var(--ts-gold);border-color:var(--ts-gold);color:#17301f}

@@ -73,14 +73,52 @@
     if (vnd) { var u = document.createElement('span'); u.className = 'ts-usd'; u.textContent = usd(vnd) + ' USD'; priceEl.appendChild(u); }
     if (link && vnd) link.href = bookUrl(title, '');
     if (durEl && /60\s*\/\s*90\s*\/\s*120/.test(durEl.textContent)) {
-      var chips = document.createElement('div'); chips.className = 'ts-dur-chips';
-      chips.setAttribute('aria-label', 'Book ' + title + ' by duration');
+      /* v6.9: duration chip SELECTS and updates displayed price (was/disc/USD/label);
+         Request booking then carries treatment+duration+price into the drawer. */
+      var PRICES = { 60: 550000, 90: 690000, 120: 790000 };
+      var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
+      var chips = document.createElement('div'); chips.className = 'ts-dur-chips notranslate';
+      chips.setAttribute('role', 'group');
+      chips.setAttribute('aria-label', 'Choose duration for ' + title);
+      var req = document.createElement('button'); req.type = 'button'; req.className = 'ts-card-request';
+      function discOf(orig) { return pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig; }
+      function selectDur(d, btn) {
+        var orig = PRICES[d], disc = discOf(orig);
+        chips.querySelectorAll('button').forEach(function (x) {
+          var on = x === btn; x.classList.toggle('ts-chip-on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var was = priceEl.querySelector('.ts-was'), now = priceEl.querySelector('.ts-now'),
+            badge = priceEl.querySelector('.ts-off-badge'), small = priceEl.querySelector('small'),
+            usdEl = priceEl.querySelector('.ts-usd');
+        if (was) was.textContent = orig.toLocaleString('en-US');
+        if (now) now.textContent = disc.toLocaleString('en-US');
+        if (badge) badge.textContent = '-' + pct + '%';
+        if (small) small.textContent = 'VND / ' + d + ' min';
+        if (usdEl) usdEl.textContent = usd(disc) + ' USD';
+        durEl.textContent = d + ' min selected';
+        card.dataset.tsDuration = d + ' min';
+        card.dataset.tsPrice = disc.toLocaleString('en-US') + ' VND';
+        card.dataset.tsOriginal = orig.toLocaleString('en-US') + ' VND';
+        req.textContent = 'Request booking · ' + d + ' min · ' + disc.toLocaleString('en-US') + '₫';
+        if (link) link.setAttribute('aria-label', 'Book ' + title + ' ' + d + ' min on Fresha');
+      }
       [60, 90, 120].forEach(function (d) {
-        var a = document.createElement('a'); a.href = bookUrl(title, d + ' min'); a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = d + ' min'; chips.appendChild(a);
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = d + ' min';
+        b.setAttribute('aria-pressed', d === 60 ? 'true' : 'false');
+        b.addEventListener('click', function () { selectDur(d, b); });
+        chips.appendChild(b);
+        if (d === 60) b.classList.add('ts-chip-on');
+      });
+      req.addEventListener('click', function () {
+        var d = parseInt(card.dataset.tsDuration, 10) || 60, orig = PRICES[d];
+        if (window.TreesSpaBook) window.TreesSpaBook(svcName(title), d + ' min',
+          discOf(orig).toLocaleString('en-US') + ' VND', '',
+          { original: orig.toLocaleString('en-US') + ' VND', percent: pct,
+            options: [60, 90, 120].map(function (x) { return { dur: x + ' min', price: PRICES[x] }; }) });
       });
       var body = card.querySelector('.ts-svc-body') || card;
-      body.appendChild(chips);
+      body.appendChild(chips); body.appendChild(req);
+      selectDur(60, chips.querySelector('button'));
     }
   });
 
@@ -215,7 +253,8 @@
   function openDrawer(service, duration, price, fresha, meta) {
     current = { service: service || 'Treatment', duration: duration || '', price: price || '',
                 fresha: fresha || window.TS_FRESHA_URL || '',
-                original: (meta && meta.original) || '', percent: (meta && meta.percent) || 0 };
+                original: (meta && meta.original) || '', percent: (meta && meta.percent) || 0,
+                options: (meta && meta.options) || null };
     freshaBtn.href = current.fresha || '#';
     var mins = parseInt(current.duration, 10) || 60;
     var cfg = window.TS_BOOK || { openHour: 9, closeHour: 22, slotMinutes: 30 };
@@ -250,6 +289,24 @@
         p.appendChild(total);
       } else p.textContent = current.price;
       summary.appendChild(p);
+    }
+    if (current.options && current.options.length > 1) {
+      var dchips = document.createElement('div'); dchips.className = 'ts-drawer-chips notranslate';
+      dchips.setAttribute('role', 'group'); dchips.setAttribute('aria-label', 'Choose duration');
+      current.options.forEach(function (o) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = o.dur;
+        var on = o.dur === current.duration;
+        b.className = on ? 'ts-chip-on' : ''; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          var pct2 = current.percent || 0;
+          var disc2 = pct2 ? Math.round(o.price * (100 - pct2) / 100 / 1000) * 1000 : o.price;
+          openDrawer(current.service, o.dur, disc2.toLocaleString('en-US') + ' VND', current.fresha,
+            { original: o.price.toLocaleString('en-US') + ' VND', percent: pct2, options: current.options,
+              date: dateInput.value, time: timeSel.value, guests: form.guests ? form.guests.value : '' });
+        });
+        dchips.appendChild(b);
+      });
+      summary.appendChild(dchips);
     }
     if (meta && meta.date) dateInput.value = meta.date;
     if (meta && meta.time) {
@@ -321,27 +378,7 @@
       });
     });
   }
-  /* Duration chips + Book links on service cards */
-  intercept('.ts-dur-chips a', function (a) {
-    var card = a.closest('.ts-svc-card'); if (!card) return null;
-    var url = new URL(a.href, window.location.href);
-    var duration = url.searchParams.get('duration') || '';
-    var price = priceText(card.querySelector('.ts-price'));
-    var massage = { '60 min': 550000, '90 min': 690000, '120 min': 790000 };
-    var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
-    var meta = {};
-    if (duration && massage[duration]) {
-      var orig = massage[duration];
-      var disc = pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig;
-      price = disc.toLocaleString('en-US') + ' VND';
-      meta = promoMeta(orig);
-    } else if (pct && price) {
-      /* Original shown only when exact base is known; server recomputes for email. */
-      meta = { original: '', percent: pct };
-    }
-    return { service: url.searchParams.get('service') || card.querySelector('h3').textContent.trim(),
-             duration: duration, price: price, meta: meta };
-  });
+  /* v6.9: card duration chips select price; Request button opens drawer (above). */
 
   function formVals() {
     return { name: form['your-name'].value.trim(), phone: form['your-phone'].value.trim(),
@@ -584,12 +621,36 @@
         b.querySelector('.ts-chip-dur').textContent = o.dur;
         b.querySelector('.ts-chip-price').textContent = fmt(disc) + '₫';
         b.querySelector('.ts-chip-usd').textContent = usd(disc);
+        b.setAttribute('aria-pressed', j === current.selected ? 'true' : 'false');
         b.addEventListener('click', function () {
-          current.selected = j; renderChips();
-          book(o);
+          current.selected = j; renderChips(); renderSelected();
         });
         pChips.appendChild(b);
       });
+    }
+    var pSelected = document.createElement('p');
+    pSelected.className = 'ts-panel-selected notranslate'; pSelected.setAttribute('aria-live', 'polite');
+    if (pChips && pChips.parentNode) pChips.parentNode.insertBefore(pSelected, pChips.nextSibling);
+    function renderSelected() {
+      var o = current.options[current.selected]; if (!o) { pSelected.textContent = ''; return; }
+      var disc = discPrice(o.price, current.exclude);
+      pSelected.innerHTML = 'Selected: <strong></strong> ' +
+        (disc < o.price ? '<s>' + fmt(o.price) + '₫</s> <span class="ts-off-badge">-' + PROMO + '%</span> ' : '') +
+        '<strong>' + fmt(disc) + '₫</strong> <span class="ts-from-usd">' + usd(disc) + ' USD</span>';
+      pSelected.querySelector('strong').textContent = o.dur;
+      if (pRequest) pRequest.textContent = 'Request booking · ' + o.dur + ' · ' + fmt(disc) + '₫';
+      var tap = panel.querySelector('.ts-panel-tap');
+      if (tap) tap.textContent = 'Choose a duration — price updates instantly';
+      /* Menu row price follows the selected duration too. */
+      var row = services.filter(function (x) { return x.classList.contains('ts-selected'); })[0];
+      if (row) {
+        var fd = row.querySelector('.ts-from-dur'), fw = row.querySelector('.ts-from-was s'),
+            fp = row.querySelector('.ts-from-price'), fu = row.querySelector('.ts-from-usd');
+        if (fd) fd.textContent = o.dur;
+        if (fw) fw.textContent = fmt(o.price) + '₫';
+        if (fp) fp.textContent = fmt(disc) + '₫';
+        if (fu) fu.textContent = usd(disc) + ' USD';
+      }
     }
     function book(option) {
       var o = option || current.options[current.selected] || current.options[0];
@@ -597,7 +658,8 @@
       closeSheet();
       var disc = discPrice(o.price, current.exclude);
       if (window.TreesSpaBook) window.TreesSpaBook(current.name, o.dur, fmt(disc) + ' VND', current.fresha,
-        disc < o.price ? { original: fmt(o.price) + ' VND', percent: PROMO } : {});
+        { original: disc < o.price ? fmt(o.price) + ' VND' : '', percent: disc < o.price ? PROMO : 0,
+          options: current.options });
       else window.location.href = '/contact-us/?service=' + encodeURIComponent(current.name) +
         '&duration=' + encodeURIComponent(o.dur) + '#booking';
     }
@@ -630,7 +692,7 @@
       if (pVideo) { pVideo.hidden = !d.video;
         var va = pVideo.querySelector('a'); if (va && d.video) va.href = d.video; }
       if (pBook && d.fresha) pBook.href = d.fresha; /* Book Now -> Fresha (per-service override) */
-      renderChips();
+      renderChips(); renderSelected();
       panel.classList.remove('ts-panel-flash'); void panel.offsetWidth;
       panel.classList.add('ts-panel-flash');
       if (openSheet && window.matchMedia('(max-width: 900px)').matches) {
