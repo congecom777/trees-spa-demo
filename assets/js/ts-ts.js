@@ -140,7 +140,7 @@
     priceEl.appendChild(usdEl);
     var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
     var firstDur = Object.keys(prices)[0];
-    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = 'Book Now';
+    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = 'Book on Fresha';
     book.setAttribute('aria-label', 'Book ' + name);
     priceEl.appendChild(book);
     if (Object.keys(prices).length >= 3) massageItems.push({ item: item, name: name, prices: prices, priceEl: priceEl, usdEl: usdEl, book: book, small: small });
@@ -244,7 +244,7 @@
   var current = { service: '', duration: '', price: '', fresha: '', original: '', percent: 0 };
   var freshaBtn = document.createElement('a');
   freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
-  freshaBtn.textContent = 'or book instantly on Fresha';
+  freshaBtn.textContent = 'or book instantly on Fresha →';
   form.appendChild(freshaBtn);
   var dateInput = form.querySelector('[name=booking-date]');
   dateInput.min = new Date().toISOString().slice(0, 10); dateInput.value = dateInput.min;
@@ -319,8 +319,39 @@
     overlay.hidden = false; drawer.hidden = false;
     requestAnimationFrame(function () { drawer.classList.add('ts-open'); });
     document.body.style.overflow = 'hidden';
+    refreshAvailability();
     setTimeout(function () { form.querySelector('[name=your-name]').focus(); }, 350);
   }
+  /* v7.3 availability: mark full slots / closed dates in the time picker. */
+  function refreshAvailability() {
+    var cfg = window.TS_BOOK;
+    if (!cfg || !cfg.ajaxUrl || window.TS_DEMO) return;
+    var mins = parseInt(current.duration, 10) || 60;
+    var body = new URLSearchParams({ action: 'ts_book_availability', nonce: cfg.nonce,
+      date: dateInput.value, minutes: mins, guests: form.guests ? form.guests.value : 1 });
+    fetch(cfg.ajaxUrl, { method: 'POST', body: body }).then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.success) return;
+        var timeSel = form.querySelector('[name=booking-time]');
+        var byTime = {};
+        res.data.slots.forEach(function (sl) { byTime[sl.time] = sl; });
+        var firstFree = null;
+        Array.prototype.forEach.call(timeSel.options, function (opt) {
+          var sl = byTime[opt.value];
+          if (!sl) return;
+          opt.disabled = sl.full;
+          opt.textContent = opt.value + (res.data.closed ? ' — closed' : sl.full ? ' — full' : sl.remaining <= 2 ? ' — ' + sl.remaining + ' left' : '');
+          if (!sl.full && !firstFree) firstFree = opt;
+        });
+        if (res.data.closed) status.textContent = res.data.closed + ' Please choose another date.';
+        else if (timeSel.selectedOptions[0] && timeSel.selectedOptions[0].disabled && firstFree) {
+          timeSel.value = firstFree.value;
+          status.textContent = 'That time is full — we selected the next available time.';
+        }
+      }).catch(function () {});
+  }
+  dateInput.addEventListener('change', refreshAvailability);
+  if (form.guests) form.guests.addEventListener('change', refreshAvailability);
   window.TreesSpaBook = openDrawer; /* used by v4 menu side panel */
   /* Contact-page form uses the same booking engine: CPT + #TS number + emails. */
   document.querySelectorAll('.wpcf7-form').forEach(function (cf7) {
@@ -838,78 +869,144 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   });
 });
 
-/* ===== v6.6 video hero + intro autoplay: Enter with sound / Mute / Skip ===== */
+
+/* ===== v7.2 analytics events (GA4/dataLayer) + TripAdvisor viewport-lazy ===== */
+window.dataLayer = window.dataLayer || [];
+window.tsTrack = function (name, params) {
+  var payload = Object.assign({ event: name }, params || {});
+  window.dataLayer.push(payload);
+  if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+};
+(function () {
+  'use strict';
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.href || '';
+    if (href.indexOf('fresha.com') > -1) tsTrack('book_now_click', { method: 'fresha', label: (a.textContent || '').trim().slice(0, 60) });
+    else if (href.indexOf('wa.me') > -1 || href.indexOf('whatsapp') > -1) tsTrack('whatsapp_click', {});
+    else if (href.indexOf('zalo.me') > -1) tsTrack('zalo_click', {});
+    else if (href.indexOf('kakao') > -1) tsTrack('kakao_click', {});
+    else if (href.indexOf('tel:') === 0) tsTrack('call_click', {});
+  }, true);
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el && (el.classList.contains('gt_selector') || el.closest && el.closest('.gtranslate_wrapper,.ts-topbar-lang'))) {
+      tsTrack('language_switch', { language: el.value || '' });
+    }
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (e.target.classList && e.target.classList.contains('ts-drawer-form')) tsTrack('booking_request_submit', {});
+  }, true);
+  /* TripAdvisor widget script loads only when its card nears the viewport. */
+  var ta = document.querySelector('script.ts-ta-lazy');
+  if (ta && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      var sc = document.createElement('script');
+      sc.async = true; sc.src = ta.getAttribute('data-src');
+      sc.setAttribute('data-loadtrk', ''); sc.onload = function () { sc.loadtrk = true; };
+      ta.parentNode.insertBefore(sc, ta); ta.remove();
+    }, { rootMargin: '400px 0px' });
+    io.observe(ta.parentElement || ta);
+  }
+})();
+
+/* ===== v7.2 video hero + intro: ONE video element, 20s loop <=1.2MB,
+   save-data/2G-3G poster-only, search/social arrivals skip the gate,
+   auto-dismiss 7s, See prices path (audit #1 + #5) ===== */
 (function () {
   'use strict';
   var hero = document.querySelector('.ts-hero-cover');
   if (!hero) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var conn = navigator.connection || {};
+  var saveData = !!conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || '');
+  var isMobile = window.matchMedia('(max-width: 767px)').matches;
   var src = window.TS_HERO_VIDEO || (location.hostname.indexOf('github.io') > -1
-    ? 'https://new.treesspa.vn/wp-content/uploads/2026/12/trees-spa-hero-video.mp4'
-    : '/wp-content/uploads/2026/12/trees-spa-hero-video.mp4');
+    ? 'https://new.treesspa.vn/wp-content/uploads/2026/12/trees-spa-hero-loop-v72.mp4'
+    : '/wp-content/uploads/2026/12/trees-spa-hero-loop-v72.mp4');
   var posterImg = hero.querySelector('.wp-block-cover__image-background');
   var poster = posterImg ? posterImg.currentSrc || posterImg.src : '';
 
-  function makeVideo(cls) {
-    var v = document.createElement('video');
-    v.className = cls; v.src = src; if (poster) v.poster = poster;
-    v.muted = true; v.defaultMuted = true; v.volume = 0.35; v.autoplay = true; v.loop = true; v.playsInline = true;
-    v.setAttribute('muted', ''); v.setAttribute('autoplay', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
-    v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
-    return v;
-  }
-  function autoplay(v) {
-    v.muted = true;
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {
-      v.addEventListener('canplay', function once() { v.removeEventListener('canplay', once); v.play().catch(function () {}); });
-    });
-  }
-  /* Try autoplay WITH sound (Shevet pattern). Chrome/Safari normally block
-     unmuted autoplay without a prior user gesture, so on rejection we start
-     muted instantly and arm first-tap-anywhere to turn the music on. */
-  function autoplayWithSound(v, onBlocked) {
-    v.muted = false; v.removeAttribute('muted');
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {
-      v.muted = true; v.setAttribute('muted', '');
-      autoplay(v);
-      if (onBlocked) onBlocked();
-    });
-  }
-  var heroVideo = makeVideo('ts-hero-video');
-  hero.insertBefore(heroVideo, hero.firstChild);
-  if (posterImg) posterImg.style.opacity = '0';
+  /* Single video element: lives in the intro first, then moves into the hero
+     (appendChild keeps playback position/state — no second download/decode). */
+  var video = document.createElement('video');
+  video.className = 'ts-hero-video';
+  if (poster) video.poster = poster;
+  video.muted = true; video.defaultMuted = true; video.volume = 0.35;
+  video.loop = true; video.playsInline = true;
+  video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+  video.setAttribute('aria-hidden', 'true'); video.tabIndex = -1;
+  video.preload = saveData ? 'none' : (isMobile ? 'metadata' : 'auto');
+  if (!saveData) video.src = src;
 
   var soundBtn = document.createElement('button');
   soundBtn.type = 'button'; soundBtn.className = 'ts-sound-btn';
   soundBtn.setAttribute('aria-label', 'Turn music on');
   soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">&#128263;</span><span class="ts-sound-label">Sound off</span>';
   hero.appendChild(soundBtn);
+  function ensureSrc() { if (!video.src) { video.src = src; video.load(); } }
   function setSound(on) {
-    heroVideo.muted = !on;
+    if (on) ensureSrc();
+    video.muted = !on;
     soundBtn.innerHTML = '<span class="ts-sound-ico" aria-hidden="true">' + (on ? '&#128266;' : '&#128263;') + '</span><span class="ts-sound-label">' + (on ? 'Sound on' : 'Sound off') + '</span>';
     soundBtn.classList.toggle('ts-sound-on', !!on);
     soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     soundBtn.setAttribute('aria-label', on ? 'Mute music' : 'Turn music on');
-    if (on) heroVideo.play().catch(function () {});
+    if (on) video.play().catch(function () {});
   }
-  soundBtn.addEventListener('click', function () { setSound(heroVideo.muted); });
+  soundBtn.addEventListener('click', function () { setSound(video.muted); tsTrack('hero_sound_toggle', { on: video.muted ? 0 : 1 }); });
 
+  function autoplayMuted() {
+    if (reduce || saveData) return;
+    ensureSrc(); video.muted = true;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {
+      video.addEventListener('canplay', function once() { video.removeEventListener('canplay', once); video.play().catch(function () {}); });
+    });
+  }
+  /* Try autoplay WITH sound (Shevet pattern); browsers usually block it
+     without a gesture, then we start muted and arm tap-anywhere. */
+  function autoplayWithSound(onBlocked) {
+    if (reduce || saveData) { if (onBlocked) onBlocked(); return; }
+    ensureSrc(); video.muted = false; video.removeAttribute('muted');
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {
+      video.muted = true; video.setAttribute('muted', '');
+      autoplayMuted();
+      if (onBlocked) onBlocked();
+    });
+  }
+  function mountHero() {
+    video.className = 'ts-hero-video';
+    hero.insertBefore(video, hero.firstChild);
+    if (posterImg && !saveData && !reduce) posterImg.style.opacity = '0';
+  }
+
+  /* Friction rules: returning-in-session, reduced motion, save-data, and
+     search/social/campaign arrivals (Google/Maps/Facebook/TripAdvisor/Fresha
+     referrer, UTM/gclid, or a #menu/#prices deep link) skip the intro gate. */
   var seen = false;
   try { seen = sessionStorage.getItem('ts_intro_done') === '1'; } catch (e) {}
-  function startHero(sound, atTime) {
-    if (typeof atTime === 'number' && isFinite(atTime)) { try { heroVideo.currentTime = atTime; } catch (e) {} }
-    if (!reduce) { if (sound) { heroVideo.muted = false; heroVideo.play().catch(function () { autoplay(heroVideo); setSound(false); }); } else autoplay(heroVideo); }
-    setSound(!!sound);
+  var ref = document.referrer || '';
+  var searchArrival = /google\.|bing\.|duckduckgo|facebook\.|instagram\.|tripadvisor\.|fresha\.com|maps\./i.test(ref)
+    || /[?&](utm_|gclid|fbclid)/.test(location.search)
+    || /^#(menu|prices|packages|book)/i.test(location.hash);
+  if (seen || reduce || saveData || searchArrival) {
+    mountHero(); setSound(false);
+    if (!reduce && !saveData) autoplayMuted();
+    if (searchArrival && !seen) tsTrack('intro_skipped_arrival', { referrer: ref.slice(0, 80) });
+    return;
   }
-  if (seen || reduce) { startHero(false); if (!reduce) autoplayWithSound(heroVideo, function () { setSound(false); }); else setSound(false); return; }
 
   var intro = document.createElement('div');
   intro.className = 'ts-intro'; intro.setAttribute('role', 'dialog');
+  intro.setAttribute('aria-modal', 'true');
   intro.setAttribute('aria-label', 'Trees Spa Da Nang welcome');
-  var iv = makeVideo('ts-intro-video');
-  intro.appendChild(iv);
+  video.className = 'ts-intro-video';
+  intro.appendChild(video);
   intro.insertAdjacentHTML('beforeend',
     '<div class="ts-intro-shade"></div><div class="ts-intro-box">' +
     '<div class="ts-intro-eyebrow">Trees Spa Da Nang</div>' +
@@ -918,35 +1015,53 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
     '<div class="ts-intro-btns">' +
     '<button type="button" class="ts-intro-sound">Enter with sound &#128266;</button>' +
     '<button type="button" class="ts-intro-mute">Mute</button>' +
+    '<button type="button" class="ts-intro-prices">See prices</button>' +
     '<button type="button" class="ts-intro-skip">Skip</button>' +
     '</div></div>');
   document.body.appendChild(intro);
   document.body.classList.add('ts-intro-open');
-  autoplayWithSound(iv, function () {
+  autoplayWithSound(function () {
     intro.classList.add('ts-intro-needs-sound');
     var b = intro.querySelector('.ts-intro-sound');
     if (b) b.innerHTML = 'Tap anywhere for sound &#128266;';
   });
-  /* First click/tap anywhere on intro (except Mute/Skip) turns music on. */
   intro.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.ts-intro-mute,.ts-intro-skip')) return;
-    if (iv.muted) { iv.muted = false; iv.play().catch(function () {}); intro.classList.remove('ts-intro-needs-sound'); }
+    if (e.target.closest('.ts-intro-mute,.ts-intro-skip,.ts-intro-prices')) return;
+    if (video.muted) { video.muted = false; video.play().catch(function () {}); intro.classList.remove('ts-intro-needs-sound'); }
   });
-  var done = false;
-  function enter(sound) {
+  var done = false, autoTimer = null;
+  function enter(sound, choice) {
     if (done) return; done = true;
+    if (autoTimer) clearTimeout(autoTimer);
     try { sessionStorage.setItem('ts_intro_done', '1'); } catch (e) {}
-    var t = iv.currentTime;
+    tsTrack('intro_choice', { choice: choice || (sound ? 'sound' : 'mute') });
     intro.classList.add('ts-intro-out');
     document.body.classList.remove('ts-intro-open');
-    startHero(sound, t);
-    setTimeout(function () { iv.pause(); intro.remove(); }, 750);
+    mountHero(); /* same element moves — playback continues seamlessly */
+    setSound(!!sound);
+    if (!sound) autoplayMuted();
+    setTimeout(function () { intro.remove(); }, 750);
+    if (choice === 'prices') {
+      var target = Array.prototype.find.call(document.querySelectorAll('.ts-section h2'), function (h) { return /honest prices|menu & prices|prices/i.test(h.textContent); }) ||
+        document.querySelector('#menu,.ts-menu-section');
+      if (target) setTimeout(function () { (target.closest('.ts-section') || target).scrollIntoView({ behavior: 'smooth' }); }, 80);
+    }
   }
-  intro.querySelector('.ts-intro-sound').addEventListener('click', function () { enter(true); });
-  intro.querySelector('.ts-intro-mute').addEventListener('click', function () { enter(false); });
-  intro.querySelector('.ts-intro-skip').addEventListener('click', function () { enter(!iv.muted); });
+  intro.querySelector('.ts-intro-sound').addEventListener('click', function () { enter(true, 'sound'); });
+  intro.querySelector('.ts-intro-mute').addEventListener('click', function () { enter(false, 'mute'); });
+  intro.querySelector('.ts-intro-prices').addEventListener('click', function () { enter(false, 'prices'); });
+  intro.querySelector('.ts-intro-skip').addEventListener('click', function () { enter(!video.muted, 'skip'); });
+  /* Auto-dismiss after 7s so the gate never traps a guest. */
+  autoTimer = setTimeout(function () { enter(!video.muted, 'auto'); }, 7000);
   document.addEventListener('keydown', function esc(e) {
-    if (e.key === 'Escape') { enter(!iv.muted); document.removeEventListener('keydown', esc); }
+    if (done) return;
+    if (e.key === 'Escape') { enter(!video.muted, 'skip'); document.removeEventListener('keydown', esc); }
+    if (e.key === 'Tab') { /* focus trap */
+      var f = intro.querySelectorAll('button');
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
   intro.querySelector('.ts-intro-sound').focus();
 })();
