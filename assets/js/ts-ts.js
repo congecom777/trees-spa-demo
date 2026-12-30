@@ -1,3 +1,156 @@
+/* ===== v8.2: currency by nationality/language (owner 2026-12-30) =====
+   Free, no API/IP: browser language + timezone, manual selector override.
+   VND is authoritative; converted figure is a labelled estimate.
+   Rates: window.TS_FX from Settings (manual), defaults below. */
+(function () {
+  'use strict';
+  var DEFAULT_RATES = { USD:25000, KRW:18, CNY:3500, INR:300, TWD:800, THB:730,
+                        RUB:260, JPY:165, EUR:27000, AUD:16500, GBP:32000 };
+  var cfg = window.TS_FX || {};
+  var RATES = {}; Object.keys(DEFAULT_RATES).forEach(function (k) {
+    var v = cfg.rates && parseFloat(cfg.rates[k]); RATES[k] = v > 0 ? v : DEFAULT_RATES[k];
+  });
+  var UPDATED = cfg.updated || '2026-12-30';
+  var NAMES = { VND:'Vietnamese Dong ₫', USD:'US Dollar $', KRW:'Korean Won ₩', CNY:'Chinese Yuan ¥',
+    INR:'Indian Rupee ₹', TWD:'Taiwan Dollar NT$', THB:'Thai Baht ฿', RUB:'Russian Ruble ₽',
+    JPY:'Japanese Yen ¥', EUR:'Euro €', AUD:'Australian Dollar A$', GBP:'British Pound £' };
+  var LANG_CUR = { ko:'KRW', 'zh-cn':'CNY', 'zh-tw':'TWD', 'zh-hk':'TWD', zh:'CNY', hi:'INR',
+    th:'THB', ru:'RUB', vi:'VND', ja:'JPY', fr:'EUR', de:'EUR', es:'EUR', it:'EUR' };
+  var REGION_CUR = { KR:'KRW', CN:'CNY', IN:'INR', US:'USD', TW:'TWD', HK:'TWD', TH:'THB',
+    RU:'RUB', VN:'VND', JP:'JPY', FR:'EUR', DE:'EUR', ES:'EUR', IT:'EUR', NL:'EUR',
+    AU:'AUD', NZ:'AUD', GB:'GBP', CA:'USD' };
+  var TZ_CUR = [ [/Seoul/,'KRW'], [/Shanghai|Chongqing|Beijing|Urumqi/,'CNY'], [/Taipei/,'TWD'],
+    [/Bangkok/,'THB'], [/Ho_Chi_Minh|Saigon/,'VND'], [/Tokyo/,'JPY'], [/Kolkata|Calcutta/,'INR'],
+    [/Moscow/,'RUB'], [/Sydney|Melbourne|Brisbane|Perth|Adelaide/,'AUD'], [/London/,'GBP'],
+    [/Paris|Berlin|Madrid|Rome|Amsterdam/,'EUR'], [/^America\//,'USD'] ];
+  function siteLang() { /* language guest chose in the pill (GTranslate) */
+    var m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+    if (!m) return '';
+    var parts = decodeURIComponent(m[1]).split('/').filter(Boolean);
+    return (parts[parts.length - 1] || '').toLowerCase();
+  }
+  function detect() {
+    var sl = siteLang();
+    if (sl && sl !== 'en' && LANG_CUR[sl]) return LANG_CUR[sl];
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (var i = 0; i < langs.length; i++) {
+      var l = String(langs[i]).toLowerCase(), base = l.split('-')[0];
+      var region = (l.match(/-([a-z]{2})\b/) || [])[1];
+      if (region && REGION_CUR[region.toUpperCase()]) return REGION_CUR[region.toUpperCase()];
+      if (LANG_CUR[l]) return LANG_CUR[l];
+      if (base !== 'en' && LANG_CUR[base]) return LANG_CUR[base];
+    }
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      for (var j = 0; j < TZ_CUR.length; j++) if (TZ_CUR[j][0].test(tz)) return TZ_CUR[j][1];
+    } catch (e) {}
+    return 'USD';
+  }
+  var override = '';
+  try { override = localStorage.getItem('ts_currency') || ''; } catch (e) {}
+  if (override && !NAMES[override]) override = '';
+  var current = override || detect();
+  function nice(v) {
+    if (v >= 10000) return Math.round(v / 500) * 500;
+    if (v >= 1000) return Math.round(v / 50) * 50;
+    if (v >= 100) return Math.round(v / 5) * 5;
+    return Math.max(1, Math.round(v));
+  }
+  function format(vnd, code) {
+    code = code || current;
+    if (!vnd || code === 'VND' || !RATES[code]) return '';
+    var amt = nice(vnd / RATES[code]);
+    var s;
+    try { s = new Intl.NumberFormat('en-US', { style:'currency', currency:code,
+      maximumFractionDigits:0 }).format(amt); }
+    catch (e) { s = amt.toLocaleString('en-US') + ' ' + code; }
+    if (s.indexOf(code) < 0) s += ' ' + code; /* disambiguate $/¥ */
+    return '≈ ' + s;
+  }
+  function noteText() {
+    return current === 'VND'
+      ? 'Prices in VND — you pay in VND at the spa.'
+      : 'Prices in VND; ' + current + ' is an estimate (rates updated ' + UPDATED + ') — you pay in VND at the spa.';
+  }
+  function renderAll() {
+    document.querySelectorAll('.ts-usd,.ts-from-usd,.ts-chip-usd').forEach(function (el) {
+      var vnd = parseInt(el.getAttribute('data-vnd'), 10);
+      if (!vnd) { /* infer from neighbouring VND price */
+        var host = el.closest('.ts-price,.ts-mi-price,.ts-svc-from,.ts-price-chip,.ts-panel-selected');
+        var m = host && host.textContent.replace(/≈[^₫]*?(?=\d{3},|$)/g,'').match(/(\d{3}(?:,\d{3})+)\s*₫?/g);
+        if (m) { var nums = m.map(function (x) { return parseInt(x.replace(/\D/g,''),10); })
+                            .filter(function (n) { return n >= 50000; });
+                 vnd = nums.length ? Math.min.apply(null, nums) : 0; }
+        if (vnd) el.setAttribute('data-vnd', vnd);
+      }
+      el.textContent = vnd ? format(vnd) : '';
+      el.style.display = el.textContent ? '' : 'none';
+    });
+    document.querySelectorAll('.ts-usd-note').forEach(function (n) { n.textContent = noteText(); });
+    var sel = document.querySelector('.ts-cur-select');
+    if (sel) sel.value = override || 'AUTO';
+    document.documentElement.setAttribute('data-ts-currency', current);
+  }
+  function setCurrency(code, manual) {
+    if (manual) {
+      override = code === 'AUTO' ? '' : code;
+      try { override ? localStorage.setItem('ts_currency', override)
+                     : localStorage.removeItem('ts_currency'); } catch (e) {}
+      current = override || detect();
+    } else if (!override) current = code || detect();
+    renderAll();
+    if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: !!manual });
+  }
+  /* Selector beside the language pill in the top bar. */
+  function buildSelector() {
+    var host = document.querySelector('.ts-topbar-lang');
+    if (!host || host.querySelector('.ts-cur-select')) return;
+    var wrap = document.createElement('span'); wrap.className = 'ts-cur-wrap notranslate';
+    var sel = document.createElement('select'); sel.className = 'ts-cur-select';
+    sel.setAttribute('aria-label', 'Show estimated prices in your currency');
+    sel.title = 'Estimated prices in your currency — VND is the real price';
+    var auto = document.createElement('option'); auto.value = 'AUTO';
+    auto.textContent = 'Auto · ' + current; sel.appendChild(auto);
+    Object.keys(NAMES).forEach(function (code) {
+      var o = document.createElement('option'); o.value = code;
+      o.textContent = code + ' · ' + NAMES[code]; sel.appendChild(o);
+    });
+    sel.value = override || 'AUTO';
+    sel.addEventListener('change', function () {
+      setCurrency(sel.value, true);
+      auto.textContent = 'Auto · ' + detect();
+    });
+    wrap.appendChild(sel); host.appendChild(wrap);
+  }
+  window.TreesSpaCurrency = { current: function () { return current; }, format: format,
+    set: setCurrency, detect: detect, note: noteText, render: renderAll, rates: RATES };
+  function decoratePrices() {
+    /* Ritual cards, packages, hero/offers: any .ts-now price gets a converted
+       secondary figure (treatment cards already add their own .ts-usd). */
+    document.querySelectorAll('.ts-price-wrap .ts-now, .ts-ritual-price .ts-now').forEach(function (now) {
+      var wrap = now.closest('.ts-price-wrap') || now.parentNode;
+      var host = now.closest('.ts-price,.ts-ritual-price') || wrap.parentNode;
+      if (host.querySelector('.ts-usd')) return;
+      var vnd = parseInt(now.textContent.replace(/\D/g, ''), 10);
+      if (!vnd) return;
+      var u = document.createElement('span');
+      u.className = 'ts-usd ts-usd-inline notranslate'; u.setAttribute('data-vnd', vnd);
+      wrap.parentNode.insertBefore(u, wrap.nextSibling);
+    });
+  }
+  function init() {
+    decoratePrices(); buildSelector(); renderAll();
+    /* Follow language-pill switches when guest has not overridden currency. */
+    var last = siteLang();
+    setInterval(function () {
+      var sl = siteLang();
+      if (sl !== last) { last = sl; if (!override) { current = detect(); renderAll(); } }
+    }, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
 /* Trees Spa v2 – lightweight interactions: sticky-header shadow, scroll reveal, menu tabs.
    No libraries. Respects prefers-reduced-motion. */
 (function () {
@@ -54,8 +207,9 @@
    Prices are read from the editable page text; USD is approximate (25,000 VND ≈ $1). */
 (function () {
   'use strict';
-  var RATE = 25000;
-  function usd(vnd) { return '≈ $' + Math.max(1, Math.round(vnd / RATE)); }
+  function usd(vnd) { return window.TreesSpaCurrency ? TreesSpaCurrency.format(vnd) : ''; }
+  function setUsd(el, vnd) { el.setAttribute('data-vnd', vnd); el.textContent = usd(vnd);
+    el.style.display = el.textContent ? '' : 'none'; }
   function num(s) { var m = (s || '').replace(/,/g, '').match(/\d{5,}/); return m ? parseInt(m[0], 10) : 0; }
   var SERVICE_MAP = { 'Back, Neck & Shoulder': 'Back / Neck / Shoulder', 'Hairwash Ritual': 'Hairwash', 'Spa Packages': 'Not sure yet' };
   function svcName(n) { return SERVICE_MAP[n] || n; }
@@ -70,7 +224,7 @@
         durEl = card.querySelector('.ts-duration'), link = card.querySelector('.ts-book-link a');
     if (!titleEl || !priceEl) return;
     var title = titleEl.textContent.trim(), vnd = num(priceEl.textContent);
-    if (vnd) { var u = document.createElement('span'); u.className = 'ts-usd'; u.textContent = usd(vnd) + ' USD'; priceEl.appendChild(u); }
+    if (vnd) { var u = document.createElement('span'); u.className = 'ts-usd notranslate'; setUsd(u, vnd); priceEl.appendChild(u); }
     if (link && vnd) link.href = bookUrl(title, '');
     if (durEl && /60\s*\/\s*90\s*\/\s*120/.test(durEl.textContent)) {
       /* v6.9: duration chip SELECTS and updates displayed price (was/disc/USD/label);
@@ -94,7 +248,7 @@
         if (now) now.textContent = disc.toLocaleString('en-US');
         if (badge) badge.textContent = '-' + pct + '%';
         if (small) small.textContent = 'VND / ' + d + ' min';
-        if (usdEl) usdEl.textContent = usd(disc) + ' USD';
+        if (usdEl) setUsd(usdEl, disc);
         durEl.textContent = d + ' min selected';
         card.dataset.tsDuration = d + ' min';
         card.dataset.tsPrice = disc.toLocaleString('en-US') + ' VND';
@@ -135,8 +289,8 @@
     if (base && m60) prices[m60[1]] = base;
     var re = /(\d+)\s*min\s*([\d,]+)/g, mm;
     while ((mm = re.exec(smallText))) prices[mm[1]] = parseInt(mm[2].replace(/,/g, ''), 10);
-    var usdEl = document.createElement('span'); usdEl.className = 'ts-usd';
-    if (base) usdEl.textContent = usd(base) + ' USD';
+    var usdEl = document.createElement('span'); usdEl.className = 'ts-usd notranslate';
+    if (base) setUsd(usdEl, base);
     priceEl.appendChild(usdEl);
     var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
     var firstDur = Object.keys(prices)[0];
@@ -160,7 +314,7 @@
         items.forEach(function (x) {
           var p = x.prices[d]; if (!p) return;
           x.priceEl.childNodes[0].textContent = p.toLocaleString('en-US');
-          x.usdEl.textContent = usd(p) + ' USD';
+          setUsd(x.usdEl, p);
           if (x.small) x.small.textContent = d + ' min · VND';
           x.book.href = bookUrl(x.name, d + ' min');
         });
@@ -168,7 +322,7 @@
       toggle.appendChild(b);
     });
     var note = document.createElement('p'); note.className = 'ts-usd-note';
-    note.textContent = 'USD prices are approximate (25,000 VND ≈ $1) — you pay in VND at the spa.';
+    note.textContent = window.TreesSpaCurrency ? TreesSpaCurrency.note() : 'Prices in VND — you pay in VND at the spa.';
     wrap.parentNode.insertBefore(toggle, wrap);
     wrap.parentNode.insertBefore(note, wrap.nextSibling);
   });
@@ -288,6 +442,11 @@
         total.textContent = 'Total to pay at the spa: ' + current.price;
         p.appendChild(total);
       } else p.textContent = current.price;
+      var vndN = parseInt(String(current.price).replace(/\D/g, ''), 10);
+      var approx = window.TreesSpaCurrency && vndN ? TreesSpaCurrency.format(vndN) : '';
+      if (approx) { var ap = document.createElement('span'); ap.className = 'ts-usd notranslate';
+        ap.setAttribute('data-vnd', vndN); ap.textContent = approx + ' (estimate)';
+        p.appendChild(document.createElement('br')); p.appendChild(ap); }
       summary.appendChild(p);
     }
     if (current.options && current.options.length > 1) {
@@ -392,7 +551,7 @@
     if (!el) return '';
     var now = el.querySelector('.ts-now');
     if (now) return now.textContent.trim() + ' VND';
-    var t = el.textContent.replace(/≈ \$[\d,]+ USD/g, '').replace(/Book/g, '').trim().replace(/\s+/g, ' ');
+    var t = el.textContent.replace(/≈ [^A-Za-z]*[\d,]+ [A-Z]{3}/g, '').replace(/Book/g, '').trim().replace(/\s+/g, ' ');
     var m = t.match(/(\d{3}(?:,\d{3})+)/);
     return m ? m[1] + ' VND' : '';
   }
@@ -430,7 +589,9 @@
       ' Treatment: ' + current.service + (current.duration ? ' ' + current.duration : '') + '.' +
       ' Date/time: ' + fmtDate(v.date) + (v.time ? ', ' + v.time : '') + '.' +
       ' Guests: ' + v.guests + '.' +
-      (price ? ' Price: ' + price + (current.percent ? ' (-' + current.percent + '%)' : '') + '.' : '') +
+      (price ? ' Price: ' + price + (current.percent ? ' (-' + current.percent + '%)' : '') +
+        (window.TreesSpaCurrency && TreesSpaCurrency.format(parseInt(price.replace(/\D/g,''),10))
+          ? ' (' + TreesSpaCurrency.format(parseInt(price.replace(/\D/g,''),10)) + ' estimate; pay in VND)' : '') + '.' : '') +
       ' Name: ' + v.name + '. Phone: ' + v.phone + '.' +
       (v.note ? ' Note: ' + v.note + '.' : '') + ' Please confirm. Thank you!';
   }
@@ -603,14 +764,15 @@
   function fmt(vnd) { return vnd.toLocaleString('en-US'); }
 
   document.querySelectorAll('.ts-menu2').forEach(function (menu) {
-    var RATE = parseInt(menu.getAttribute('data-usd-rate'), 10) || 25000;
     var PROMO = parseInt(menu.getAttribute('data-promo-percent'), 10) || 0;
     var PROMO_LABEL = menu.getAttribute('data-promo-label') || (PROMO + '% OFF');
     function discPrice(price, exclude) {
       if (!PROMO || exclude) return price;
       return Math.round(price * (100 - PROMO) / 100 / 1000) * 1000;
     }
-    function usd(vnd) { return '~$' + Math.max(1, Math.round(vnd / RATE)); }
+    function usd(vnd) { return window.TreesSpaCurrency ? TreesSpaCurrency.format(vnd) : ''; }
+    function setUsd(el, vnd) { el.setAttribute('data-vnd', vnd); el.textContent = usd(vnd);
+      el.style.display = el.textContent ? '' : 'none'; }
     var list = menu.querySelector('.ts-menu2-list'),
         panel = menu.querySelector('.ts-panel'),
         services = Array.prototype.slice.call(menu.querySelectorAll('.ts-svc'));
@@ -698,7 +860,7 @@
           '<span class="ts-from-price"></span><span class="ts-from-usd"></span>';
         from.querySelector('.ts-from-dur').textContent = durLabel;
         from.querySelector('.ts-from-price').textContent = (d.options.length > 1 ? 'from ' : '') + fmt(fromDisc) + '₫';
-        from.querySelector('.ts-from-usd').textContent = usd(fromDisc) + ' USD';
+        setUsd(from.querySelector('.ts-from-usd'), fromDisc);
         svc.appendChild(from);
       }
       if (!svc.querySelector('.ts-svc-arrow')) {
@@ -735,7 +897,7 @@
           '<span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
         b.querySelector('.ts-chip-dur').textContent = o.dur;
         b.querySelector('.ts-chip-price').textContent = fmt(disc) + '₫';
-        b.querySelector('.ts-chip-usd').textContent = usd(disc);
+        setUsd(b.querySelector('.ts-chip-usd'), disc);
         b.setAttribute('aria-pressed', j === current.selected ? 'true' : 'false');
         b.addEventListener('click', function () {
           current.selected = j; renderChips(); renderSelected();
@@ -751,7 +913,7 @@
       var disc = discPrice(o.price, current.exclude);
       pSelected.innerHTML = 'Selected: <strong></strong> ' +
         (disc < o.price ? '<s>' + fmt(o.price) + '₫</s> <span class="ts-off-badge">-' + PROMO + '%</span> ' : '') +
-        '<strong>' + fmt(disc) + '₫</strong> <span class="ts-from-usd">' + usd(disc) + ' USD</span>';
+        '<strong>' + fmt(disc) + '₫</strong> <span class="ts-from-usd notranslate" data-vnd="' + disc + '">' + usd(disc) + '</span>';
       pSelected.querySelector('strong').textContent = o.dur;
       if (pRequest) pRequest.textContent = 'Request booking · ' + o.dur + ' · ' + fmt(disc) + '₫';
       var tap = panel.querySelector('.ts-panel-tap');
@@ -764,7 +926,7 @@
         if (fd) fd.textContent = o.dur;
         if (fw) fw.textContent = fmt(o.price) + '₫';
         if (fp) fp.textContent = fmt(disc) + '₫';
-        if (fu) fu.textContent = usd(disc) + ' USD';
+        if (fu) setUsd(fu, disc);
       }
     }
     function book(option) {
