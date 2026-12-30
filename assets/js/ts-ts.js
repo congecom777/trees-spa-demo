@@ -385,13 +385,23 @@
              date: form['booking-date'].value, time: form['booking-time'].value,
              guests: form.guests.value, note: form['your-note'].value.trim() };
   }
+  function fmtDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+    if (!m) return d || '';
+    var mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1];
+    return (+m[3]) + ' ' + mon + ' ' + m[1];
+  }
+  /* v7.0: WhatsApp confirmation carries full booking details (Minh request). */
   function waMessage(v, confirmation) {
-    return 'Hello Trees Spa! I would like to book: ' + current.service +
-      (current.duration ? ' (' + current.duration + ')' : '') +
-      (current.price ? ' – ' + current.price + (current.percent ? ' (after -' + current.percent + '% promotion)' : '') : '') + ' on ' + v.date + ' at ' + v.time +
-      ' for ' + v.guests + ' guest(s). Name: ' + v.name + ', Phone: ' + v.phone +
-      (confirmation ? '. Confirmation: ' + confirmation : '') +
-      (v.note ? '. Note: ' + v.note : '') + '. Please confirm. Thank you!';
+    var price = current.price ? current.price.replace(/\s*VND\s*$/i, '₫') : '';
+    return 'Hello Trees Spa, I would like to confirm my booking' +
+      (confirmation ? ' #' + confirmation : '') + '.' +
+      ' Treatment: ' + current.service + (current.duration ? ' ' + current.duration : '') + '.' +
+      ' Date/time: ' + fmtDate(v.date) + (v.time ? ', ' + v.time : '') + '.' +
+      ' Guests: ' + v.guests + '.' +
+      (price ? ' Price: ' + price + (current.percent ? ' (-' + current.percent + '%)' : '') + '.' : '') +
+      ' Name: ' + v.name + '. Phone: ' + v.phone + '.' +
+      (v.note ? ' Note: ' + v.note + '.' : '') + ' Please confirm. Thank you!';
   }
   function showSuccess(confirmation, summaryText, demo) {
     form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-wa,.ts-drawer-alt')
@@ -409,8 +419,7 @@
     links.innerHTML = '';
     var wa = document.createElement('a');
     wa.className = 'ts-success-wa';
-    wa.href = 'https://wa.me/84888343779?text=' + encodeURIComponent(
-      'Hello Trees Spa, I would like to confirm my booking #' + confirmation + '.');
+    wa.href = 'https://wa.me/84888343779?text=' + encodeURIComponent(waMessage(v, confirmation));
     wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Confirm on WhatsApp';
     links.appendChild(wa);
     if (current.fresha) {
