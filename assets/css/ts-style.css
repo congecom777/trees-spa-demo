@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 6.4.0
+Version: 6.5.0
 Text Domain: kadence-child
 */
 :root{
@@ -858,3 +858,26 @@ h1,h2,h3,h4,p,li,a,span,strong{overflow-wrap:break-word}
  h2{font-size:clamp(26px,7.5vw,34px)}
 }
 @media(max-width:768px){.ts-floating{display:none !important}}
+
+/* ===== v6.5 Shevet-style video hero + intro (Skip / Mute / Enter with sound) ===== */
+.ts-hero-cover{position:relative;overflow:hidden;}
+.ts-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+.ts-hero-cover .wp-block-cover__background{z-index:1;}
+.ts-hero-cover .wp-block-cover__inner-container{position:relative;z-index:2;}
+.ts-sound-btn{position:absolute;right:22px;bottom:22px;z-index:3;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(10,36,26,.62);color:#fff;font-size:21px;cursor:pointer;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;}
+.ts-sound-btn:hover{background:rgba(198,161,91,.85);}
+.ts-intro{position:fixed;inset:0;z-index:100000;background:#0a241a;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .7s ease;}
+.ts-intro.ts-intro-out{opacity:0;pointer-events:none;}
+.ts-intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.ts-intro-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,36,26,.45),rgba(10,36,26,.25) 45%,rgba(10,36,26,.78));}
+.ts-intro-box{position:relative;z-index:2;padding:24px;max-width:760px;}
+.ts-intro-box .ts-intro-eyebrow{letter-spacing:.32em;text-transform:uppercase;color:var(--ts-gold-light);font-size:13px;font-weight:600;}
+.ts-intro-box h2{color:#fff;font-size:clamp(42px,8vw,84px);margin:14px 0 8px;text-shadow:0 4px 30px rgba(0,0,0,.4);}
+.ts-intro-box p{color:#e7efe8;font-size:clamp(16px,2.4vw,20px);margin:0 auto 30px;max-width:560px;}
+.ts-intro-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.ts-intro-btns button{min-height:54px;padding:14px 30px;border-radius:999px;font:600 16px "Jost",sans-serif;letter-spacing:.06em;cursor:pointer;border:1px solid rgba(255,255,255,.65);background:rgba(10,36,26,.55);color:#fff;backdrop-filter:blur(6px);}
+.ts-intro-btns button:hover,.ts-intro-btns button:focus-visible{background:var(--ts-gold);border-color:var(--ts-gold);color:#0a241a;outline:none;}
+.ts-intro-btns .ts-intro-sound{background:var(--ts-gold);border-color:var(--ts-gold);color:#0a241a;}
+.ts-intro-btns .ts-intro-sound:hover{background:#fff;border-color:#fff;}
+body.ts-intro-open{overflow:hidden;}
+@media(max-width:640px){.ts-intro-btns{flex-direction:column;align-items:stretch;max-width:320px;margin:0 auto;}.ts-sound-btn{right:14px;bottom:84px;}}

@@ -766,3 +766,86 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
     f.setAttribute('allowfullscreen','');box.innerHTML='';box.appendChild(f);
   });
 });
+
+/* ===== v6.5 video hero + intro: Enter with sound / Mute / Skip ===== */
+(function () {
+  'use strict';
+  var hero = document.querySelector('.ts-hero-cover');
+  if (!hero) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var src = window.TS_HERO_VIDEO || (location.hostname.indexOf('github.io') > -1
+    ? 'https://new.treesspa.vn/wp-content/uploads/2026/12/trees-spa-hero-video.mp4'
+    : '/wp-content/uploads/2026/12/trees-spa-hero-video.mp4');
+  var posterImg = hero.querySelector('.wp-block-cover__image-background');
+  var poster = posterImg ? posterImg.currentSrc || posterImg.src : '';
+
+  function makeVideo(cls) {
+    var v = document.createElement('video');
+    v.className = cls; v.src = src; if (poster) v.poster = poster;
+    v.muted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.preload = 'metadata';
+    v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+    return v;
+  }
+  var heroVideo = makeVideo('ts-hero-video');
+  hero.insertBefore(heroVideo, hero.firstChild);
+  if (posterImg) posterImg.style.opacity = '0';
+
+  var soundBtn = document.createElement('button');
+  soundBtn.type = 'button'; soundBtn.className = 'ts-sound-btn';
+  soundBtn.setAttribute('aria-label', 'Turn music on');
+  soundBtn.innerHTML = '&#128263;';
+  hero.appendChild(soundBtn);
+  function setSound(on) {
+    heroVideo.muted = !on;
+    soundBtn.innerHTML = on ? '&#128266;' : '&#128263;';
+    soundBtn.setAttribute('aria-label', on ? 'Mute music' : 'Turn music on');
+    if (on) heroVideo.play().catch(function () {});
+  }
+  soundBtn.addEventListener('click', function () { setSound(heroVideo.muted); });
+
+  var seen = false;
+  try { seen = sessionStorage.getItem('ts_intro_done') === '1'; } catch (e) {}
+  function startHero(sound, atTime) {
+    if (typeof atTime === 'number' && isFinite(atTime)) { try { heroVideo.currentTime = atTime; } catch (e) {} }
+    if (!reduce) heroVideo.play().catch(function () {});
+    setSound(!!sound);
+  }
+  if (seen || reduce) { startHero(false); return; }
+
+  var intro = document.createElement('div');
+  intro.className = 'ts-intro'; intro.setAttribute('role', 'dialog');
+  intro.setAttribute('aria-label', 'Trees Spa Da Nang welcome');
+  var iv = makeVideo('ts-intro-video');
+  intro.appendChild(iv);
+  intro.insertAdjacentHTML('beforeend',
+    '<div class="ts-intro-shade"></div><div class="ts-intro-box">' +
+    '<div class="ts-intro-eyebrow">Trees Spa Da Nang</div>' +
+    '<h2>Calm, green<br>&amp; unhurried</h2>' +
+    '<p>Massage &amp; wellness treatments near My Khe Beach — 301 Dương Đình Nghệ, open daily 09:00–22:00.</p>' +
+    '<div class="ts-intro-btns">' +
+    '<button type="button" class="ts-intro-sound">Enter with sound &#128266;</button>' +
+    '<button type="button" class="ts-intro-mute">Mute</button>' +
+    '<button type="button" class="ts-intro-skip">Skip</button>' +
+    '</div></div>');
+  document.body.appendChild(intro);
+  document.body.classList.add('ts-intro-open');
+  iv.play().catch(function () {});
+  var done = false;
+  function enter(sound) {
+    if (done) return; done = true;
+    try { sessionStorage.setItem('ts_intro_done', '1'); } catch (e) {}
+    var t = iv.currentTime;
+    intro.classList.add('ts-intro-out');
+    document.body.classList.remove('ts-intro-open');
+    startHero(sound, t);
+    setTimeout(function () { iv.pause(); intro.remove(); }, 750);
+  }
+  intro.querySelector('.ts-intro-sound').addEventListener('click', function () { enter(true); });
+  intro.querySelector('.ts-intro-mute').addEventListener('click', function () { enter(false); });
+  intro.querySelector('.ts-intro-skip').addEventListener('click', function () { enter(false); });
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') { enter(false); document.removeEventListener('keydown', esc); }
+  });
+  intro.querySelector('.ts-intro-sound').focus();
+})();
