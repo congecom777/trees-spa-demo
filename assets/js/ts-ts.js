@@ -442,7 +442,8 @@
     return {
       whatsapp: c.whatsapp || 'https://wa.me/84888343779',
       messenger: c.messenger || 'https://m.me/treesspadanang',
-      line: c.line || '', kakao: c.kakao || '', kakaoId: c.kakaoId || 'treesspa'
+      line: c.line || '', kakao: c.kakao || '', kakaoId: c.kakaoId || 'treesspa',
+      zalo: c.zalo || 'https://zalo.me/0888343779'
     };
   }
   function copyText(text) {
@@ -506,6 +507,8 @@
     wa.addEventListener('click', function () { if (window.tsTrack) tsTrack('booking_confirm_channel', { channel: 'WhatsApp' }); });
     var ms = btn('ts-confirm-ms', '⚡', 'Messenger');
     ms.addEventListener('click', copyAndOpen(ch.messenger, 'Messenger'));
+    var zl = btn('ts-confirm-zalo', '💙', 'Zalo');
+    zl.addEventListener('click', copyAndOpen(ch.zalo, 'Zalo'));
     var ln = btn('ts-confirm-line', '🟢', 'LINE');
     ln.addEventListener('click', copyAndOpen(ch.line, 'LINE',
       ch.line ? '' : ' (Search Trees Spa Da Nang on LINE.)'));
@@ -546,7 +549,7 @@
       return;
     }
     var cfg = window.TS_BOOK || {};
-    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please confirm via WhatsApp, Messenger, LINE or KakaoTalk.'; return; }
+    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.'; return; }
     submitBtn.disabled = true; status.textContent = 'Sending booking request…';
     var data = new FormData();
     data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
@@ -565,11 +568,11 @@
         submitBtn.disabled = false;
         if (res && res.success) showSuccess(res.data.confirmation, res.data.summary, false);
         else status.textContent = (res && res.data && res.data.message) ||
-          'Could not send your booking — please confirm via WhatsApp, Messenger, LINE or KakaoTalk.';
+          'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.';
       })
       .catch(function () {
         submitBtn.disabled = false;
-        status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, LINE or KakaoTalk.';
+        status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.';
       });
   });
   /* Secondary: WhatsApp */
