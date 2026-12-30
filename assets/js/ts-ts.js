@@ -1,5 +1,7 @@
-/* ===== v8.2: currency by nationality/language (owner 2026-12-30) =====
+/* ===== v8.3: currency by nationality/language (owner 2026-12-30) =====
    Free, no API/IP: browser language + timezone, manual selector override.
+   v8.3 rule: guest may change currency manually, but the NEXT language
+   change clears that override and currency follows the new language again.
    VND is authoritative; converted figure is a labelled estimate.
    Rates: window.TS_FX from Settings (manual), defaults below. */
 (function () {
@@ -31,7 +33,8 @@
   }
   function detect() {
     var sl = siteLang();
-    if (sl && sl !== 'en' && LANG_CUR[sl]) return LANG_CUR[sl];
+    if (sl === 'en') return 'USD'; /* guest explicitly chose English */
+    if (sl && LANG_CUR[sl]) return LANG_CUR[sl];
     var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
     for (var i = 0; i < langs.length; i++) {
       var l = String(langs[i]).toLowerCase(), base = l.split('-')[0];
@@ -46,10 +49,28 @@
     } catch (e) {}
     return 'USD';
   }
-  var override = '';
-  try { override = localStorage.getItem('ts_currency') || ''; } catch (e) {}
+  var override = '', overrideLang = null;
+  try { override = localStorage.getItem('ts_currency') || '';
+        overrideLang = localStorage.getItem('ts_currency_lang'); } catch (e) {}
   if (override && !NAMES[override]) override = '';
+  /* Manual override survives reloads only while the language is unchanged:
+     if the language changed since it was set (incl. GTranslate page reload),
+     drop it so currency follows the new language. Legacy v8.2 overrides have
+     no stored language: adopt the current one, clear on the next change. */
+  if (override && overrideLang === null) {
+    overrideLang = siteLang();
+    try { localStorage.setItem('ts_currency_lang', overrideLang); } catch (e) {}
+  } else if (override && overrideLang !== siteLang()) {
+    override = '';
+    try { localStorage.removeItem('ts_currency');
+          localStorage.removeItem('ts_currency_lang'); } catch (e) {}
+  }
   var current = override || detect();
+  function clearOverride() {
+    override = '';
+    try { localStorage.removeItem('ts_currency');
+          localStorage.removeItem('ts_currency_lang'); } catch (e) {}
+  }
   function nice(v) {
     if (v >= 10000) return Math.round(v / 500) * 500;
     if (v >= 1000) return Math.round(v / 50) * 50;
@@ -88,16 +109,18 @@
     });
     document.querySelectorAll('.ts-usd-note').forEach(function (n) { n.textContent = noteText(); });
     var sel = document.querySelector('.ts-cur-select');
-    if (sel) sel.value = override || 'AUTO';
+    if (sel) { sel.value = override || 'AUTO';
+      if (sel.options[0]) sel.options[0].textContent = 'Auto · ' + detect(); }
     document.documentElement.setAttribute('data-ts-currency', current);
   }
   function setCurrency(code, manual) {
     if (manual) {
       override = code === 'AUTO' ? '' : code;
-      try { override ? localStorage.setItem('ts_currency', override)
-                     : localStorage.removeItem('ts_currency'); } catch (e) {}
+      try { if (override) { localStorage.setItem('ts_currency', override);
+              localStorage.setItem('ts_currency_lang', siteLang()); }
+            else clearOverride(); } catch (e) {}
       current = override || detect();
-    } else if (!override) current = code || detect();
+    } else { clearOverride(); current = code || detect(); } /* language follow wins */
     renderAll();
     if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: !!manual });
   }
@@ -140,12 +163,15 @@
   }
   function init() {
     decoratePrices(); buildSelector(); renderAll();
-    /* Follow language-pill switches when guest has not overridden currency. */
+    /* Language-pill switch always wins: clear any manual currency override
+       and follow the new language (owner rule v8.3). Poll covers in-page
+       GTranslate switches; reload switches are handled at load above. */
     var last = siteLang();
     setInterval(function () {
       var sl = siteLang();
-      if (sl !== last) { last = sl; if (!override) { current = detect(); renderAll(); } }
-    }, 900);
+      if (sl !== last) { last = sl; clearOverride(); current = detect(); renderAll();
+        if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: false }); }
+    }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
