@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 6.7.0
+Version: 6.8.0
 Text Domain: kadence-child
 */
 :root{
@@ -886,3 +886,36 @@ body.ts-intro-open{overflow:hidden;}
 .ts-intro-needs-sound .ts-intro-sound{animation:ts-sound-pulse 1.6s ease-in-out infinite;box-shadow:0 0 0 0 rgba(198,161,91,.55)}
 @keyframes ts-sound-pulse{0%{box-shadow:0 0 0 0 rgba(198,161,91,.55)}70%{box-shadow:0 0 0 16px rgba(198,161,91,0)}100%{box-shadow:0 0 0 0 rgba(198,161,91,0)}}
 @media (prefers-reduced-motion:reduce){.ts-intro-needs-sound .ts-intro-sound{animation:none}}
+
+/* ===== v6.8 Shevet-inspired scroll journey (structure only) =====
+   Chapter feel without scroll-jacking: progress bar, section rail,
+   staggered reveals, gentle parallax. Content visible without JS. */
+.ts-progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ts-gold),var(--ts-gold-light));z-index:100001;pointer-events:none}
+.ts-rail{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:900;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.ts-rail button{position:relative;width:11px;height:11px;padding:0;border-radius:50%;border:2px solid rgba(27,77,62,.55);background:rgba(255,255,255,.75);cursor:pointer;transition:transform .3s,background .3s,border-color .3s}
+.ts-rail button:hover,.ts-rail button:focus-visible{transform:scale(1.35);outline:none;border-color:var(--ts-gold)}
+.ts-rail button.ts-rail-on{background:var(--ts-gold);border-color:var(--ts-gold);transform:scale(1.3)}
+.ts-rail button span{position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);white-space:nowrap;background:rgba(10,36,26,.92);color:#f3e9d2;font:600 12px/1 "Jost",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.ts-rail button:hover span,.ts-rail button:focus-visible span,.ts-rail button.ts-rail-on span{opacity:1;transform:translateY(-50%) translateX(0)}
+body.ts-intro-open .ts-rail,body.ts-intro-open .ts-progress{display:none}
+@media(max-width:1023px){.ts-rail{display:none}}
+/* tighter rhythm so the page feels shorter */
+.ts-section{padding-top:74px;padding-bottom:74px}
+@media(max-width:768px){.ts-section{padding-top:52px;padding-bottom:52px}}
+.ts-ritual{padding:52px 0}
+.ts-ritual figure{overflow:hidden;border-radius:6px}
+.ts-ritual figure img{height:520px;will-change:transform}
+@media(max-width:1023px){.ts-ritual{padding:40px 0}.ts-ritual figure img{height:340px}}
+/* richer reveal variants (only when JS adds ts-anim) */
+html.ts-anim .ts-reveal{transition:opacity .9s ease,transform .9s cubic-bezier(.16,.7,.2,1)}
+html.ts-anim .ts-reveal.ts-rv-left{transform:translateX(-44px)}
+html.ts-anim .ts-reveal.ts-rv-right{transform:translateX(44px)}
+html.ts-anim .ts-reveal.ts-rv-zoom{transform:scale(.94) translateY(26px)}
+html.ts-anim .ts-reveal.ts-in{opacity:1;transform:none}
+@media(max-width:768px){html.ts-anim .ts-reveal.ts-rv-left,html.ts-anim .ts-reveal.ts-rv-right{transform:translateY(30px)}}
+.ts-parallax{will-change:transform}
+@media(prefers-reduced-motion:reduce){
+  .ts-progress{display:none}
+  html.ts-anim .ts-reveal{opacity:1;transform:none;transition:none}
+  .ts-ritual figure img{transform:none !important}
+}

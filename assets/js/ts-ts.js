@@ -879,3 +879,104 @@ document.querySelectorAll('.ts-embed-lazy .ts-embed-btn').forEach(function(btn){
   });
   intro.querySelector('.ts-intro-sound').focus();
 })();
+
+/* ===== v6.8 scroll journey: progress bar, section rail, parallax ===== */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Reveal variants: ritual image/text slide from opposite sides, cards zoom */
+  document.querySelectorAll('.ts-ritual').forEach(function (r, i) {
+    var cols = r.querySelectorAll('.wp-block-column');
+    cols.forEach(function (c, j) {
+      c.classList.add('ts-reveal', (i % 2 === 0) === (j === 0) ? 'ts-rv-left' : 'ts-rv-right');
+    });
+  });
+  document.querySelectorAll('.ts-svc-card,.ts-menu-card,.ts-review-card').forEach(function (c) {
+    c.classList.add('ts-rv-zoom');
+  });
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ts-in'); io2.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    document.querySelectorAll('.ts-ritual .wp-block-column.ts-reveal:not(.ts-in)').forEach(function (el) { io2.observe(el); });
+  } else {
+    document.querySelectorAll('.ts-reveal').forEach(function (el) { el.classList.add('ts-in'); });
+  }
+
+  /* Reading progress bar */
+  var bar = document.createElement('div');
+  bar.className = 'ts-progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  /* Section rail (desktop): dots for main chapters, click = smooth jump */
+  var LABELS = [
+    [/green escape/i, 'Welcome'], [/four journeys|ritual/i, 'Rituals'],
+    [/most loved/i, 'Treatments'], [/confidence/i, 'Why Trees'],
+    [/honest prices/i, 'Prices'], [/complete relaxation/i, 'Packages'],
+    [/wellness experience/i, 'Experience'], [/today at/i, 'Today'],
+    [/inside trees/i, 'Gallery'], [/guests say/i, 'Reviews'],
+    [/frequently/i, 'FAQ'], [/find your way/i, 'Visit']
+  ];
+  var chapters = [];
+  document.querySelectorAll('.ts-section').forEach(function (sec) {
+    var h = sec.querySelector('h2');
+    if (!h) return;
+    for (var k = 0; k < LABELS.length; k++) {
+      if (LABELS[k][0].test(h.textContent)) { chapters.push({ sec: sec, label: LABELS[k][1] }); break; }
+    }
+  });
+  var rail = null, dots = [];
+  if (chapters.length > 3 && window.innerWidth > 1023) {
+    rail = document.createElement('nav');
+    rail.className = 'ts-rail'; rail.setAttribute('aria-label', 'Page sections');
+    chapters.forEach(function (ch) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', 'Go to ' + ch.label);
+      b.innerHTML = '<span>' + ch.label + '</span>';
+      b.addEventListener('click', function () {
+        ch.sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      });
+      rail.appendChild(b); dots.push(b);
+    });
+    document.body.appendChild(rail);
+    if ('IntersectionObserver' in window) {
+      var io3 = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var idx = chapters.findIndex(function (c) { return c.sec === e.target; });
+          dots.forEach(function (d, j) { d.classList.toggle('ts-rail-on', j === idx); });
+        });
+      }, { rootMargin: '-42% 0px -52% 0px' });
+      chapters.forEach(function (c) { io3.observe(c.sec); });
+    }
+  }
+
+  /* Gentle parallax: ritual images drift inside their frame; hero video eases */
+  var px = [];
+  if (!reduce) {
+    document.querySelectorAll('.ts-ritual figure img').forEach(function (img) {
+      img.classList.add('ts-parallax'); px.push({ el: img, amt: 26, scale: 1.09 });
+    });
+    var hv = document.querySelector('.ts-hero-video');
+    if (hv) { hv.classList.add('ts-parallax'); px.push({ el: hv, amt: 34, scale: 1.06 }); }
+  }
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+    if (reduce) return;
+    px.forEach(function (p) {
+      var r = p.el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var prog = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
+      var y = Math.max(-1, Math.min(1, prog)) * -p.amt;
+      p.el.style.transform = 'scale(' + p.scale + ') translateY(' + y.toFixed(1) + 'px)';
+    });
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
