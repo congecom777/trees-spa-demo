@@ -39,7 +39,7 @@
     /* v11.2: version the dictionary URL with the script version so a
        cached old dictionary is never served after a translation update */
     var vm = src.match(/[?&](?:v|ver)=([^&]+)/);
-    var q = '?v=' + (vm ? vm[1] : '113');
+    var q = '?v=' + (vm ? vm[1] : '114');
     if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json' + q;
     var dir = src.replace(/[^/]+(\?.*)?$/, '');
     /* demo: assets/js/ts-ts.js -> assets/i18n/ ; WP theme: ts.js -> i18n/ */
@@ -77,12 +77,55 @@
       el.setAttribute(a, hit != null ? hit : store[a]);
     });
   }
+  /* v11.3: translate whole phrases, never word fragments. Legacy
+     .ts-term spans split names like "Hot Stone Treatment" into
+     "Hot Stone" + "Treatment", which produced reversed word order
+     in Vietnamese ("Đá nóng Trị liệu"). Unwrap them back into one
+     text node so the dictionary entry for the full name applies. */
+  function unwrapTerms(root) {
+    if (!root || root.nodeType !== 1) return;
+    var spans = [];
+    if (root.classList && root.classList.contains('ts-term')) spans.push(root);
+    if (root.querySelectorAll) root.querySelectorAll('.ts-term').forEach(function (x) { spans.push(x); });
+    spans.forEach(function (span) {
+      var parent = span.parentNode; if (!parent) return;
+      var prev = span.previousSibling;
+      var spaced = false;
+      if (prev && prev.nodeType === 1 && prev.getAttribute('aria-hidden') === 'true' &&
+          /^\s*$/.test(prev.textContent.replace(/\u00a0/g, ' '))) { prev.remove(); spaced = true; }
+      parent.replaceChild(document.createTextNode((spaced ? ' ' : '') + (span.getAttribute('data-en') || span.textContent)), span);
+      parent.normalize();
+    });
+  }
+  /* Headings split by <em> styling ("Frequently Asked <em>Questions</em>",
+     "The <em>Facial</em> Ritual") must translate as one phrase too;
+     fragment translation duplicated/reversed words. Original markup
+     is restored for English. Ritual names map to themselves, so
+     their <em> styling is kept untouched. */
+  var origHTML = new WeakMap();
+  function phraseHeadings(root) {
+    if (!root || root.nodeType !== 1) return;
+    var els = [];
+    if (/^H[1-4]$/.test(root.tagName)) els.push(root);
+    if (root.querySelectorAll) root.querySelectorAll('h1,h2,h3,h4').forEach(function (x) { els.push(x); });
+    els.forEach(function (el) {
+      if (skip(el) || el.querySelector('a,button,img,svg,.ts-svc-badge')) return;
+      if (!origHTML.has(el)) origHTML.set(el, el.innerHTML);
+      var full = origHTML.get(el).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      var hit = dict ? dict[full] : null;
+      if (hit != null && hit === full) { el.classList.add('notranslate'); if (el.innerHTML !== origHTML.get(el)) el.innerHTML = origHTML.get(el); }
+      else if (hit != null) { if (el.textContent !== hit) el.textContent = hit; }
+      else if (el.innerHTML !== origHTML.get(el)) el.innerHTML = origHTML.get(el);
+    });
+  }
   var applying = false;
   function apply(root) {
     if (applying) return; applying = true;
     try {
       root = root || document.body;
       if (!root) return;
+      unwrapTerms(root);
+      phraseHeadings(root);
       if (root.nodeType === 3) { if (!skip(root.parentElement)) translateTextNode(root); return; }
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode: function (n) {
@@ -1280,9 +1323,13 @@
   function swapOptions(lang) {
     document.querySelectorAll('select[name="service"] option').forEach(function (opt) {
       if (!opt.dataset.en) { opt.dataset.en = opt.textContent.trim(); if (!opt.value || opt.value === opt.textContent.trim()) opt.value = opt.dataset.en; }
-      opt.textContent = opt.dataset.en.replace(/\b(Treatments|Treatment|treatments|treatment)\b/g, function (en) {
-        return variants(en)[lang];
-      });
+      /* v11.3: full service name from dictionary (word order differs
+         per language); term-swap only as fallback. */
+      var full = window.TreesSpaI18n ? window.TreesSpaI18n.t(opt.dataset.en) : opt.dataset.en;
+      opt.textContent = full !== opt.dataset.en ? full :
+        opt.dataset.en.replace(/\b(Treatments|Treatment|treatments|treatment)\b/g, function (en) {
+          return variants(en)[lang];
+        });
     });
   }
   var lastLang = null;
@@ -1310,7 +1357,8 @@
     lastLang = lang;
   };
   function init() {
-    wrapHeadings();
+    /* v11.3: no wrapHeadings() — splitting headings broke word order;
+       static dictionaries now translate full phrases. */
     window.tsApplyTermLang();
     /* GTranslate switches: html lang/class mutation + cookie polling. */
     new MutationObserver(function () {
