@@ -1727,3 +1727,12 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
   menu.appendChild(a);
  }
 })();
+
+/* v10.6 contact card: KakaoTalk, LINE & Email */
+(function(){
+ document.querySelectorAll('.ts-contact-card').forEach(function(card){
+  var h=card.querySelector('h3');if(!h||!/KakaoTalk/i.test(h.textContent)||card.dataset.v106)return;card.dataset.v106='1';
+  h.innerHTML='<span class="notranslate">KakaoTalk</span>, <span class="notranslate">LINE</span> &amp; Email';
+  var p=card.querySelector('p');if(p)p.innerHTML='<span class="notranslate">KakaoTalk</span> ID: <strong class="notranslate">treesspa</strong><br><a class="notranslate" href="https://line.me/ti/p/EKt6MiNYWl" target="_blank" rel="noopener">LINE</a><br><a class="notranslate" href="mailto:treesspa@gmail.com">treesspa@gmail.com</a>';
+ });
+})();
