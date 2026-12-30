@@ -802,3 +802,59 @@ body.page .entry-header,body.page .entry-hero{display:none !important}
 .ts-drawer-summary .ts-off-badge{font-size:15px;padding:2px 8px}
 .ts-svc-card,.ts-card{min-width:0}
 @media(max-width:640px){.ts-price{font-size:22px}.ts-price .ts-off-badge{font-size:14px;padding:2px 8px}.ts-ritual-price{font-size:23px}.ts-ritual-price .ts-off-badge{font-size:15px}}
+
+/* v6.2 readability: bigger fonts PC + mobile */
+body{font-size:17.5px;line-height:1.65}
+.entry-content p,.entry-content li{font-size:17.5px;line-height:1.65}
+.main-navigation a{font-size:15.5px}
+.ts-topbar{font-size:14.5px}
+.ts-svc-body p,.ts-card p{font-size:17px;line-height:1.6}
+.ts-price{font-size:27px}
+.ts-book-link{font-size:14px}
+.ts-btn,.wp-block-button__link,button,input,select,textarea{font-size:16.5px}
+.site-footer,.site-footer p,.site-footer a{font-size:16px;line-height:1.6}
+.ts-ritual-story{font-size:19px}
+.ts-menu5 .ts-svc-name{font-size:16.5px}
+.ts-menu5 .ts-svc-desc{font-size:14.5px;line-height:1.45}
+.ts-menu5 .ts-svc-from .ts-from-price{font-size:15.5px}
+.ts-menu5 .ts-svc-from .ts-from-was{font-size:12px}
+.ts-filter-chip,.ts-tabs-nav button{font-size:15px}
+.ts-panel p{font-size:16.5px}
+@media(max-width:768px){
+ body{font-size:16.5px}
+ .entry-content p,.entry-content li{font-size:16.5px}
+ .ts-svc-body p,.ts-card p{font-size:16.5px}
+ .ts-price{font-size:24px}
+ .ts-menu5 .ts-svc-name{font-size:15.5px}
+ .ts-menu5 .ts-svc-desc{font-size:13.5px}
+ .ts-menu5 .ts-svc-from .ts-from-price{font-size:14px}
+ .ts-menu5 .ts-svc-from .ts-off-badge{font-size:13px}
+ .site-footer,.site-footer p,.site-footer a{font-size:15.5px}
+}
+
+/* v6.2 responsive: no clipped text at any width */
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+img,iframe,video{max-width:100%}
+h1,h2,h3,h4,p,li,a,span,strong{overflow-wrap:break-word}
+.entry-content .ts-menu5 .ts-svc .ts-svc-name{font-size:16.5px}
+.entry-content .ts-menu5 .ts-svc .ts-svc-desc{font-size:14px;white-space:normal;overflow:visible;text-overflow:clip}
+.ts-cards,.ts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px}
+.ts-price-row{min-width:0}
+.ts-price .ts-now,.ts-price .ts-was{white-space:nowrap}
+@media(max-width:768px){
+ .entry-content .ts-menu5 .ts-svc .ts-svc-name{font-size:15.5px}
+ .entry-content .ts-menu5 .ts-svc .ts-svc-desc{font-size:13px}
+ .ts-float{transform:scale(.88);transform-origin:bottom right}
+ body{padding-bottom:0}
+}
+@media(max-width:420px){
+ .ts-card,.ts-svc-body{padding:20px}
+ .ts-price{font-size:22px;gap:3px 6px}
+ .ts-price .ts-off-badge{font-size:13px;padding:1px 7px}
+ .ts-topbar{font-size:13px}
+ .main-navigation a{font-size:14px}
+ h1{font-size:clamp(30px,9vw,40px)}
+ h2{font-size:clamp(26px,7.5vw,34px)}
+}
+@media(max-width:768px){.ts-floating{display:none !important}}
