@@ -1,5 +1,5 @@
 // Demo-only: no server on GitHub Pages. Booking drawer generates a DEMO
-// confirmation number client-side (labelled demo, WhatsApp/email/Fresha links);
+// request number client-side (labelled demo, WhatsApp/email/Fresha links);
 // on WordPress hosting the real engine emails treesspa@gmail.com.
 window.TS_DEMO = true;
 document.addEventListener('DOMContentLoaded', function () {
