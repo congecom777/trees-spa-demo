@@ -135,40 +135,6 @@
     wrap.parentNode.insertBefore(note, wrap.nextSibling);
   });
 
-  /* --- Quick-book bar --- */
-  document.querySelectorAll('.ts-quickbook').forEach(function (form) {
-    var dateInput = form.querySelector('[name=date]');
-    var today = new Date(); dateInput.min = today.toISOString().slice(0, 10);
-    dateInput.value = dateInput.min;
-    function vals() {
-      return { service: form.service.value, duration: form.duration.value, date: form.date.value,
-               time: form.time.value, guests: form.guests.value };
-    }
-    form.addEventListener('submit', function (e) { e.preventDefault(); });
-    form.querySelector('.ts-qb-form').addEventListener('click', function () {
-      var v = vals();
-      var base = { 'Aroma Treatment':550000,'Shiatsu Treatment':550000,'Hot Stone Treatment':550000,
-        'Back / Neck / Shoulder':550000,'Foot Reflexology':550000,'Hairwash':190000,
-        'Relaxing Facial':390000,'Body Scrub':390000,'Anti-Aging Facial':390000,
-        'Renewing Package':790000,'Charming Package':1190000,'Relaxing Package':1290000,
-        'Trees Spa Package':1690000 };
-      var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
-      var mins = parseInt(v.duration, 10) || 60;
-      var tier = { 60:550000, 90:690000, 120:790000 };
-      var orig = base[v.service] || 0;
-      if (orig === 550000 && tier[mins]) orig = tier[mins]; /* main treatments by duration */
-      var disc = orig && pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig;
-      if (window.TreesSpaBook) {
-        window.TreesSpaBook(v.service, v.duration,
-          disc ? disc.toLocaleString('en-US') + ' VND' : '', '',
-          { original: orig && pct ? orig.toLocaleString('en-US') + ' VND' : '',
-            percent: pct, date: v.date, time: v.time, guests: v.guests });
-      } else {
-        window.location.href = '/contact-us/?' + new URLSearchParams(v).toString() + '#booking';
-      }
-    });
-  });
-
   /* --- Booking form prefill from URL (?service=&duration=&date=&time=&guests=) --- */
   var params = new URLSearchParams(window.location.search);
   var cf7 = document.querySelector('.wpcf7-form');
