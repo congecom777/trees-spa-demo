@@ -1425,7 +1425,7 @@ window.tsTrack = function (name, params) {
     }
   });
   var rail = null, dots = [];
-  if (chapters.length > 3 && window.innerWidth > 1023) {
+  if (false && chapters.length > 3 && window.innerWidth > 1023) { /* v9.9 rail removed */
     rail = document.createElement('nav');
     rail.className = 'ts-rail'; rail.setAttribute('aria-label', 'Page sections');
     chapters.forEach(function (ch) {
@@ -1656,4 +1656,13 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    e.preventDefault();go(i,i>curIdx()?1:-1);
  });
  markFull();render();paint();
+})();
+
+/* v9.9 one-button contact dock */
+(function(){var d=document.querySelector('.ts-floating');if(!d)return;var b=d.querySelector('.ts-float-toggle');if(!b)return;
+function set(o){d.classList.toggle('ts-open',o);b.setAttribute('aria-expanded',o?'true':'false');}
+b.addEventListener('click',function(e){e.stopPropagation();set(!d.classList.contains('ts-open'));});
+document.addEventListener('click',function(e){if(!d.contains(e.target))set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){set(false);});});
 })();
