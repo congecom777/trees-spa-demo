@@ -488,7 +488,7 @@
       opt.textContent = hh + ':' + mm; if (opt.value === '10:00') opt.selected = true;
       timeSel.appendChild(opt);
     }
-    form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-wa,.ts-drawer-alt')
+    form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-alt')
       .forEach(function (el) { el.style.display = ''; });
     var succ = form.querySelector('.ts-drawer-success'); if (succ) succ.hidden = true;
     summary.innerHTML = '';
@@ -687,7 +687,7 @@
     } catch (e) { return Promise.resolve(false); }
   }
   function showSuccess(confirmation, summaryText, demo) {
-    form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-wa,.ts-drawer-alt')
+    form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-alt')
       .forEach(function (el) { el.style.display = 'none'; });
     freshaBtn.style.display = 'none';
     status.textContent = '';
@@ -812,13 +812,6 @@
         submitBtn.disabled = false;
         status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, Zalo, LINE or KakaoTalk.';
       });
-  });
-  /* Secondary: WhatsApp */
-  form.querySelector('.ts-drawer-wa').addEventListener('click', function () {
-    if (!form.reportValidity()) return;
-    window.open('https://wa.me/84888343779?text=' + encodeURIComponent(waMessage(formVals(), '')),
-      '_blank', 'noopener');
-    status.textContent = 'Opening WhatsApp with your booking details…';
   });
 })();
 
@@ -1106,9 +1099,9 @@
     return { en: en, vi: lower ? 'trị liệu' : 'Trị liệu', other: lower ? 'massage' : 'Massage' };
   }
   window.tsWrapTerm = function (text) {
-    return String(text).replace(/\b(Treatments|Treatment|treatments|treatment)\b/g, function (en) {
+    return String(text).replace(/(\s?)\b(Treatments|Treatment|treatments|treatment)\b/g, function (m, sp, en) {
       var v = variants(en);
-      return '<span class="ts-term notranslate" data-en="' + v.en + '" data-vi="' + v.vi +
+      return (sp ? '<span class="notranslate" aria-hidden="true">&nbsp;</span>' : '') + '<span class="ts-term notranslate" data-en="' + v.en + '" data-vi="' + v.vi +
         '" data-other="' + v.other + '">' + v.en + '</span>';
     });
   };
@@ -1143,6 +1136,20 @@
   window.tsApplyTermLang = function () {
     var lang = termLang();
     document.querySelectorAll('.ts-term').forEach(function (span) {
+      /* v8.8: GTranslate eats the space before notranslate spans
+         ("ArômeMassage") — restore a non-breaking space once. */
+      if (!span.dataset.spaced) {
+        span.dataset.spaced = '1';
+        var prev = span.previousSibling;
+        var prevTxt = prev ? (prev.textContent || '') : '';
+        if (prevTxt && (!/[\s(\u00a0]$/.test(prevTxt) || /[ \t]$/.test(prevTxt))) {
+          var nbsp = document.createElement('span');
+          nbsp.className = 'notranslate'; nbsp.setAttribute('aria-hidden', 'true');
+          nbsp.innerHTML = '&nbsp;';
+          span.parentNode.insertBefore(nbsp, span);
+          if (prev && prev.nodeType === 3) prev.nodeValue = prev.nodeValue.replace(/\s+$/, '');
+        }
+      }
       var txt = span.getAttribute('data-' + lang) || span.getAttribute('data-en');
       if (span.textContent !== txt) span.textContent = txt;
     });
