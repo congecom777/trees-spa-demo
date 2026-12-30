@@ -442,7 +442,7 @@
     return {
       whatsapp: c.whatsapp || 'https://wa.me/84888343779',
       messenger: c.messenger || 'https://m.me/treesspadanang',
-      line: c.line || '', kakao: c.kakao || '', kakaoId: c.kakaoId || 'treesspa',
+      line: c.line || '', kakao: c.kakao || 'https://qr.kakao.com/talk/4m14439x5pLZgaRN9StD7gqHPWw-', kakaoId: c.kakaoId || 'treesspa',
       zalo: c.zalo || 'https://zalo.me/0888343779'
     };
   }
