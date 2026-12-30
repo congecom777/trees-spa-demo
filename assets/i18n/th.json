@@ -610,5 +610,8 @@
  "Prepare My Request": "สร้างข้อความของฉัน",
  "Estimated total: {price}": "ยอดรวมโดยประมาณ: {price}",
  "Your Message Is Ready": "ข้อความของคุณพร้อมแล้ว",
- "My Enquiry": "รายการที่ฉันสอบถาม"
+ "My Enquiry": "รายการที่ฉันสอบถาม",
+ "Business & Legal Information": "ข้อมูลธุรกิจและกฎหมาย",
+ "First registered: 17/08/2022 · Registration updated: 06/05/2025": "จดทะเบียนครั้งแรก: 17/08/2022 · ปรับปรุงการจดทะเบียน: 06/05/2025",
+ "Legal Information": "ข้อมูลกฎหมาย"
 }
