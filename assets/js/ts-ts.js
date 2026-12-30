@@ -434,6 +434,28 @@
       ' Name: ' + v.name + '. Phone: ' + v.phone + '.' +
       (v.note ? ' Note: ' + v.note + '.' : '') + ' Please confirm. Thank you!';
   }
+  /* v7.9: confirmation channels — WhatsApp pre-fills; Messenger/LINE/Kakao
+     cannot, so copy the full booking message + open the app (paste to send).
+     LINE/Kakao links are backend-editable (Settings); empty = copy-only. */
+  function channels() {
+    var c = (window.TS_BOOK && window.TS_BOOK.channels) || {};
+    return {
+      whatsapp: c.whatsapp || 'https://wa.me/84888343779',
+      messenger: c.messenger || 'https://m.me/treesspadanang',
+      line: c.line || '', kakao: c.kakao || '', kakaoId: c.kakaoId || 'treesspa'
+    };
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy'); ta.remove();
+      return Promise.resolve(ok);
+    } catch (e) { return Promise.resolve(false); }
+  }
   function showSuccess(confirmation, summaryText, demo) {
     form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-wa,.ts-drawer-alt')
       .forEach(function (el) { el.style.display = 'none'; });
@@ -443,27 +465,68 @@
     succ.querySelector('.ts-success-num').textContent = '#' + confirmation;
     succ.querySelector('.ts-success-summary').textContent = summaryText;
     succ.querySelector('.ts-success-note').textContent = demo
-      ? 'DEMO version: this confirmation number is for preview only — no email was sent. On the real website your booking is emailed to Trees Spa instantly. To book now, use WhatsApp, email or Fresha below.'
-      : 'This is a booking request — Trees Spa will confirm shortly by phone/WhatsApp or email. Please keep your confirmation number.';
+      ? 'DEMO version: this confirmation number is for preview only — no email was sent. On the real website your booking is emailed to Trees Spa instantly. To book now, confirm via a channel below.'
+      : 'This is a booking request — please confirm via one channel below so we can hold your time. Keep your confirmation number.';
     var v = formVals();
+    var msg = waMessage(v, confirmation);
+    var ch = channels();
     var links = succ.querySelector('.ts-success-links');
     links.innerHTML = '';
-    var wa = document.createElement('a');
-    wa.className = 'ts-success-wa';
-    wa.href = 'https://wa.me/84888343779?text=' + encodeURIComponent(waMessage(v, confirmation));
-    wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Confirm on WhatsApp';
-    links.appendChild(wa);
+    var title = document.createElement('p'); title.className = 'ts-confirm-title';
+    title.textContent = 'Confirm your booking';
+    links.appendChild(title);
+    var sub = document.createElement('p'); sub.className = 'ts-confirm-sub';
+    sub.textContent = 'Tap a channel — your booking details are filled in or copied for you.';
+    links.appendChild(sub);
+    var toast = document.createElement('p');
+    toast.className = 'ts-confirm-toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
+    var grid = document.createElement('div'); grid.className = 'ts-confirm-grid';
+    function btn(cls, icon, label) {
+      var a = document.createElement('a');
+      a.className = 'ts-confirm-btn ' + cls; a.href = '#';
+      a.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">' + icon + '</span> ' + label;
+      grid.appendChild(a); return a;
+    }
+    function copyAndOpen(url, appName, extra) {
+      return function (e) {
+        e.preventDefault();
+        copyText(msg).then(function (ok) {
+          toast.hidden = false;
+          toast.textContent = ok
+            ? 'Message copied — paste it in ' + appName + ' to confirm.' + (extra || '')
+            : 'Please copy your booking details and send them in ' + appName + '.' + (extra || '');
+          if (window.tsTrack) tsTrack('booking_confirm_channel', { channel: appName });
+          if (url) window.open(url, '_blank', 'noopener');
+        });
+      };
+    }
+    var wa = btn('ts-confirm-wa', '💬', 'WhatsApp');
+    wa.href = ch.whatsapp + '?text=' + encodeURIComponent(msg);
+    wa.target = '_blank'; wa.rel = 'noopener';
+    wa.addEventListener('click', function () { if (window.tsTrack) tsTrack('booking_confirm_channel', { channel: 'WhatsApp' }); });
+    var ms = btn('ts-confirm-ms', '⚡', 'Messenger');
+    ms.addEventListener('click', copyAndOpen(ch.messenger, 'Messenger'));
+    var ln = btn('ts-confirm-line', '🟢', 'LINE');
+    ln.addEventListener('click', copyAndOpen(ch.line, 'LINE',
+      ch.line ? '' : ' (Search Trees Spa Da Nang on LINE.)'));
+    var kk = btn('ts-confirm-kakao', '💛', 'KakaoTalk');
+    kk.addEventListener('click', copyAndOpen(ch.kakao, 'KakaoTalk',
+      ch.kakao ? '' : ' (KakaoTalk ID: ' + ch.kakaoId + ')'));
+    links.appendChild(grid);
+    links.appendChild(toast);
     if (current.fresha) {
       var fr = document.createElement('a');
+      fr.className = 'ts-confirm-alt';
       fr.href = current.fresha; fr.target = '_blank'; fr.rel = 'noopener';
       fr.textContent = 'or book instantly on Fresha';
       links.appendChild(fr);
     }
     if (demo) {
       var mail = document.createElement('a');
+      mail.className = 'ts-confirm-alt';
       mail.href = 'mailto:treesspa@gmail.com?subject=' +
         encodeURIComponent('[Trees Spa Booking] ' + confirmation + ' — ' + current.service) +
-        '&body=' + encodeURIComponent(waMessage(v, confirmation));
+        '&body=' + encodeURIComponent(msg);
       mail.textContent = 'Email Trees Spa';
       links.appendChild(mail);
     }
@@ -483,7 +546,7 @@
       return;
     }
     var cfg = window.TS_BOOK || {};
-    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please use WhatsApp below.'; return; }
+    if (!cfg.ajaxUrl) { status.textContent = 'Online booking is unavailable — please confirm via WhatsApp, Messenger, LINE or KakaoTalk.'; return; }
     submitBtn.disabled = true; status.textContent = 'Sending booking request…';
     var data = new FormData();
     data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
@@ -502,11 +565,11 @@
         submitBtn.disabled = false;
         if (res && res.success) showSuccess(res.data.confirmation, res.data.summary, false);
         else status.textContent = (res && res.data && res.data.message) ||
-          'Could not send your booking — please use WhatsApp below.';
+          'Could not send your booking — please confirm via WhatsApp, Messenger, LINE or KakaoTalk.';
       })
       .catch(function () {
         submitBtn.disabled = false;
-        status.textContent = 'Could not send your booking — please use WhatsApp below.';
+        status.textContent = 'Could not send your booking — please confirm via WhatsApp, Messenger, LINE or KakaoTalk.';
       });
   });
   /* Secondary: WhatsApp */
