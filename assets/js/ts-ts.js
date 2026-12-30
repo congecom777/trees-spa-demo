@@ -1729,7 +1729,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    only a fresh gesture at their edge advances a slide. Esc exits. */
 (function(){
  'use strict';
- var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-section,.ts-ritual')); /* v10.2 each ritual is its own slide */
+ var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-qb-wrap,.ts-section,.ts-ritual')); /* v11.8 photo band between hero and Welcome is its own slide, not skipped */
  if(secs.length<4)return;
  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  var LABELS=[[/green escape/i,'Welcome'],[/most popular|most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/final prices|honest prices|menu/i,'Prices'],[/today at/i,'Today'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
@@ -1737,6 +1737,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  secs.forEach(function(sec,i){
    var label=i===0?'Home':'Section '+(i+1),h=sec.querySelector('h1,h2');
    if(sec.classList.contains('ts-ritual')){var rn=sec.querySelector('.ts-ritual-num');label='Ritual '+(rn?rn.textContent.trim().slice(0,2):'');if(!sec.id)sec.id='slide-ritual-'+label.slice(-2);}
+   if(sec.classList.contains('ts-qb-wrap')){label='Inside Trees Spa';sec.id='slide-inside';}
    if(h){for(var k=0;k<LABELS.length;k++)if(LABELS[k][0].test(h.textContent)){label=LABELS[k][1];break;}}
    if(!sec.id)sec.id='slide-'+label.toLowerCase().replace(/[^a-z]+/g,'-');
    chapters.push({sec:sec,label:label});
