@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 738,
+ "total_keys": 749,
  "counts": {
-  "ko": 738,
-  "zh-CN": 738,
-  "hi": 738,
-  "zh-TW": 738,
-  "th": 738,
-  "ru": 738,
-  "vi": 738,
-  "ja": 738,
-  "fr": 738
+  "ko": 749,
+  "zh-CN": 749,
+  "hi": 749,
+  "zh-TW": 749,
+  "th": 749,
+  "ru": 749,
+  "vi": 749,
+  "ja": 749,
+  "fr": 749
  },
  "entries": [
   {
@@ -1865,6 +1865,22 @@
    "missing_in": []
   },
   {
+   "key": "Book Now →",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Book This Ritual",
    "category": "static-content",
    "present_in": [
@@ -3465,6 +3481,22 @@
    "missing_in": []
   },
   {
+   "key": "Enquiries you send us: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes. Preparing an enquiry on this website does not send it to us — we only receive these details when you send them by Email or a messaging app.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Enquiry & Appointment Policy",
    "category": "static-content",
    "present_in": [
@@ -3498,6 +3530,22 @@
   },
   {
    "key": "Enquiry Details",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Enquiry and appointment records we receive are kept for service, accounting and dispute purposes, then deleted or anonymised when no longer needed. Access is limited to authorised staff accounts.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -5785,6 +5833,22 @@
    "missing_in": []
   },
   {
+   "key": "Last updated: 31 December 2026.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Leave lighter, brighter and ready for Da Nang — beach, bridge and beyond.",
    "category": "static-content",
    "present_in": [
@@ -7065,6 +7129,22 @@
    "missing_in": []
   },
   {
+   "key": "Preparing an enquiry on this website is free and takes no payment; you pay at the spa after your treatment.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Pressure-point foot therapy that refreshes and rebalances the whole body.",
    "category": "static-content",
    "present_in": [
@@ -7130,6 +7210,22 @@
   },
   {
    "key": "Prices are shown in Vietnamese dong (VND). Any USD figure is an estimate only.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Prices are shown in Vietnamese dong (VND). Any foreign-currency figure is an estimate only; you pay in VND at the spa.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -9305,6 +9401,22 @@
    "missing_in": []
   },
   {
+   "key": "To reply to enquiries, confirm and manage appointments, answer complaints, keep the website secure, and understand aggregate website usage. We do not sell personal data.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Today",
    "category": "static-content",
    "present_in": [
@@ -10201,6 +10313,22 @@
    "missing_in": []
   },
   {
+   "key": "Walk-ins are welcome, but booking ahead by WhatsApp, Zalo, KakaoTalk or phone helps secure your preferred time — especially in the evening.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Warm candle oil massage at Trees Spa Da Nang",
    "category": "static-content",
    "present_in": [
@@ -10409,6 +10537,22 @@
    "missing_in": []
   },
   {
+   "key": "We use enquiry details to confirm, remind and manage appointments and to answer enquiries or complaints. We do not sell personal data. Read the",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "We want every visit to feel calm and fair. If something was not right, please tell us — we will listen and try to fix it.",
    "category": "static-content",
    "present_in": [
@@ -10491,6 +10635,22 @@
   {
    "key": "Welcome to Trees Spa",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Welcome to Trees Spa Da Nang, operated by HỘ KINH DOANH TREES SPA at Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. These terms apply when you browse treesspa.vn, prepare or send an enquiry, or receive a treatment with us. Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. Open daily 09:00–22:00.",
+   "category": "protected-identity",
    "present_in": [
     "ko",
     "zh-CN",
@@ -10842,6 +11002,22 @@
   },
   {
    "key": "Zen stone and sand",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "and include the current promotion where shown. Foreign-currency figures are estimates only.",
    "category": "static-content",
    "present_in": [
     "ko",
