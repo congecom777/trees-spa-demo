@@ -2585,22 +2585,6 @@
    "missing_in": []
   },
   {
-   "key": "Contact us for today’s special offers — now 30% OFF all treatments — discount already applied to every price on this page.",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
    "key": "Cookies & analytics",
    "category": "static-content",
    "present_in": [
@@ -4250,6 +4234,22 @@
   },
   {
    "key": "Happy Hour",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Happy Hour: up to 40% OFF from 09:00–13:00, then 30% OFF after 13:00 — prices on this page already include the 30% discount.",
    "category": "static-content",
    "present_in": [
     "ko",
