@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 639,
+ "total_keys": 643,
  "counts": {
-  "ko": 639,
-  "zh-CN": 639,
-  "hi": 639,
-  "zh-TW": 639,
-  "th": 639,
-  "ru": 639,
-  "vi": 639,
-  "ja": 639,
-  "fr": 639
+  "ko": 643,
+  "zh-CN": 643,
+  "hi": 643,
+  "zh-TW": 643,
+  "th": 643,
+  "ru": 643,
+  "vi": 643,
+  "ja": 643,
+  "fr": 643
  },
  "entries": [
   {
@@ -2985,6 +2985,22 @@
    "missing_in": []
   },
   {
+   "key": "Enjoy 30% OFF for the Rest of the Day!",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Enquire Now",
    "category": "static-content",
    "present_in": [
@@ -4250,6 +4266,38 @@
   },
   {
    "key": "Happy Hour",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Happy Hour 9 AM–1 PM: 40% OFF |",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Happy Hour 9 AM–1 PM: 40% OFF | Enjoy 30% OFF for the Rest of the Day! Prices shown are Happy Hour reference prices.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6186,6 +6234,22 @@
   },
   {
    "key": "Prices on Fresha are set separately; if they differ, the price confirmed in your booking channel applies. Please tell us if you spot a mismatch.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Prices shown are Happy Hour reference prices.",
    "category": "static-content",
    "present_in": [
     "ko",
