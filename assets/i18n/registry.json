@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 751,
+ "total_keys": 782,
  "counts": {
-  "ko": 751,
-  "zh-CN": 751,
-  "hi": 751,
-  "zh-TW": 751,
-  "th": 751,
-  "ru": 751,
-  "vi": 751,
-  "ja": 751,
-  "fr": 751
+  "ko": 782,
+  "zh-CN": 782,
+  "hi": 782,
+  "zh-TW": 782,
+  "th": 782,
+  "ru": 782,
+  "vi": 782,
+  "ja": 782,
+  "fr": 782
  },
  "entries": [
   {
@@ -217,6 +217,70 @@
    "missing_in": []
   },
   {
+   "key": "01 — Charming Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "02 — Renewing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "03 — Relaxing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "04 — Trees Spa Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "1. Booking and confirmation",
    "category": "static-content",
    "present_in": [
@@ -297,6 +361,22 @@
    "missing_in": []
   },
   {
+   "key": "120 / 150 minutes",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "120 Minutes —",
    "category": "static-content",
    "present_in": [
@@ -330,6 +410,54 @@
   },
   {
    "key": "120 min 790,000 VND",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "120 minutes",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "120 minutes —",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "120–150 minutes",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -410,6 +538,38 @@
   },
   {
    "key": "150 min 1,690,000 VND",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "150 minutes",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "150 minutes —",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -729,6 +889,22 @@
    "missing_in": []
   },
   {
+   "key": "45 minutes",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "5. Personal belongings and valuables",
    "category": "static-content",
    "present_in": [
@@ -762,6 +938,22 @@
   },
   {
    "key": "60 / 90 / 120 min",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "60 / 90 / 120 minutes",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -841,7 +1033,55 @@
    "missing_in": []
   },
   {
+   "key": "60 minutes",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "60 minutes —",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "60–120 min",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "60–120 minutes",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -922,6 +1162,38 @@
   },
   {
    "key": "90 min",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "90 minutes",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "90 minutes —",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -1226,6 +1498,22 @@
   },
   {
    "key": "After preparing your request, send it by Email, WhatsApp, Messenger, Zalo, LINE or KakaoTalk (ID: treesspa) — or call",
+   "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "After preparing your request, send it by Email, WhatsApp, Messenger, Zalo, LINE or KakaoTalk (ID: treesspa) — or call +84 888 343 779 · Open daily 09:00–22:00",
    "category": "protected-identity",
    "present_in": [
     "ko",
@@ -2393,6 +2681,22 @@
    "missing_in": []
   },
   {
+   "key": "Charming Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Chat on KakaoTalk, ID treesspa",
    "category": "protected-identity",
    "present_in": [
@@ -2698,7 +3002,7 @@
   },
   {
    "key": "Choose section",
-   "category": "dynamic-template",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -5049,6 +5353,22 @@
    "missing_in": []
   },
   {
+   "key": "Happy Hour 9 AM–1 PM: 40% OFF | Enjoy 30% OFF for the Rest of the Day!",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Happy Hour 9 AM–1 PM: 40% OFF | Enjoy 30% OFF for the Rest of the Day! Prices shown are Happy Hour reference prices.",
    "category": "static-content",
    "present_in": [
@@ -5322,6 +5642,22 @@
   },
   {
    "key": "Hotline:",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Hotline: +84 888 343 779",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6473,6 +6809,22 @@
    "missing_in": []
   },
   {
+   "key": "Open daily 09:00 – 22:00",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Open daily 09:00 – 22:00 at 301 Dương Đình Nghệ, Đà Nẵng. Book in one minute by WhatsApp, Zalo, KakaoTalk or phone.",
    "category": "protected-identity",
    "present_in": [
@@ -6505,7 +6857,39 @@
    "missing_in": []
   },
   {
+   "key": "Open daily 09:00–22:00",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Open daily:",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Open daily: 09:00 – 22:00",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -7769,6 +8153,22 @@
    "missing_in": []
   },
   {
+   "key": "Relaxing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Relaxing facial treatment at Trees Spa Da Nang",
    "category": "static-content",
    "present_in": [
@@ -7850,6 +8250,22 @@
   },
   {
    "key": "Relaxing shampoo, scalp treatment and blow-dry — a beloved Vietnamese ritual.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Renewing Package",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -9833,6 +10249,22 @@
    "missing_in": []
   },
   {
+   "key": "Trees Spa Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Trees Spa began with a simple idea: a spa should feel like resting under a tree — cool, quiet and natural. In the heart of Da Nang’s An Hai neighbourhood, minutes from My Khe Beach and the Dragon Bridge, we created a green sanctuary for travellers and locals alike.",
    "category": "static-content",
    "present_in": [
@@ -10314,6 +10746,22 @@
   },
   {
    "key": "Visit Us & Reviews",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "WHY Trees Spa",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -11049,6 +11497,22 @@
    "missing_in": []
   },
   {
+   "key": "and hair wash from",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "and include the current promotion where shown. Foreign-currency figures are estimates only.",
    "category": "static-content",
    "present_in": [
@@ -11210,6 +11674,22 @@
   },
   {
    "key": "follow Fresha’s payment and cancellation terms shown during Fresha checkout.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "for 60 minutes, facial and body scrub from",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -11866,6 +12346,22 @@
   },
   {
    "key": "— confirmed by Fresha under Fresha’s terms.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "— the prices shown are Happy Hour reference prices (40% OFF, 9 AM–1 PM); 30% OFF applies for the rest of the day. No online payment needed.",
    "category": "static-content",
    "present_in": [
     "ko",
