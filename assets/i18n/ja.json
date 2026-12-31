@@ -110,7 +110,6 @@
  "Booking Terms": "ご予約規約",
  "Booking Terms | Trees Spa Da Nang": "ご予約規約 |Trees Spaダナン",
  "Booking records are kept for service, accounting and dispute purposes, then deleted or anonymised when no longer needed. Access is limited to authorised staff accounts.": "ご予約記録は、サービス提供・会計処理・トラブル対応のために保管し、不要になった時点で削除または匿名化します。閲覧権限は承認されたスタッフアカウントに限ります。",
- "Booking request received!": "ご予約申込みを受け付けました！",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "ご予約申込み時の収集項目：お名前、電話/WhatsApp番号、メール（任意）、ご希望のマッサージ、日時、人数、ご要望。",
  "Business & Legal Information": "事業者・法的情報",
  "Business registration code:": "事業登録番号：",
@@ -576,10 +575,8 @@
  "You may ask for lighter or stronger pressure, more or less conversation, or a pause at any time, and you may stop the treatment if you feel uncomfortable. Please keep phones on silent in treatment areas so everyone can rest. Inappropriate, abusive or sexual behaviour toward our team is not accepted; we may end a session and refuse future bookings in such cases.": "圧を弱く・強くしてほしい、会話を控えめにしてほしい、少し休みたいなど、いつでもお申し付けください。不快に感じた場合は施術を中止していただいて構いません。皆様がゆっくり休めるよう、施術エリアでは携帯電話をサイレントモードにしてください。スタッフに対する不適切・侮辱的・性的な行為があった場合は施術を中止し、今後のご予約をお断りすることがあります。",
  "You may request access, correction or deletion of your personal data, or withdraw consent where processing is based on consent, by contacting us: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We will respond within a reasonable time and in line with Vietnamese personal-data protection law (Decree 13/2023/NĐ-CP).": "個人情報の開示・訂正・削除をご請求いただけます。また、同意に基づいて処理される場合は同意を撤回できます。連絡先：電話/WhatsApp/Zalo: +84 888 343 779 · メール: treesspa@gmail.com · 住所: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam。ベトナムの個人情報保護に関する法令（Decree 13/2023/NĐ-CP）に従い、合理的な期間内に返信いたします。",
  "Your Body Will Thank You": "体が喜ぶはずです",
- "Your Message Is Ready": "メッセージができました",
  "Your favourite treatments, woven into one unhurried journey": "お気に入りのマッサージを、1つのゆったりしたコースにまとめました",
  "Your name *": "お名前 *",
- "Your request number": "受付番号",
  "Your rights": "お客様の権利",
  "Zen stone and sand": "禅の石と砂",
  "and include the current promotion where shown. USD figures are estimates only.": "で、表示されている場合は現在のキャンペーンが反映された金額です。USDの金額は参考用の概算です。",
@@ -638,5 +635,8 @@
  "Happy Hour": "ハッピーアワー",
  "UP TO 40% OFF": "最大40%オフ",
  "30% OFF after 13:00": "13:00以降は30%オフ",
- "Selected treatments · Terms apply": "対象トリートメントのみ · 規約が適用されます"
+ "Selected treatments · Terms apply": "対象トリートメントのみ · 規約が適用されます",
+ "Your booking request is ready!": "ご予約リクエストの準備ができました！",
+ "Not yet submitted": "まだ送信されていません",
+ "Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.": "メールまたはご希望のメッセージアプリから Trees Spa へリクエストを送信してください。ご予約は、スタッフからの返信をもって確定となります。"
 }

@@ -110,7 +110,6 @@
  "Booking Terms": "预约条款",
  "Booking Terms | Trees Spa Da Nang": "预约条款 | Trees Spa 岘港",
  "Booking records are kept for service, accounting and dispute purposes, then deleted or anonymised when no longer needed. Access is limited to authorised staff accounts.": "预约记录会留下来，用来提供服务、记账，万一有争议也能查清楚。不再需要时，我们会删除，或把能认出您身份的信息去掉。只有被授权的工作人员账号能看这些记录。",
- "Booking request received!": "已收到您的预约申请！",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "预约时您填的：姓名、电话／WhatsApp 号码、邮箱（可不填）、疗程、日期和时间、人数，还有您写的备注。",
  "Business & Legal Information": "企业与法律信息",
  "Business registration code:": "个体经营登记编号：",
@@ -576,10 +575,8 @@
  "You may ask for lighter or stronger pressure, more or less conversation, or a pause at any time, and you may stop the treatment if you feel uncomfortable. Please keep phones on silent in treatment areas so everyone can rest. Inappropriate, abusive or sexual behaviour toward our team is not accepted; we may end a session and refuse future bookings in such cases.": "力度想轻一点或重一点、想安静休息或聊聊天、想暂停一下，随时都可以说；觉得不舒服，也可以马上停下来。请把手机调成静音，让大家都能好好休息。对工作人员有不当、辱骂或性骚扰行为，我们不能接受；遇到这种情况，我们会停止疗程，之后也可能不再接受预约。",
  "You may request access, correction or deletion of your personal data, or withdraw consent where processing is based on consent, by contacting us: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We will respond within a reasonable time and in line with Vietnamese personal-data protection law (Decree 13/2023/NĐ-CP).": "您可以联系我们，要求查阅、更正或删除您的个人资料；如果我们是经过您同意才使用这些资料，您也可以撤回同意。联系方式：电话／WhatsApp／Zalo：+84 888 343 779 · 邮箱：treesspa@gmail.com · 地址：Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam。我们会在合理时间内回复，并遵守越南个人资料保护法（第 13/2023/NĐ-CP 号法令）。",
  "Your Body Will Thank You": "做完，身体会轻松很多",
- "Your Message Is Ready": "您的信息已准备好",
  "Your favourite treatments, woven into one unhurried journey": "把您喜欢的疗程串在一起，慢慢做完",
  "Your name *": "您的姓名 *",
- "Your request number": "您的咨询编号",
  "Your rights": "您的权利",
  "Zen stone and sand": "禅石与细沙",
  "and include the current promotion where shown. USD figures are estimates only.": "，标了优惠的地方已经算进去了。美元只是换算参考。",
@@ -638,5 +635,8 @@
  "Happy Hour": "欢乐时光",
  "UP TO 40% OFF": "低至六折",
  "30% OFF after 13:00": "13:00 后七折优惠",
- "Selected treatments · Terms apply": "部分项目适用 · 条款适用"
+ "Selected treatments · Terms apply": "部分项目适用 · 条款适用",
+ "Your booking request is ready!": "您的预约请求已准备好！",
+ "Not yet submitted": "尚未发送",
+ "Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.": "请通过电子邮件或您常用的消息应用将请求发送给 Trees Spa。只有在我们的团队回复后，预约才算确认。"
 }

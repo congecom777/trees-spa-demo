@@ -110,7 +110,6 @@
  "Booking Terms": "Điều khoản đặt lịch",
  "Booking Terms | Trees Spa Da Nang": "Điều khoản đặt lịch | Trees Spa Đà Nẵng",
  "Booking records are kept for service, accounting and dispute purposes, then deleted or anonymised when no longer needed. Access is limited to authorised staff accounts.": "Thông tin đặt lịch được lưu để phục vụ khách, làm kế toán và xử lý tranh chấp nếu có; khi không còn cần thiết, thông tin sẽ bị xóa hoặc ẩn danh hóa. Chỉ tài khoản nhân viên được ủy quyền mới có quyền truy cập.",
- "Booking request received!": "Trees Spa đã nhận yêu cầu của bạn!",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "Thông tin khi đặt lịch: họ tên, số điện thoại/WhatsApp, email (không bắt buộc), trị liệu, ngày/giờ, số khách và ghi chú bạn cung cấp.",
  "Business & Legal Information": "Thông tin doanh nghiệp & pháp lý",
  "Business registration code:": "Mã số hộ kinh doanh:",
@@ -576,10 +575,8 @@
  "You may ask for lighter or stronger pressure, more or less conversation, or a pause at any time, and you may stop the treatment if you feel uncomfortable. Please keep phones on silent in treatment areas so everyone can rest. Inappropriate, abusive or sexual behaviour toward our team is not accepted; we may end a session and refuse future bookings in such cases.": "Bạn có thể yêu cầu lực ấn nhẹ hơn hoặc mạnh hơn, trò chuyện nhiều hơn hoặc ít đi, tạm dừng bất cứ lúc nào, và dừng buổi trị liệu nếu cảm thấy không thoải mái. Bạn vui lòng để điện thoại ở chế độ im lặng trong khu vực trị liệu để mọi người được nghỉ ngơi. Hành vi thiếu tôn trọng, xúc phạm hoặc mang tính tình dục đối với đội ngũ Trees Spa sẽ không được chấp nhận; trong trường hợp đó, chúng tôi có thể dừng buổi trị liệu và từ chối nhận lịch về sau.",
  "You may request access, correction or deletion of your personal data, or withdraw consent where processing is based on consent, by contacting us: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We will respond within a reasonable time and in line with Vietnamese personal-data protection law (Decree 13/2023/NĐ-CP).": "Bạn có quyền yêu cầu truy cập, chỉnh sửa hoặc xóa dữ liệu cá nhân của mình, hoặc rút lại sự đồng ý đối với việc xử lý dựa trên sự đồng ý, bằng cách liên hệ: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Địa chỉ: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. Trees Spa sẽ phản hồi trong thời gian hợp lý, tuân thủ pháp luật Việt Nam về bảo vệ dữ liệu cá nhân (Nghị định 13/2023/NĐ-CP).",
  "Your Body Will Thank You": "Cơ thể bạn sẽ cảm ơn bạn",
- "Your Message Is Ready": "Nội dung của bạn đã sẵn sàng",
  "Your favourite treatments, woven into one unhurried journey": "Những trị liệu bạn yêu thích nhất, kết hợp trong một trải nghiệm thong thả",
  "Your name *": "Họ và tên *",
- "Your request number": "Mã yêu cầu của bạn",
  "Your rights": "Quyền của bạn",
  "Zen stone and sand": "Đá và cát Zen",
  "and include the current promotion where shown. USD figures are estimates only.": "và đã gồm ưu đãi hiện tại nếu có hiển thị. Giá quy đổi sang USD chỉ để tham khảo.",
@@ -638,5 +635,8 @@
  "Happy Hour": "Happy Hour",
  "UP TO 40% OFF": "GIẢM ĐẾN 40%",
  "30% OFF after 13:00": "Giảm 30% sau 13:00",
- "Selected treatments · Terms apply": "Áp dụng cho một số trị liệu · Điều khoản áp dụng"
+ "Selected treatments · Terms apply": "Áp dụng cho một số trị liệu · Điều khoản áp dụng",
+ "Your booking request is ready!": "Yêu cầu đặt lịch của bạn đã sẵn sàng!",
+ "Not yet submitted": "Chưa được gửi",
+ "Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.": "Vui lòng gửi yêu cầu tới Trees Spa qua Email hoặc ứng dụng nhắn tin bạn chọn. Lịch hẹn chỉ được xác nhận khi đội ngũ Trees Spa phản hồi."
 }

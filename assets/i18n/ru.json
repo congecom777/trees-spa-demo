@@ -110,7 +110,6 @@
  "Booking Terms": "Условия бронирования",
  "Booking Terms | Trees Spa Da Nang": "Условия бронирования | Trees Spa Da Nang",
  "Booking records are kept for service, accounting and dispute purposes, then deleted or anonymised when no longer needed. Access is limited to authorised staff accounts.": "Данные бронирования мы храним для обслуживания гостей, бухгалтерского учёта и разрешения возможных споров. Когда они больше не нужны, мы удаляем или обезличиваем их. Доступ к данным есть только у уполномоченных сотрудников.",
- "Booking request received!": "Заявка получена!",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "Данные из заявки на бронирование: имя, телефон / номер WhatsApp, e-mail (по желанию), выбранная процедура, дата и время, количество гостей и ваши комментарии.",
  "Business & Legal Information": "Информация о бизнесе и правовые сведения",
  "Business registration code:": "Регистрационный код:",
@@ -576,10 +575,8 @@
  "You may ask for lighter or stronger pressure, more or less conversation, or a pause at any time, and you may stop the treatment if you feel uncomfortable. Please keep phones on silent in treatment areas so everyone can rest. Inappropriate, abusive or sexual behaviour toward our team is not accepted; we may end a session and refuse future bookings in such cases.": "В любой момент вы можете попросить нажимать слабее или сильнее, разговаривать больше или меньше, сделать паузу или остановить процедуру, если вам некомфортно. Пожалуйста, переводите телефоны в беззвучный режим в кабинетах и зонах отдыха, чтобы не мешать другим гостям. Неуважительное, оскорбительное или сексуальное поведение по отношению к нашим сотрудникам недопустимо: в таких случаях мы вправе прервать сеанс и отказать в дальнейших бронированиях.",
  "You may request access, correction or deletion of your personal data, or withdraw consent where processing is based on consent, by contacting us: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We will respond within a reasonable time and in line with Vietnamese personal-data protection law (Decree 13/2023/NĐ-CP).": "Вы можете запросить доступ к своим персональным данным, их исправление или удаление, а также отозвать согласие, если обработка основана на согласии. Для этого свяжитесь с нами: телефон / WhatsApp / Zalo: +84 888 343 779 · e-mail: treesspa@gmail.com · адрес: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. Мы ответим в разумный срок в соответствии с вьетнамским законодательством о защите персональных данных (Постановление 13/2023/NĐ-CP).",
  "Your Body Will Thank You": "Тело скажет вам спасибо",
- "Your Message Is Ready": "Ваше сообщение готово",
  "Your favourite treatments, woven into one unhurried journey": "Любимые процедуры — в одном неспешном ритуале",
  "Your name *": "Ваше имя *",
- "Your request number": "Ваш номер запроса",
  "Your rights": "Ваши права",
  "Zen stone and sand": "Камень и песок в стиле дзен",
  "and include the current promotion where shown. USD figures are estimates only.": "и уже включают действующую акцию там, где она указана. Суммы в USD приведены только ориентировочно.",
@@ -638,5 +635,8 @@
  "Happy Hour": "Happy Hour",
  "UP TO 40% OFF": "СКИДКА ДО 40%",
  "30% OFF after 13:00": "Скидка 30% после 13:00",
- "Selected treatments · Terms apply": "На выбранные процедуры · Действуют условия"
+ "Selected treatments · Terms apply": "На выбранные процедуры · Действуют условия",
+ "Your booking request is ready!": "Ваш запрос на бронирование готов!",
+ "Not yet submitted": "Ещё не отправлено",
+ "Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.": "Отправьте запрос в Trees Spa по email или через удобный вам мессенджер. Запись будет подтверждена только после ответа нашей команды."
 }

@@ -110,7 +110,6 @@
  "Booking Terms": "Conditions de réservation",
  "Booking Terms | Trees Spa Da Nang": "Conditions de réservation | Trees Spa Da Nang",
  "Booking records are kept for service, accounting and dispute purposes, then deleted or anonymised when no longer needed. Access is limited to authorised staff accounts.": "Les informations de réservation sont conservées pour la gestion du service, la comptabilité et le traitement d’éventuels litiges, puis supprimées ou anonymisées dès qu’elles ne sont plus nécessaires. Seuls les comptes du personnel autorisé y ont accès.",
- "Booking request received!": "Votre demande a bien été reçue !",
  "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.": "Informations de réservation : nom, numéro de téléphone/WhatsApp, e-mail (facultatif), soin choisi, date et heure, nombre de personnes et remarques que vous nous transmettez.",
  "Business & Legal Information": "Informations légales de l’entreprise",
  "Business registration code:": "Numéro d’immatriculation de l’entreprise :",
@@ -576,10 +575,8 @@
  "You may ask for lighter or stronger pressure, more or less conversation, or a pause at any time, and you may stop the treatment if you feel uncomfortable. Please keep phones on silent in treatment areas so everyone can rest. Inappropriate, abusive or sexual behaviour toward our team is not accepted; we may end a session and refuse future bookings in such cases.": "Vous pouvez à tout moment demander une pression plus légère ou plus forte, plus ou moins de conversation, ou une pause, et interrompre le soin si vous vous sentez mal à l’aise. Merci de mettre votre téléphone en silencieux dans les espaces de soin afin que chacun puisse se reposer. Tout comportement inapproprié, abusif ou à caractère sexuel envers notre équipe ne sera pas toléré ; nous pourrons alors interrompre immédiatement la séance et refuser toute réservation ultérieure.",
  "You may request access, correction or deletion of your personal data, or withdraw consent where processing is based on consent, by contacting us: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We will respond within a reasonable time and in line with Vietnamese personal-data protection law (Decree 13/2023/NĐ-CP).": "Vous pouvez demander l’accès à vos données personnelles, leur rectification ou leur suppression, ou retirer votre consentement lorsque le traitement repose sur celui-ci, en nous contactant : Hotline/WhatsApp/Zalo : +84 888 343 779 · E-mail : treesspa@gmail.com · Adresse : Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. Nous vous répondrons dans un délai raisonnable, conformément à la réglementation vietnamienne sur la protection des données personnelles (décret 13/2023/NĐ-CP).",
  "Your Body Will Thank You": "Votre corps vous remerciera",
- "Your Message Is Ready": "Votre message est prêt",
  "Your favourite treatments, woven into one unhurried journey": "Vos soins préférés, réunis en une parenthèse sans hâte",
  "Your name *": "Votre nom *",
- "Your request number": "Votre numéro de demande",
  "Your rights": "Vos droits",
  "Zen stone and sand": "Jardin zen : pierre et sable",
  "and include the current promotion where shown. USD figures are estimates only.": "et tiennent compte de l’offre en cours lorsqu’elle est indiquée. Les montants en USD sont indicatifs.",
@@ -638,5 +635,8 @@
  "Happy Hour": "Happy Hour",
  "UP TO 40% OFF": "JUSQU'À -40 %",
  "30% OFF after 13:00": "30 % de réduction après 13 h",
- "Selected treatments · Terms apply": "Sur une sélection de soins · Conditions applicables"
+ "Selected treatments · Terms apply": "Sur une sélection de soins · Conditions applicables",
+ "Your booking request is ready!": "Votre demande de réservation est prête !",
+ "Not yet submitted": "Pas encore envoyée",
+ "Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.": "Envoyez votre demande à Trees Spa par e-mail ou via votre application de messagerie préférée. Votre rendez-vous ne sera confirmé qu'après la réponse de notre équipe."
 }

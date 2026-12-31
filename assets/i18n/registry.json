@@ -1817,22 +1817,6 @@
    "missing_in": []
   },
   {
-   "key": "Booking request received!",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
    "key": "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.",
    "category": "static-content",
    "present_in": [
@@ -5321,6 +5305,22 @@
    "missing_in": []
   },
   {
+   "key": "Not yet submitted",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Note",
    "category": "static-content",
    "present_in": [
@@ -5946,6 +5946,22 @@
   },
   {
    "key": "Please keep jewellery, cash, phones and other valuables with you or in the storage provided, and check your belongings before leaving. Tell reception immediately if you think you have left something behind. To the extent permitted by law, Trees Spa is not responsible for items lost through a guest’s own carelessness.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -9353,7 +9369,7 @@
    "missing_in": []
   },
   {
-   "key": "Your Message Is Ready",
+   "key": "Your booking request is ready!",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -9386,22 +9402,6 @@
   },
   {
    "key": "Your name *",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "Your request number",
    "category": "static-content",
    "present_in": [
     "ko",
