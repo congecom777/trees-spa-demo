@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 633,
+ "total_keys": 634,
  "counts": {
-  "ko": 633,
-  "zh-CN": 633,
-  "hi": 633,
-  "zh-TW": 633,
-  "th": 633,
-  "ru": 633,
-  "vi": 633,
-  "ja": 633,
-  "fr": 633
+  "ko": 634,
+  "zh-CN": 634,
+  "hi": 634,
+  "zh-TW": 634,
+  "th": 634,
+  "ru": 634,
+  "vi": 634,
+  "ja": 634,
+  "fr": 634
  },
  "entries": [
   {
@@ -4235,6 +4235,22 @@
   {
    "key": "Hairwash Ritual",
    "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Happy Hour: 40% OFF · 9 AM – 1 PM, Mon – Fri · Free 30-min Hair Wash or Facial with any 90-min+ treatment",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
