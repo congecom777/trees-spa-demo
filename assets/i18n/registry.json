@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 749,
+ "total_keys": 751,
  "counts": {
-  "ko": 749,
-  "zh-CN": 749,
-  "hi": 749,
-  "zh-TW": 749,
-  "th": 749,
-  "ru": 749,
-  "vi": 749,
-  "ja": 749,
-  "fr": 749
+  "ko": 751,
+  "zh-CN": 751,
+  "hi": 751,
+  "zh-TW": 751,
+  "th": 751,
+  "ru": 751,
+  "vi": 751,
+  "ja": 751,
+  "fr": 751
  },
  "entries": [
   {
@@ -1865,6 +1865,22 @@
    "missing_in": []
   },
   {
+   "key": "Book Now",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Book Now →",
    "category": "static-content",
    "present_in": [
@@ -2042,7 +2058,7 @@
   },
   {
    "key": "Book on Fresha",
-   "category": "dynamic-template",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -3898,6 +3914,22 @@
   },
   {
    "key": "Final Prices",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Final price — no extra charges",
    "category": "static-content",
    "present_in": [
     "ko",
