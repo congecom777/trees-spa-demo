@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 634,
+ "total_keys": 635,
  "counts": {
-  "ko": 634,
-  "zh-CN": 634,
-  "hi": 634,
-  "zh-TW": 634,
-  "th": 634,
-  "ru": 634,
-  "vi": 634,
-  "ja": 634,
-  "fr": 634
+  "ko": 635,
+  "zh-CN": 635,
+  "hi": 635,
+  "zh-TW": 635,
+  "th": 635,
+  "ru": 635,
+  "vi": 635,
+  "ja": 635,
+  "fr": 635
  },
  "entries": [
   {
@@ -9787,6 +9787,22 @@
   {
    "key": "until Trees Spa confirms by phone, WhatsApp or email. Please keep your request number.",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "up to -40%",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
