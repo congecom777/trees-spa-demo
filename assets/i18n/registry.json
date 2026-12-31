@@ -11,19 +11,35 @@
   "ja",
   "fr"
  ],
- "total_keys": 643,
+ "total_keys": 738,
  "counts": {
-  "ko": 643,
-  "zh-CN": 643,
-  "hi": 643,
-  "zh-TW": 643,
-  "th": 643,
-  "ru": 643,
-  "vi": 643,
-  "ja": 643,
-  "fr": 643
+  "ko": 738,
+  "zh-CN": 738,
+  "hi": 738,
+  "zh-TW": 738,
+  "th": 738,
+  "ru": 738,
+  "vi": 738,
+  "ja": 738,
+  "fr": 738
  },
  "entries": [
+  {
+   "key": "& Email",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
   {
    "key": "(632 Google reviews)",
    "category": "static-content",
@@ -42,6 +58,54 @@
   },
   {
    "key": "(Edit this text in the page editor when a promotion is confirmed.)",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "+ Add another service",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": ". Enjoy",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": ". Prices shown on the menu are Happy Hour reference prices, rounded to the nearest 1,000 VND.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -393,6 +457,38 @@
    "missing_in": []
   },
   {
+   "key": "30% OFF",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "30% off listed prices for the rest of the day",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "301 Dương Đình Nghệ, An Hải, Đà Nẵng 550000, Vietnam",
    "category": "protected-identity",
    "present_in": [
@@ -489,6 +585,22 @@
    "missing_in": []
   },
   {
+   "key": "40% OFF Happy Hour",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "40% OFF after 13:00",
    "category": "static-content",
    "present_in": [
@@ -554,6 +666,22 @@
   },
   {
    "key": "40% off listed prices",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% off listed prices for treatments starting 9 AM–1 PM",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -857,8 +985,40 @@
    "missing_in": []
   },
   {
+   "key": "A Request ID is generated for communication and reference purposes only. Generating a Request ID does not reserve an appointment or guarantee availability.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "A calm, green day spa at 301 Dương Đình Nghệ, Đà Nẵng — skilful treatments with clear final prices, without the hotel price tag.",
    "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "A comforting hair wash that brings a feeling of ease, relaxation and peace. For deeper care, ask about our nourishing hair wash for a refreshing head-care ritual and neck-shoulder tension.",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -922,6 +1082,38 @@
   },
   {
    "key": "A harmonious blend of essential oils, hot mineral stones and 100% natural herbs with deep, warming impact — supporting circulation, easing back tension and melting away stress and fatigue for a fresh, light feeling.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "A harmonious blend of essential oils, hot mineral stones and herbal ingredients with deep, warming impact — supporting circulation, easing back tension and melting away stress and fatigue for a fresh, light feeling.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "A traditional Japanese treatment using hands, palms and thumbs to awaken energy in the body — easing stress, calming the mind and for a deeply relaxing head and shoulder experience.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -1019,6 +1211,22 @@
   {
    "key": "Acknowledgement:",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "After preparing your request, send it by Email, WhatsApp, Messenger, Zalo, LINE or KakaoTalk (ID: treesspa) — or call",
+   "category": "protected-identity",
    "present_in": [
     "ko",
     "zh-CN",
@@ -1161,6 +1369,22 @@
    "missing_in": []
   },
   {
+   "key": "Appointments made through Fresha are subject to the applicable booking terms displayed on that platform.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Aroma Treatment",
    "category": "static-content",
    "present_in": [
@@ -1273,8 +1497,40 @@
    "missing_in": []
   },
   {
+   "key": "Australian Dollar A$",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Auto",
    "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Availability can change at any time. Your preferred time is only held once Trees Spa confirms it with you directly.",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -1626,7 +1882,7 @@
   },
   {
    "key": "Book Trees Spa",
-   "category": "static-content",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -1753,7 +2009,55 @@
    "missing_in": []
   },
   {
+   "key": "Book now →",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Book on Fresha",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Book {service} {d} min on Fresha",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Book {service}, {d} min, {price} VND after -40% promotion",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -1834,6 +2138,22 @@
   },
   {
    "key": "Booking requests: name, phone/WhatsApp number, email (optional), treatment, date/time, guests and notes you provide.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "British Pound £",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -2105,6 +2425,22 @@
    "missing_in": []
   },
   {
+   "key": "Chat on {app}",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Check Availability",
    "category": "static-content",
    "present_in": [
@@ -2154,6 +2490,22 @@
   },
   {
    "key": "Children are welcome when accompanied by a parent or responsible adult. Because suitability depends on age, treatment type and the child’s comfort, please contact us before booking for a young guest so we can advise honestly; a parent or guardian may need to stay nearby during the treatment.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Chinese Yuan ¥",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -2233,7 +2585,39 @@
    "missing_in": []
   },
   {
+   "key": "Choose a treatment to see details — tap a price to enquire.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Choose duration",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Choose duration for {service}",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -2267,6 +2651,22 @@
   {
    "key": "Choose matcha, coconut or coffee: a silky cream gently removes dead skin cells, even on sensitive skin, then rich moisturizer is applied all over — skin left soft and radiant.",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Choose section",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -2713,6 +3113,22 @@
    "missing_in": []
   },
   {
+   "key": "Deeper hair wash for a refreshing head-care ritual and neck-shoulder tension.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Deeper hair wash for headaches, dizziness and neck-shoulder tension.",
    "category": "static-content",
    "present_in": [
@@ -2810,7 +3226,7 @@
   },
   {
    "key": "Duration and price options",
-   "category": "static-content",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -3001,7 +3417,71 @@
    "missing_in": []
   },
   {
+   "key": "Enquire About This Ritual",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Enquire Now",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Enquiries and Appointment Confirmation",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Enquiry & Appointment Policy",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Enquiry & Appointment Policy | Trees Spa Da Nang",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -3097,8 +3577,72 @@
    "missing_in": []
   },
   {
+   "key": "Essential oils, hot volcanic stones and herbal ingredients for deep warmth.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Essential oils, hot volcanic stones and herbal ingredients.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Estimated prices in your currency — VND is the real price",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Estimated total: {price}",
    "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Euro €",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -3385,6 +3929,22 @@
    "missing_in": []
   },
   {
+   "key": "First visit? Aroma Treatment 90 minutes is a guest favourite. Short on time? The 45-minute",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "First visit? Aroma Treatment 90 minutes is a guest favourite. Short on time? The 45-minute Hairwash Ritual is pure bliss. Or ask us — we will recommend based on how you feel.",
    "category": "static-content",
    "present_in": [
@@ -3402,6 +3962,22 @@
   },
   {
    "key": "Float Back Out",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Focused care for the back, shoulders, neck and nape — supporting circulation, helping you unwind and stiffness from long hours of work, and melting away stress and fatigue.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -3482,6 +4058,22 @@
   },
   {
    "key": "Foot reflexology massage at Trees Spa Da Nang near My Khe Beach",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Foot therapy to refresh tired feet.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -3849,6 +4441,22 @@
    "missing_in": []
   },
   {
+   "key": "Go to {section}",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Good after a long flight, a day of sightseeing, or in cooler weather.",
    "category": "static-content",
    "present_in": [
@@ -4137,7 +4745,71 @@
    "missing_in": []
   },
   {
+   "key": "Google guest",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Google guest review · 5★",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Google rating",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Google review · 5★",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Google · 4.8 ★ · 632 reviews",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -4298,6 +4970,22 @@
   },
   {
    "key": "Happy Hour 9 AM–1 PM: 40% OFF | Enjoy 30% OFF for the Rest of the Day! Prices shown are Happy Hour reference prices.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Happy Hour is",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -4665,6 +5353,22 @@
    "missing_in": []
   },
   {
+   "key": "If anything about your visit was not right, please tell reception or contact us with your Request ID if you have one: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We aim to acknowledge complaints within 3 working days and will review what happened with the team. See our",
+   "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "If anything about your visit was not right, please tell reception or contact us with your request number if you have one: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam. We aim to acknowledge complaints within 3 working days and will review what happened with the team. See our",
    "category": "protected-identity",
    "present_in": [
@@ -4809,6 +5513,22 @@
    "missing_in": []
   },
   {
+   "key": "Indian Rupee ₹",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Inside Trees Spa",
    "category": "static-content",
    "present_in": [
@@ -4841,6 +5561,22 @@
    "missing_in": []
   },
   {
+   "key": "Inspired by ancestral healing principles, foot therapy helps feet feel light and refreshed — leaving your feet light, blissful and renewed.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Inspired by ancestral healing principles, foot therapy helps release toxins and restore energy flow — leaving your feet light, blissful and renewed.",
    "category": "static-content",
    "present_in": [
@@ -4858,6 +5594,22 @@
   },
   {
    "key": "It is my last day in Da Nang — can I visit before my flight?",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Japanese Yen ¥",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -4923,6 +5675,86 @@
   {
    "key": "KakaoTalk ID: treesspa",
    "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Klook · 21 May 2026 · Fantastic 5.0",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Klook · 5 Nov 2026 · Fantastic 5.0",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Korean Won ₩",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Language",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Last appointment start: 20:00. Open daily 09:00–22:00.",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -5034,6 +5866,22 @@
   },
   {
    "key": "Massage Menu & Prices Da Nang | Trees Spa -40% OFF",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Massage Menu & Prices Da Nang | Trees Spa up to -40% OFF",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -5545,6 +6393,22 @@
    "missing_in": []
   },
   {
+   "key": "Open daily 09:00 – 22:00 at 301 Dương Đình Nghệ, Đà Nẵng. Check availability in one minute by WhatsApp, Zalo, KakaoTalk or phone.",
+   "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Open daily:",
    "category": "static-content",
    "present_in": [
@@ -5737,6 +6601,22 @@
    "missing_in": []
   },
   {
+   "key": "Our therapists combine Vietnamese hospitality with classic techniques: aroma and shiatsu treatments, hot stone therapy, foot reflexology, facials, body scrubs and relaxing hairwash rituals.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Our therapists combine Vietnamese hospitality with classic techniques: aroma and shiatsu treatments, hot stone therapy, foot reflexology, facials, body scrubs and relaxing hairwash rituals. Edit this story in the page editor to make it your own — add your founding year, your team and what makes Trees Spa special.",
    "category": "static-content",
    "present_in": [
@@ -5753,7 +6633,39 @@
    "missing_in": []
   },
   {
+   "key": "Our website allows visitors to explore our services, view estimated prices and prepare enquiries for our reception team.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Packages",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Page sections",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -5819,6 +6731,22 @@
   {
    "key": "Phone / WhatsApp *",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Photo viewer",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -6121,6 +7049,22 @@
    "missing_in": []
   },
   {
+   "key": "Preparing a request on this website does not submit it to Trees Spa. Guests must send their enquiry by Email or their preferred messaging app. Appointments are confirmed directly by Trees Spa following a review of availability, service details and final pricing; a Request ID is not a confirmation number.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Pressure-point foot therapy that refreshes and rebalances the whole body.",
    "category": "static-content",
    "present_in": [
@@ -6377,6 +7321,38 @@
    "missing_in": []
   },
   {
+   "key": "Promotion Terms — Happy Hour 40% OFF, 30% OFF After",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Promotion Terms — Happy Hour 40% OFF, 30% OFF After | Trees Spa Da Nang",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Promotion dates are as announced on this website; Trees Spa may end or change the promotion — confirmed bookings keep the price confirmed to you.",
    "category": "static-content",
    "present_in": [
@@ -6458,6 +7434,22 @@
   },
   {
    "key": "Quick contact",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Quiet rooms, natural textures and gentle light.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6538,6 +7530,22 @@
   },
   {
    "key": "Real moments from our spa at 301 Dương Đình Nghệ — open daily 09:00–22:00, 40% OFF current prices.",
+   "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Real moments from our spa at 301 Dương Đình Nghệ — open daily 09:00–22:00. Happy Hour 9 AM–1 PM: 40% OFF | Enjoy 30% OFF for the Rest of the Day!",
    "category": "protected-identity",
    "present_in": [
     "ko",
@@ -6985,7 +7993,39 @@
    "missing_in": []
   },
   {
+   "key": "Ritual {n}",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Rituals",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Russian Ruble ₽",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -7003,6 +8043,22 @@
   {
    "key": "Scrub + body therapy + hair wash + edible bird’s nest.",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Section {n}",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -7257,6 +8313,22 @@
    "missing_in": []
   },
   {
+   "key": "Show estimated prices in your currency",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Signature",
    "category": "static-content",
    "present_in": [
@@ -7385,6 +8457,22 @@
    "missing_in": []
   },
   {
+   "key": "Slide navigation",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Slow Down, Beautifully",
    "category": "static-content",
    "present_in": [
@@ -7417,6 +8505,22 @@
    "missing_in": []
   },
   {
+   "key": "Slow, deep movements release tight muscles and connective tissue, ease everyday tension and support circulation — oxygen and nutrients reach tired muscles, helping the body recover from fatigue.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Slow, deep strokes with aromatic oils to release tension and fatigue.",
    "category": "static-content",
    "present_in": [
@@ -7434,6 +8538,22 @@
   },
   {
    "key": "Smooth warm stones glide along the body, easing tense muscles.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Smooth, warm stones glide gently along the body and rest on key energy points, releasing deep tension and for deep relaxation.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -7514,6 +8634,22 @@
   },
   {
    "key": "Spa Packages Da Nang | Couples Massage -40% OFF",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Spa Packages Da Nang | Couples Massage up to -40% OFF",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -7673,6 +8809,22 @@
    "missing_in": []
   },
   {
+   "key": "Taiwan Dollar NT$",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Tap a price to book",
    "category": "static-content",
    "present_in": [
@@ -7770,6 +8922,22 @@
   },
   {
    "key": "Terms & Conditions | Trees Spa Da Nang",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Thai Baht ฿",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -7962,6 +9130,22 @@
   },
   {
    "key": "The Trees Spa Menu",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "The applicable discount depends on the confirmed treatment start time and applies to treatments and packages shown with a -40% reference badge, while the promotion is running.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8441,7 +9625,39 @@
    "missing_in": []
   },
   {
+   "key": "Trees Spa Da Nang welcome",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Trees Spa Da Nang | Massage near My Khe Beach -40%",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Trees Spa Da Nang | Massage near My Khe Beach up to -40%",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8505,6 +9721,22 @@
    "missing_in": []
   },
   {
+   "key": "Trees Spa photo",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Trees Spa therapist",
    "category": "static-content",
    "present_in": [
@@ -8522,6 +9754,70 @@
   },
   {
    "key": "Trees Spa treatment room",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Trees Spa treatments — choose one to see details",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Tripadvisor · May 2026 · 5/5",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Tripadvisor · Sep 2025 · Excellent",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Tripadvisor · Sydney, Australia · Feb 2026",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8586,6 +9882,22 @@
   },
   {
    "key": "UP TO 40% OFF",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "US Dollar $",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8697,7 +10009,39 @@
    "missing_in": []
   },
   {
+   "key": "VND — the prices shown are Happy Hour reference prices (40% OFF, 9 AM–1 PM); 30% OFF applies for the rest of the day. No online payment needed.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Vietcombank cash buying rate",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Vietnamese Dong ₫",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8747,6 +10091,22 @@
   {
    "key": "View Treatments",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "View larger: {alt}",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -9785,6 +11145,22 @@
    "missing_in": []
   },
   {
+   "key": "is pure bliss. Or ask us — we will recommend based on how you feel.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "manual rate",
    "category": "static-content",
    "present_in": [
@@ -9866,6 +11242,22 @@
   },
   {
    "key": "pending",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "sending a request gives you a Request ID (TS-REQ-…), but your time is held only after Trees Spa confirms by phone, WhatsApp or email.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -9977,6 +11369,22 @@
    "missing_in": []
   },
   {
+   "key": "with your Request ID (TS-REQ-…) if you have one: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam, or speak to reception during opening hours 09:00–22:00.",
+   "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "with your request number (#TS…) if you have one: Hotline/WhatsApp/Zalo: +84 888 343 779 · Email: treesspa@gmail.com · Address: Số 301 Dương Đình Nghệ, Phường An Hải Bắc, Quận Sơn Trà, Thành phố Đà Nẵng, Việt Nam, or speak to reception during opening hours 09:00–22:00.",
    "category": "protected-identity",
    "present_in": [
@@ -10074,6 +11482,22 @@
   },
   {
    "key": "{pct}% OFF applied — prices below are after discount",
+   "category": "dynamic-template",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "{service}, from {price} VND",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -10249,7 +11673,71 @@
    "missing_in": []
   },
   {
+   "key": "— you receive a Request ID (TS-REQ-…) for reference only. Preparing a request does not submit it; please send it by Email or a messaging app. The appointment is not confirmed until Trees Spa replies. Please keep your Request ID.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "— you receive a request number (#TS…); the booking is",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "“Booked the 90-minute massage and it was exactly what I needed. The therapist was skilled and the pressure was just right… Left feeling loose, relaxed.”",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "“Clean and professional spas. Staff are friendly… Worth visiting and great value for money.”",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "“I had such a wonderful experience at Trees Spa… warmly welcomed by the lovely receptionist Ms. BINH… I would absolutely recommend Trees Spa.”",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -10282,6 +11770,38 @@
   },
   {
    "key": "“It was a wonderful experience! The massage therapists provided excellent service.”",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "“The shop was stylish and charming, and all the staff were very kind… The hot stone massage was wonderful… I’m very satisfied!”",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "“The therapist are very good and the overall experience are excellent 10 out of 10. I recommend everyone to try especially the body scrub and hair wash.”",
    "category": "static-content",
    "present_in": [
     "ko",
