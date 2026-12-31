@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 640,
+ "total_keys": 639,
  "counts": {
-  "ko": 640,
-  "zh-CN": 640,
-  "hi": 640,
-  "zh-TW": 640,
-  "th": 640,
-  "ru": 640,
-  "vi": 640,
-  "ja": 640,
-  "fr": 640
+  "ko": 639,
+  "zh-CN": 639,
+  "hi": 639,
+  "zh-TW": 639,
+  "th": 639,
+  "ru": 639,
+  "vi": 639,
+  "ja": 639,
+  "fr": 639
  },
  "entries": [
   {
@@ -393,86 +393,6 @@
    "missing_in": []
   },
   {
-   "key": "30% OFF",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "30% OFF after 13:00",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "30% OFF all treatments — limited-time promotion, discount already applied to menu prices.",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "30% OFF applied — prices below are after discount",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "30% off listed prices",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
    "key": "301 Dương Đình Nghệ, An Hải, Đà Nẵng 550000, Vietnam",
    "category": "protected-identity",
    "present_in": [
@@ -538,6 +458,102 @@
   },
   {
    "key": "4.8 ★ from 632 Google reviews — read the latest guest reviews on Google Maps.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% OFF",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% OFF after 13:00",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% OFF all treatments — discount already applied to every price on this page.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% OFF all treatments — limited-time promotion, discount already applied to menu prices.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% OFF applied — prices below are after discount",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "40% off listed prices",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -1129,7 +1145,7 @@
    "missing_in": []
   },
   {
-   "key": "Applies to treatments and packages shown with a -30% badge, for bookings confirmed while the promotion is running.",
+   "key": "Applies to treatments and packages shown with a -40% badge, for bookings confirmed while the promotion is running.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -4249,38 +4265,6 @@
    "missing_in": []
   },
   {
-   "key": "Happy Hour: up to 40% OFF from 09:00–13:00, then 30% OFF after 13:00 — prices on this page already include the 30% discount.",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "Happy Hour: up to 40% OFF · 9 AM – 1 PM",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
    "key": "Health & suitability",
    "category": "static-content",
    "present_in": [
@@ -5001,7 +4985,7 @@
    "missing_in": []
   },
   {
-   "key": "Massage Menu & Prices Da Nang | Trees Spa -30% OFF",
+   "key": "Massage Menu & Prices Da Nang | Trees Spa -40% OFF",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6297,7 +6281,7 @@
    "missing_in": []
   },
   {
-   "key": "Promotion Terms — 30% OFF",
+   "key": "Promotion Terms — 40% OFF",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6313,7 +6297,7 @@
    "missing_in": []
   },
   {
-   "key": "Promotion Terms — 30% OFF | Trees Spa Da Nang",
+   "key": "Promotion Terms — 40% OFF | Trees Spa Da Nang",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6489,7 +6473,7 @@
    "missing_in": []
   },
   {
-   "key": "Real moments from our spa at 301 Dương Đình Nghệ — open daily 09:00–22:00, 30% OFF current prices.",
+   "key": "Real moments from our spa at 301 Dương Đình Nghệ — open daily 09:00–22:00, 40% OFF current prices.",
    "category": "protected-identity",
    "present_in": [
     "ko",
@@ -7465,7 +7449,7 @@
    "missing_in": []
   },
   {
-   "key": "Spa Packages Da Nang | Couples Massage -30% OFF",
+   "key": "Spa Packages Da Nang | Couples Massage -40% OFF",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8393,7 +8377,7 @@
    "missing_in": []
   },
   {
-   "key": "Trees Spa Da Nang | Massage near My Khe Beach -30%",
+   "key": "Trees Spa Da Nang | Massage near My Khe Beach -40%",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8633,7 +8617,7 @@
    "missing_in": []
   },
   {
-   "key": "VND — the current 30% OFF promotion is already applied to the prices shown. No online payment needed.",
+   "key": "VND — the current 40% OFF promotion is already applied to the prices shown. No online payment needed.",
    "category": "static-content",
    "present_in": [
     "ko",
