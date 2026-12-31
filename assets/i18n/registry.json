@@ -11,17 +11,17 @@
   "ja",
   "fr"
  ],
- "total_keys": 635,
+ "total_keys": 640,
  "counts": {
-  "ko": 635,
-  "zh-CN": 635,
-  "hi": 635,
-  "zh-TW": 635,
-  "th": 635,
-  "ru": 635,
-  "vi": 635,
-  "ja": 635,
-  "fr": 635
+  "ko": 640,
+  "zh-CN": 640,
+  "hi": 640,
+  "zh-TW": 640,
+  "th": 640,
+  "ru": 640,
+  "vi": 640,
+  "ja": 640,
+  "fr": 640
  },
  "entries": [
   {
@@ -394,6 +394,22 @@
   },
   {
    "key": "30% OFF",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "30% OFF after 13:00",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -4249,6 +4265,22 @@
    "missing_in": []
   },
   {
+   "key": "Happy Hour",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Happy Hour: up to 40% OFF · 9 AM – 1 PM",
    "category": "static-content",
    "present_in": [
@@ -6969,6 +7001,22 @@
    "missing_in": []
   },
   {
+   "key": "Selected treatments · Terms apply",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Selected:",
    "category": "dynamic-template",
    "present_in": [
@@ -7530,6 +7578,22 @@
   },
   {
    "key": "Step in from the lively streets of An Hai and exhale. Soft light, natural wood, tropical greenery and the scent of essential oils — Trees Spa is designed like resting under a tree: cool, quiet and restorative.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "TREES SPA · DAILY SPECIAL",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8442,6 +8506,22 @@
   },
   {
    "key": "Two ways to book",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "UP TO 40% OFF",
    "category": "static-content",
    "present_in": [
     "ko",
