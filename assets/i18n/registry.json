@@ -12,18 +12,18 @@
   "ja",
   "fr"
  ],
- "total_keys": 783,
+ "total_keys": 780,
  "counts": {
-  "ko": 783,
-  "zh-CN": 783,
-  "hi": 783,
-  "zh-TW": 783,
-  "zh-HK": 783,
-  "th": 783,
-  "ru": 783,
-  "vi": 783,
-  "ja": 783,
-  "fr": 783
+  "ko": 780,
+  "zh-CN": 780,
+  "hi": 780,
+  "zh-TW": 780,
+  "zh-HK": 780,
+  "th": 780,
+  "ru": 780,
+  "vi": 780,
+  "ja": 780,
+  "fr": 780
  },
  "entries": [
   {
@@ -1744,7 +1744,7 @@
    "missing_in": []
   },
   {
-   "key": "Applies to treatments and packages shown with a -40% badge, for bookings confirmed while the promotion is running.",
+   "key": "Applies to treatments and packages shown with a 40% OFF badge, for bookings confirmed while the promotion is running.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -2526,7 +2526,7 @@
    "missing_in": []
   },
   {
-   "key": "Book {service}, {d} min, {price} VND after -40% promotion",
+   "key": "Book {service}, {d} min, {price} VND after 40% OFF promotion",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -6708,40 +6708,6 @@
    "missing_in": []
   },
   {
-   "key": "Massage Menu & Prices Da Nang | Trees Spa -40% OFF",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "zh-HK",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "Massage Menu & Prices Da Nang | Trees Spa up to -40% OFF",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "zh-HK",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
    "key": "Matcha, coconut or coffee scrub, finished with moisturizer.",
    "category": "static-content",
    "present_in": [
@@ -9768,40 +9734,6 @@
    "missing_in": []
   },
   {
-   "key": "Spa Packages Da Nang | Couples Massage -40% OFF",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "zh-HK",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "Spa Packages Da Nang | Couples Massage up to -40% OFF",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "zh-HK",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
    "key": "Spa Services Da Nang | Massage, Facial, Body Scrub",
    "category": "static-content",
    "present_in": [
@@ -10312,7 +10244,7 @@
    "missing_in": []
   },
   {
-   "key": "The applicable discount depends on the confirmed treatment start time and applies to treatments and packages shown with a -40% reference badge, while the promotion is running.",
+   "key": "The applicable discount depends on the confirmed treatment start time and applies to treatments and packages shown with a 40% OFF reference badge, while the promotion is running.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -10840,40 +10772,6 @@
   },
   {
    "key": "Trees Spa Da Nang welcome",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "zh-HK",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "Trees Spa Da Nang | Massage near My Khe Beach -40%",
-   "category": "static-content",
-   "present_in": [
-    "ko",
-    "zh-CN",
-    "hi",
-    "zh-TW",
-    "zh-HK",
-    "th",
-    "ru",
-    "vi",
-    "ja",
-    "fr"
-   ],
-   "missing_in": []
-  },
-  {
-   "key": "Trees Spa Da Nang | Massage near My Khe Beach up to -40%",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -12217,6 +12115,57 @@
   },
   {
    "key": "Zen stone and sand",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "[UP TO 40% OFF] Massage Menu & Prices Da Nang | Trees Spa",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "[UP TO 40% OFF] Spa Packages Da Nang | Couples Massage",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "[UP TO 40% OFF] Trees Spa Da Nang | Massage near My Khe Beach",
    "category": "static-content",
    "present_in": [
     "ko",
