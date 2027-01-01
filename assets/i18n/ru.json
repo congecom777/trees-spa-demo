@@ -208,7 +208,7 @@
  "Easy Enquiry": "Простой запрос",
  "Edit each description in the page editor to list exactly which treatments are included.": "Отредактируйте каждое описание в редакторе страницы, чтобы точно указать, какие процедуры включены.",
  "Email": "E-mail",
- "Email (for confirmation)": "E-mail (для подтверждения)",
+ "Email (optional)": "E-mail (необязательно)",
  "Email Trees Spa": "Написать в Trees Spa по e-mail",
  "Email:": "E-mail:",
  "Enjoy 30% OFF for the Rest of the Day!": "В остальное время дня — скидка 30%!",
@@ -780,5 +780,6 @@
  "60 minutes —": "60 мин —",
  "90 minutes —": "90 мин —",
  "120 minutes —": "120 мин —",
- "150 minutes —": "150 мин —"
+ "150 minutes —": "150 мин —",
+ "Hong Kong Dollar HK$": "Гонконгский доллар HK$"
 }

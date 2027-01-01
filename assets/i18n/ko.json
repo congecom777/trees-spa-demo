@@ -208,7 +208,7 @@
  "Easy Enquiry": "간편 문의",
  "Edit each description in the page editor to list exactly which treatments are included.": "페이지 편집기에서 각 설명을 수정해 포함된 마사지를 정확히 적어주세요.",
  "Email": "이메일",
- "Email (for confirmation)": "이메일 (예약 확정 안내용)",
+ "Email (optional)": "이메일 (선택)",
  "Email Trees Spa": "Trees Spa에 이메일 보내기",
  "Email:": "이메일:",
  "Enjoy 30% OFF for the Rest of the Day!": "그 외 시간에는 30% 할인!",
@@ -780,5 +780,6 @@
  "60 minutes —": "60분 —",
  "90 minutes —": "90분 —",
  "120 minutes —": "120분 —",
- "150 minutes —": "150분 —"
+ "150 minutes —": "150분 —",
+ "Hong Kong Dollar HK$": "홍콩 달러 HK$"
 }

@@ -9,13 +9,14 @@
   'use strict';
   var LANGS = [
     ['ko', '한국어'], ['zh-CN', '简体中文'], ['hi', 'हिन्दी'], ['en', 'English'],
-    ['zh-TW', '繁體中文'], ['th', 'ไทย'], ['ru', 'Русский'], ['vi', 'Tiếng Việt'],
+    ['zh-TW', '繁體中文（台灣）'], ['zh-HK', '廣東話（香港）'], ['th', 'ไทย'], ['ru', 'Русский'], ['vi', 'Tiếng Việt'],
     ['ja', '日本語'], ['fr', 'Français']
   ];
   var CODES = LANGS.map(function (l) { return l[0].toLowerCase(); });
   function normCode(c) {
     c = String(c || '').toLowerCase();
-    if (c === 'zh-tw' || c === 'zh-hk' || c === 'zh-mo') return 'zh-tw';
+    if (c === 'zh-hk' || c === 'zh-mo' || c.indexOf('yue') === 0 || c.indexOf('-hk') > -1 || c.indexOf('-mo') > -1) return 'zh-hk'; /* v13.39 Cantonese */
+    if (c === 'zh-tw' || c.indexOf('zh-hant') === 0) return 'zh-tw'; /* v13.39 Taiwan Traditional */
     if (c.indexOf('zh') === 0) return 'zh-cn';
     var base = c.split('-')[0];
     return CODES.indexOf(base) > -1 ? base : '';
@@ -31,10 +32,21 @@
   }
   var lang = initialLang();
   var dict = null, dictLang = '';
+  var dictCache = {}, dictPromises = {}; /* v13.2: preloaded dictionaries -> instant switch */
+  function loadDict(code){ if(dictCache[code])return Promise.resolve(dictCache[code]);
+    if(!dictPromises[code])dictPromises[code]=fetch(dictUrl(code),{credentials:'same-origin'})
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){dictCache[code]=d;return d;});
+    return dictPromises[code]; }
+  function preloadDicts(){ var c=navigator.connection||{};
+    if(c.saveData||/2g/.test(c.effectiveType||''))return;
+    var queue=LANGS.map(function(l){return l[0].toLowerCase();}).filter(function(x){return x!=='en'&&x!==lang});
+    (function next(){ var code=queue.shift(); if(!code)return;
+      loadDict(code).catch(function(){}).then(function(){ setTimeout(next,60); }); })(); }
   var origText = new WeakMap(), origAttr = new WeakMap();
   var scriptEl = document.currentScript;
   function dictUrl(code) {
-    var file = code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code;
+    var file = code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code === 'zh-hk' ? 'zh-HK' : code;
     var src = scriptEl && scriptEl.src ? scriptEl.src : '';
     /* v11.2: version the dictionary URL with the script version so a
        cached old dictionary is never served after a translation update */
@@ -43,7 +55,7 @@
     if (window.TS_I18N_BASE) return window.TS_I18N_BASE + file + '.json' + q;
     var dir = src.replace(/[^/]+(\?.*)?$/, '');
     /* demo: assets/js/ts-ts.js -> assets/i18n/ ; WP theme: ts.js -> i18n/ */
-    if (/ts-ts\.js/.test(src)) dir += '../i18n/';
+    if (/ts-ts[^/]*\.js/.test(src) || /\/assets\/js\//.test(src)) dir += '../i18n/'; /* v13.1: versioned demo filenames ts-ts-vNNN.js */
     else dir += 'i18n/';
     return dir + file + '.json' + q;
   }
@@ -97,25 +109,96 @@
       parent.normalize();
     });
   }
-  /* Headings split by <em> styling ("Frequently Asked <em>Questions</em>",
-     "The <em>Facial</em> Ritual") must translate as one phrase too;
-     fragment translation duplicated/reversed words. Original markup
-     is restored for English. Ritual names map to themselves, so
-     their <em> styling is kept untouched. */
+  /* v13.36: whole-phrase translation for ANY text element split by inline
+     markup — <em> styling ("The <em>Facial</em> Ritual"), legacy
+     notranslate spans around proper nouns ("...near <span>My Khe
+     Beach</span> — ..."), <strong>, <br>. Fragment-by-fragment lookup
+     left those sentences in English because no single text node matched
+     a dictionary key. If the element's full original text is a key, the
+     whole element becomes the translation; original markup is restored
+     for English. Elements containing links/buttons/inputs/media are
+     left to fragment translation (their inner a/button still translate
+     as phrases themselves). */
   var origHTML = new WeakMap();
-  function phraseHeadings(root) {
+  var PHRASE_SEL = 'h1,h2,h3,h4,h5,h6,p,li,summary,td,th,figcaption,blockquote,button,a,span,div,label,dt,dd';
+  var INLINE_OK = /^(SPAN|EM|STRONG|B|I|BR|SMALL|SUP|SUB|U|S|MARK|A)$/;
+  function decodeEntities(s) {
+    var t = document.createElement('textarea'); t.innerHTML = s; return t.value;
+  }
+  function phraseEligible(el) {
+    if (skip(el)) return false;
+    if (!/^(A|BUTTON)$/.test(el.tagName) &&
+        el.querySelector('button,img,svg,input,select,textarea,iframe,video,.ts-svc-badge')) return false;
+    for (var i = 0; i < el.children.length; i++) {
+      if (!INLINE_OK.test(el.children[i].tagName)) return false;
+    }
+    return true;
+  }
+  /* Rebuild a translated phrase keeping its <a> links: each link's
+     translated text must appear verbatim in the translation. */
+  function setPhraseWithLinks(el, hit) {
+    if (el.textContent.replace(/\s+/g, ' ').trim() === hit.replace(/\s+/g, ' ').trim()) return true;
+    var links = Array.prototype.slice.call(el.querySelectorAll('a'));
+    if (!links.length) { if (el.textContent !== hit) el.textContent = hit; return true; }
+    var segments = [hit];
+    for (var li = 0; li < links.length; li++) {
+      var link = links[li];
+      var lt = origHTML.has(link)
+        ? decodeEntities(origHTML.get(link).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+        : link.textContent.replace(/\s+/g, ' ').trim();
+      var shown = (dict && dict[lt]) || lt;
+      var placed = false;
+      for (var si = 0; si < segments.length; si++) {
+        if (typeof segments[si] !== 'string') continue;
+        var at = segments[si].indexOf(shown);
+        if (at < 0) continue;
+        var clone = link.cloneNode(false);
+        clone.textContent = shown;
+        segments.splice(si, 1, segments[si].slice(0, at), clone,
+                        segments[si].slice(at + shown.length));
+        placed = true; break;
+      }
+      if (!placed) return false;
+    }
+    el.textContent = '';
+    segments.forEach(function (seg) {
+      el.appendChild(typeof seg === 'string' ? document.createTextNode(seg) : seg);
+    });
+    return true;
+  }
+  function phraseElements(root) {
     if (!root || root.nodeType !== 1) return;
     var els = [];
-    if (/^H[1-4]$/.test(root.tagName)) els.push(root);
-    if (root.querySelectorAll) root.querySelectorAll('h1,h2,h3,h4').forEach(function (x) { els.push(x); });
+    if (root.matches && root.matches(PHRASE_SEL)) els.push(root);
+    if (root.querySelectorAll) root.querySelectorAll(PHRASE_SEL).forEach(function (x) { els.push(x); });
+    els = els.filter(phraseEligible);
+    /* Capture originals before translating anything, so a container's
+       key still reads the English source after inner phrases change. */
+    els.forEach(function (el) { if (!origHTML.has(el)) origHTML.set(el, el.innerHTML); });
+    /* deepest first: an inner phrase wins before its container is read */
+    els.sort(function (a, b) {
+      var da = 0, db = 0, n;
+      for (n = a; n.parentElement; n = n.parentElement) da++;
+      for (n = b; n.parentElement; n = n.parentElement) db++;
+      return db - da;
+    });
     els.forEach(function (el) {
-      if (skip(el) || el.querySelector('a,button,img,svg,.ts-svc-badge')) return;
-      if (!origHTML.has(el)) origHTML.set(el, el.innerHTML);
-      var full = origHTML.get(el).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      var orig = origHTML.get(el);
+      var full = decodeEntities(orig.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+      if (!full) return;
       var hit = dict ? dict[full] : null;
-      if (hit != null && hit === full) { el.classList.add('notranslate'); if (el.innerHTML !== origHTML.get(el)) el.innerHTML = origHTML.get(el); }
-      else if (hit != null) { if (el.textContent !== hit) el.textContent = hit; }
-      else if (el.innerHTML !== origHTML.get(el)) el.innerHTML = origHTML.get(el);
+      if (hit == null && dict) {
+        /* markup may have introduced spaces before punctuation */
+        var alt = full.replace(/\s+([,.!?;:%\)\]])/g, '$1').replace(/([\(\[])\s+/g, '$1');
+        if (alt !== full) hit = dict[alt];
+      }
+      if (hit != null && hit === full) {
+        if (el.innerHTML !== orig) el.innerHTML = orig;
+      } else if (hit != null) {
+        if (setPhraseWithLinks(el, hit)) el.dataset.tsPhrase = '1';
+      } else if (el.dataset.tsPhrase && el.innerHTML !== orig) {
+        el.innerHTML = orig; delete el.dataset.tsPhrase;
+      }
     });
   }
   var applying = false;
@@ -125,7 +208,7 @@
       root = root || document.body;
       if (!root) return;
       unwrapTerms(root);
-      phraseHeadings(root);
+      phraseElements(root);
       if (root.nodeType === 3) { if (!skip(root.parentElement)) translateTextNode(root); return; }
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
         acceptNode: function (n) {
@@ -149,7 +232,7 @@
     code = normCode(code) || 'en';
     lang = code;
     try { localStorage.setItem('ts_site_lang', code); } catch (e) {}
-    document.documentElement.setAttribute('lang', code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code);
+    document.documentElement.setAttribute('lang', code === 'zh-cn' ? 'zh-CN' : code === 'zh-tw' ? 'zh-TW' : code === 'zh-hk' ? 'zh-HK' : code);
     document.documentElement.setAttribute('data-ts-lang', code);
     var sel = document.querySelector('.ts-lang-select');
     if (sel && sel.value !== code) sel.value = code;
@@ -161,8 +244,8 @@
     }
     if (code === 'en') { dict = null; dictLang = 'en'; done(); return; }
     if (dictLang === code && dict) { done(); return; }
-    fetch(dictUrl(code), { credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    if (dictCache[code]) { dict = dictCache[code]; dictLang = code; done(); return; }
+    loadDict(code)
       .then(function (d) { if (lang === code) { dict = d; dictLang = code; done(); } })
       .catch(function () { if (lang === code) { dict = null; dictLang = ''; done(); } });
   }
@@ -176,7 +259,8 @@
     globe.className = 'ts-lang-globe'; globe.setAttribute('aria-hidden', 'true');
     globe.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>';
     var sel = document.createElement('select');
-    sel.className = 'ts-lang-select'; sel.setAttribute('aria-label', 'Language');
+    sel.className = 'ts-lang-select'; sel.setAttribute('aria-label', window.tsT ? window.tsT('Language') : 'Language'); /* v13.31 Korean complete */
+    document.addEventListener('ts:langchange', function(){ sel.setAttribute('aria-label', window.tsT('Language')); });
     LANGS.forEach(function (l) {
       var o = document.createElement('option');
       o.value = l[0].toLowerCase(); o.textContent = l[1]; sel.appendChild(o);
@@ -188,6 +272,18 @@
   }
   window.TreesSpaI18n = { lang: function () { return lang; }, set: setLang,
     t: function (s) { return (dict && dict[s]) || s; } };
+  /* v13.31: static 'from {price}' labels repaint per language (parent is notranslate). */
+  document.addEventListener('ts:langchange', function () {
+    document.querySelectorAll('.ts-from-price').forEach(function (el) {
+      if (!el.dataset.fromPrice) { var m = el.textContent.match(/([\d,]+)₫/); if (m && /^from\s/.test(el.textContent.trim())) el.dataset.fromPrice = m[1]; }
+      if (el.dataset.fromPrice) el.textContent = window.tsT('from {price}₫', { price: el.dataset.fromPrice });
+    });
+    /* v13.36: duration range label ("60–120 min") localized too */
+    document.querySelectorAll('.ts-from-dur').forEach(function (el) {
+      if (!el.dataset.en) el.dataset.en = el.textContent.trim();
+      el.textContent = window.TreesSpaI18n ? window.TreesSpaI18n.t(el.dataset.en) : el.dataset.en;
+    });
+  });
   /* v11.5: dynamic UI strings (built in JS with numbers/prices) translate
      as whole natural sentences via {placeholder} templates in the same
      dictionaries — never word-by-word fragments. Modules re-render on
@@ -201,10 +297,11 @@
   };
   /* Set before currency module reads ts_site_lang. */
   try { localStorage.setItem('ts_site_lang', lang); } catch (e) {}
-  document.documentElement.setAttribute('lang', lang === 'zh-cn' ? 'zh-CN' : lang === 'zh-tw' ? 'zh-TW' : lang);
+  document.documentElement.setAttribute('lang', lang === 'zh-cn' ? 'zh-CN' : lang === 'zh-tw' ? 'zh-TW' : lang === 'zh-hk' ? 'zh-HK' : lang);
   function init() {
     buildSwitcher();
     setLang(lang, false);
+    if(window.requestIdleCallback)requestIdleCallback(preloadDicts,{timeout:2500});else setTimeout(preloadDicts,1200);
     /* Translate dynamically added content (booking drawer, panels). */
     var queued = false;
     new MutationObserver(function (muts) {
@@ -213,7 +310,15 @@
       muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 || n.nodeType === 3) added.push(n); }); });
       if (!added.length) return;
       queued = true;
-      requestAnimationFrame(function () { queued = false; added.forEach(function (n) { apply(n.nodeType === 3 ? n : n); }); });
+      requestAnimationFrame(function () { queued = false; added.forEach(function (n) {
+        apply(n);
+        /* v13.36: a fragment added inside a phrase element (e.g. panel
+           name repainted with a ts-term span) must re-translate the
+           whole parent phrase, not just the fragment. */
+        var host = (n.nodeType === 1 ? n.parentElement : n.parentElement);
+        var phrase = host && host.closest ? host.closest(PHRASE_SEL) : null;
+        if (phrase && phrase !== n) apply(phrase);
+      }); });
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -234,7 +339,7 @@
   'use strict';
   /* v8.7 Vietcombank cash-buying 2026-12-30 15:10 (INR/RUB transfer-buying,
      TWD manual — not quoted by VCB). Daily auto-update on WordPress. */
-  var DEFAULT_RATES = { USD:25750, KRW:16.87, CNY:3798.83, INR:275.75, TWD:800, THB:674.04,
+  var DEFAULT_RATES = { USD:25750, KRW:16.87, CNY:3798.83, INR:275.75, TWD:800, HKD:3290, THB:674.04,
                         RUB:299.40, JPY:153.92, EUR:26881.65, AUD:16407.85, GBP:32198.26 };
   var cfg = window.TS_FX || {};
   var RATES = {}; Object.keys(DEFAULT_RATES).forEach(function (k) {
@@ -242,14 +347,14 @@
   });
   var UPDATED = cfg.updated || '2026-12-30';
   var NAMES = { VND:'Vietnamese Dong ₫', USD:'US Dollar $', KRW:'Korean Won ₩', CNY:'Chinese Yuan ¥',
-    INR:'Indian Rupee ₹', TWD:'Taiwan Dollar NT$', THB:'Thai Baht ฿', RUB:'Russian Ruble ₽',
+    INR:'Indian Rupee ₹', TWD:'Taiwan Dollar NT$', HKD:'Hong Kong Dollar HK$', THB:'Thai Baht ฿', RUB:'Russian Ruble ₽',
     JPY:'Japanese Yen ¥', EUR:'Euro €', AUD:'Australian Dollar A$', GBP:'British Pound £' };
-  var LANG_CUR = { ko:'KRW', 'zh-cn':'CNY', 'zh-tw':'TWD', 'zh-hk':'TWD', zh:'CNY', hi:'INR',
+  var LANG_CUR = { ko:'KRW', 'zh-cn':'CNY', 'zh-tw':'TWD', 'zh-hk':'HKD', yue:'HKD', zh:'CNY', hi:'INR',
     th:'THB', ru:'RUB', vi:'VND', ja:'JPY', fr:'EUR', de:'EUR', es:'EUR', it:'EUR' };
-  var REGION_CUR = { KR:'KRW', CN:'CNY', IN:'INR', US:'USD', TW:'TWD', HK:'TWD', TH:'THB',
+  var REGION_CUR = { KR:'KRW', CN:'CNY', IN:'INR', US:'USD', TW:'TWD', HK:'HKD', MO:'HKD', TH:'THB',
     RU:'RUB', VN:'VND', JP:'JPY', FR:'EUR', DE:'EUR', ES:'EUR', IT:'EUR', NL:'EUR',
     AU:'AUD', NZ:'AUD', GB:'GBP', CA:'USD' };
-  var TZ_CUR = [ [/Seoul/,'KRW'], [/Shanghai|Chongqing|Beijing|Urumqi/,'CNY'], [/Taipei/,'TWD'],
+  var TZ_CUR = [ [/Seoul/,'KRW'], [/Shanghai|Chongqing|Beijing|Urumqi/,'CNY'], [/Taipei/,'TWD'], [/Hong_Kong|Macau/,'HKD'],
     [/Bangkok/,'THB'], [/Ho_Chi_Minh|Saigon/,'VND'], [/Tokyo/,'JPY'], [/Kolkata|Calcutta/,'INR'],
     [/Moscow/,'RUB'], [/Sydney|Melbourne|Brisbane|Perth|Adelaide/,'AUD'], [/London/,'GBP'],
     [/Paris|Berlin|Madrid|Rome|Amsterdam/,'EUR'], [/^America\//,'USD'] ];
@@ -341,7 +446,10 @@
     document.querySelectorAll('.ts-usd-note').forEach(function (n) { n.textContent = noteText(); });
     var sel = document.querySelector('.ts-cur-select');
     if (sel) { sel.value = override || 'AUTO';
-      if (sel.options[0]) sel.options[0].textContent = window.tsT('Auto') + ' · ' + detect(); }
+      sel.setAttribute('aria-label', window.tsT('Show estimated prices in your currency'));
+      sel.title = window.tsT('Estimated prices in your currency — VND is the real price');
+      if (sel.options[0]) sel.options[0].textContent = window.tsT('Auto') + ' · ' + detect();
+      Array.prototype.forEach.call(sel.options, function(o){ if (NAMES[o.value]) o.textContent = o.value + ' · ' + window.tsT(NAMES[o.value]); }); } /* v13.31 */
     document.documentElement.setAttribute('data-ts-currency', current);
   }
   function setCurrency(code, manual) {
@@ -367,7 +475,7 @@
     auto.textContent = window.tsT('Auto') + ' · ' + current; sel.appendChild(auto);
     Object.keys(NAMES).forEach(function (code) {
       var o = document.createElement('option'); o.value = code;
-      o.textContent = code + ' · ' + NAMES[code]; sel.appendChild(o);
+      o.textContent = code + ' · ' + window.tsT(NAMES[code]); sel.appendChild(o);
     });
     sel.value = override || 'AUTO';
     sel.addEventListener('change', function () {
@@ -379,17 +487,47 @@
   window.TreesSpaCurrency = { current: function () { return current; }, format: format,
     set: setCurrency, detect: detect, note: noteText, render: renderAll, rates: RATES };
   function decoratePrices() {
-    /* Ritual cards, packages, hero/offers: any .ts-now price gets a converted
-       secondary figure (treatment cards already add their own .ts-usd). */
+    /* v13.33: order is discounted amount + VND + badge + FX estimate.
+       Normalize stored/demo markup too, so VND never lands after KRW/USD. */
     document.querySelectorAll('.ts-price-wrap .ts-now, .ts-ritual-price .ts-now').forEach(function (now) {
       var wrap = now.closest('.ts-price-wrap') || now.parentNode;
       var host = now.closest('.ts-price,.ts-ritual-price') || wrap.parentNode;
+      if (!wrap.querySelector('.ts-vnd-unit')) {
+        var unit = document.createElement('span');
+        unit.className = 'ts-vnd-unit notranslate'; unit.textContent = 'VND';
+        now.parentNode.insertBefore(unit, now.nextSibling);
+      }
+      /* Remove a trailing unit outside the wrap (small/text/hero note). */
+      var node = wrap.nextSibling, hops = 0;
+      while (node && hops++ < 4) {
+        var next = node.nextSibling;
+        if (node.nodeType === 3) {
+          var txt = node.nodeValue;
+          if (/^\s*VND\b/.test(txt)) node.nodeValue = txt.replace(/^\s*VND\s*(?:[·—-]\s*)?/, function (m) {
+            return /[·—-]/.test(m) ? '' : ' ';
+          });
+          if (/\S/.test(node.nodeValue)) break;
+        } else if (node.nodeType === 1 && node.tagName === 'SMALL') {
+          var st = node.textContent.replace(/^\s*VND\b\s*/, '');
+          if (st !== node.textContent) {
+            node.textContent = st;
+            if (!st.trim()) node.remove();
+          }
+          break;
+        } else if (node.nodeType === 1 && node.tagName === 'BR') {
+          /* hero: <br>VND · final price... (old stored content) */
+        } else break;
+        node = next;
+      }
       if (host.querySelector('.ts-usd')) return;
       var vnd = parseInt(now.textContent.replace(/\D/g, ''), 10);
       if (!vnd) return;
       var u = document.createElement('span');
       u.className = 'ts-usd ts-usd-inline notranslate'; u.setAttribute('data-vnd', vnd);
-      wrap.parentNode.insertBefore(u, wrap.nextSibling);
+      /* Insert after duration suffix when present: amount VND badge / 60 min FX. */
+      var anchor = wrap;
+      if (anchor.nextSibling && anchor.nextSibling.nodeType === 1 && anchor.nextSibling.tagName === 'SMALL') anchor = anchor.nextSibling;
+      anchor.parentNode.insertBefore(u, anchor.nextSibling);
     });
   }
   function init() {
@@ -408,7 +546,7 @@
       var target = String((e.detail && e.detail.lang) || '').toLowerCase();
       if (!target) return;
       forcedLang = target;
-      last = target; clearOverride(); current = detect(); renderAll();
+      last = target; clearOverride(); current = detect(); decoratePrices(); renderAll();
       if (window.tsTrack) tsTrack('currency_change', { currency: current, manual: false });
     });
     setInterval(followLang, 400);
@@ -506,7 +644,7 @@
       var pct = (window.TS_PROMO && window.TS_PROMO.percent) || 0;
       var chips = document.createElement('div'); chips.className = 'ts-dur-chips notranslate';
       chips.setAttribute('role', 'group');
-      chips.setAttribute('aria-label', 'Choose duration for ' + title);
+      chips.setAttribute('aria-label', window.tsT('Choose duration for {service}', {service: window.TreesSpaI18n ? TreesSpaI18n.t(title) : title}));
       var req = document.createElement('button'); req.type = 'button'; req.className = 'ts-card-request';
       function discOf(orig) { return pct ? Math.round(orig * (100 - pct) / 100 / 1000) * 1000 : orig; }
       function selectDur(d, btn) {
@@ -521,14 +659,14 @@
         if (was) was.textContent = orig.toLocaleString('en-US');
         if (now) now.textContent = disc.toLocaleString('en-US');
         if (badge) badge.textContent = '-' + pct + '%';
-        if (small) small.textContent = window.tsT('VND / {d} min', { d: d });
+        if (small) small.textContent = window.tsT('VND / {d} min', { d: d }).replace(/^VND\s*/, ''); /* v13.33 unit after amount */
         if (usdEl) setUsd(usdEl, disc);
         durEl.textContent = window.tsT('{d} min selected', { d: d });
         card.dataset.tsDuration = d + ' min';
         card.dataset.tsPrice = disc.toLocaleString('en-US') + ' VND';
         card.dataset.tsOriginal = orig.toLocaleString('en-US') + ' VND';
-        req.textContent = window.tsT('Request booking · {d} min · {price}₫', { d: d, price: disc.toLocaleString('en-US') });
-        if (link) link.setAttribute('aria-label', 'Book ' + title + ' ' + d + ' min on Fresha');
+        req.textContent = window.tsT('Check Availability · {d} min · {price}₫', { d: d, price: disc.toLocaleString('en-US') });
+        if (link) link.setAttribute('aria-label', window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(title) : title, d: d}));
       }
       var chosenDur = 60;
       [60, 90, 120].forEach(function (d) {
@@ -549,6 +687,7 @@
       body.appendChild(chips); body.appendChild(req);
       selectDur(60, chips.querySelector('button'));
       document.addEventListener('ts:langchange', function () {
+        chips.setAttribute('aria-label', window.tsT('Choose duration for {service}', {service: window.TreesSpaI18n ? TreesSpaI18n.t(title) : title}));
         chips.querySelectorAll('button').forEach(function (b, i) {
           b.textContent = window.tsT('{d} min', { d: [60, 90, 120][i] });
         });
@@ -575,8 +714,8 @@
     priceEl.appendChild(usdEl);
     var book = document.createElement('a'); book.className = 'ts-mi-book'; book.textContent = 'Book';
     var firstDur = Object.keys(prices)[0];
-    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = window.tsT('Book instantly!');
-    book.setAttribute('aria-label', 'Book ' + name);
+    book.href = bookUrl(name, firstDur ? firstDur + ' min' : ''); book.target = '_blank'; book.rel = 'noopener'; book.textContent = window.tsT('Book Now');
+    book.setAttribute('aria-label', window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(name) : name, d: firstDur || 60})); document.addEventListener('ts:langchange', function(){ book.textContent = window.tsT('Book Now'); book.setAttribute('aria-label', window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(name) : name, d: firstDur || 60})); });
     priceEl.appendChild(book);
     if (Object.keys(prices).length >= 3) massageItems.push({ item: item, name: name, prices: prices, priceEl: priceEl, usdEl: usdEl, book: book, small: small });
   });
@@ -632,19 +771,22 @@
   var galleryImgs = document.querySelectorAll('.ts-gallery2 img');
   if (galleryImgs.length) {
     var box = document.createElement('div'); box.className = 'ts-lightbox';
-    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Photo viewer');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', window.tsT('Photo viewer'));
     box.innerHTML = '<button type="button" aria-label="' + window.tsT('Close photo viewer') + '">✕</button><figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
     document.body.appendChild(box);
     var boxImg = box.querySelector('img'), boxCap = box.querySelector('figcaption'), closeBtn = box.querySelector('button');
     function close() { box.classList.remove('ts-open'); document.body.style.overflow = ''; }
+    function paintGallery(){ box.setAttribute('aria-label', window.tsT('Photo viewer')); closeBtn.setAttribute('aria-label', window.tsT('Close photo viewer'));
+      galleryImgs.forEach(function(img){ var alt=window.TreesSpaI18n ? TreesSpaI18n.t(img.alt || 'Trees Spa photo') : (img.alt || 'Trees Spa photo');
+        img.setAttribute('aria-label', window.tsT('View larger: {alt}', {alt: alt})); }); }
     galleryImgs.forEach(function (img) {
       img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
-      img.setAttribute('aria-label', 'View larger: ' + (img.alt || 'Trees Spa photo'));
-      function open() { boxImg.src = img.currentSrc || img.src; boxImg.alt = img.alt; boxCap.textContent = img.alt;
+      function open() { boxImg.src = img.currentSrc || img.src; boxImg.alt = window.TreesSpaI18n ? TreesSpaI18n.t(img.alt) : img.alt; boxCap.textContent = boxImg.alt;
         box.classList.add('ts-open'); document.body.style.overflow = 'hidden'; closeBtn.focus(); }
       img.addEventListener('click', open);
       img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
+    paintGallery(); document.addEventListener('ts:langchange', paintGallery);
     closeBtn.addEventListener('click', close);
     box.addEventListener('click', function (e) { if (e.target === box) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
@@ -679,8 +821,7 @@
   var freshaBtn = document.createElement('a');
   freshaBtn.className = 'ts-drawer-fresha'; freshaBtn.target = '_blank'; freshaBtn.rel = 'noopener';
   function renderFreshaBtn() {
-    freshaBtn.innerHTML = window.tsT('or book instantly on Fresha')
-      .replace('Fresha', '<span class="notranslate">Fresha</span>') + ' →';
+freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole phrase */
   }
   renderFreshaBtn();
   document.addEventListener('ts:langchange', renderFreshaBtn);
@@ -690,20 +831,37 @@
   var hpField = form['ts-qx7v9'];
   if (hpField) hpField.addEventListener('focus', function () { hpField.removeAttribute('readonly'); });
   var dateInput = form.querySelector('[name=booking-date]');
-  dateInput.min = new Date().toISOString().slice(0, 10); dateInput.value = dateInput.min;
+  dateInput.min = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date()); dateInput.value = dateInput.min;
   var lastFocus = null;
 
+  function guestCount(){ var n=parseInt(form.guests&&form.guests.value,10); return isNaN(n)||n<1?1:n; }
+  function totalPrice(){ return current.unitPrice*guestCount(); }
+  function totalOriginal(){ return current.originalUnit*guestCount(); }
+  function money(n){ return n.toLocaleString('en-US')+' VND'; }
+  function renderPriceSummary(){
+    var p=summary.querySelector('.ts-drawer-price'); if(!p||!current.unitPrice)return;
+    p.innerHTML='';
+    if(current.originalUnit&&current.percent){
+      var was=document.createElement('s');was.className='ts-was';was.textContent=money(totalOriginal());p.appendChild(was);p.appendChild(document.createTextNode(' '));
+      var badge=document.createElement('span');badge.className='ts-off-badge';badge.textContent='-'+current.percent+'%';p.appendChild(badge);p.appendChild(document.createElement('br'));
+      var total=document.createElement('strong');total.textContent=window.tsT('Estimated total: {price}',{price:money(totalPrice())});p.appendChild(total);
+    } else p.textContent=money(totalPrice());
+    var approx=window.TreesSpaCurrency?TreesSpaCurrency.format(totalPrice()):'';
+    if(approx){var ap=document.createElement('span');ap.className='ts-usd notranslate';ap.setAttribute('data-vnd',totalPrice());ap.textContent=window.tsT('{approx} (estimate)',{approx:approx});p.appendChild(document.createElement('br'));p.appendChild(ap);}
+  }
   function openDrawer(service, duration, price, fresha, meta) {
     current = { service: service || 'Treatment', duration: duration || '', price: price || '',
                 fresha: fresha || window.TS_FRESHA_URL || '',
                 original: (meta && meta.original) || '', percent: (meta && meta.percent) || 0,
-                options: (meta && meta.options) || null };
+                options: (meta && meta.options) || null,
+                unitPrice: parseInt(String(price||'').replace(/\D/g,''),10)||0,
+                originalUnit: parseInt(String((meta&&meta.original)||'').replace(/\D/g,''),10)||0 };
     freshaBtn.href = current.fresha || '#';
     var mins = parseInt(current.duration, 10) || 60;
     var cfg = window.TS_BOOK || { openHour: 9, closeHour: 22, slotMinutes: 30 };
     var timeSel = form.querySelector('[name=booking-time]');
     timeSel.innerHTML = '';
-    for (var t = cfg.openHour * 60; t + mins <= cfg.closeHour * 60; t += cfg.slotMinutes) {
+    for (var t = cfg.openHour * 60; t <= 20*60 && t + mins <= cfg.closeHour * 60; t += cfg.slotMinutes) { /* last order 20:00 */
       var hh = String(Math.floor(t / 60)).padStart(2, '0'), mm = String(t % 60).padStart(2, '0');
       var opt = document.createElement('option'); opt.value = hh + ':' + mm;
       opt.textContent = hh + ':' + mm; if (opt.value === '10:00') opt.selected = true;
@@ -713,7 +871,7 @@
       .forEach(function (el) { el.style.display = ''; });
     var succ = form.querySelector('.ts-drawer-success'); if (succ) succ.hidden = true;
     summary.innerHTML = '';
-    var strong = document.createElement('strong'); strong.textContent = current.service;
+    var strong = document.createElement('strong'); strong.textContent = window.TreesSpaI18n ? TreesSpaI18n.t(current.service) : current.service; /* v13.31 localized display, English kept internally */
     summary.appendChild(strong);
     var line = document.createElement('span');
     line.textContent = [current.duration, '301 Dương Đình Nghệ, Đà Nẵng'].filter(Boolean).join(' · ');
@@ -721,26 +879,11 @@
     if (current.price) {
       summary.appendChild(document.createElement('br'));
       var p = document.createElement('span'); p.className = 'ts-drawer-price notranslate';
-      if (current.original && current.percent) {
-        var was = document.createElement('s'); was.className = 'ts-was'; was.textContent = current.original;
-        var badge = document.createElement('span'); badge.className = 'ts-off-badge';
-        badge.textContent = '-' + current.percent + '%';
-        p.appendChild(was); p.appendChild(document.createTextNode(' '));
-        p.appendChild(badge); p.appendChild(document.createElement('br'));
-        var total = document.createElement('strong');
-        total.textContent = window.tsT('Total to pay at the spa: {price}', { price: current.price });
-        p.appendChild(total);
-      } else p.textContent = current.price;
-      var vndN = parseInt(String(current.price).replace(/\D/g, ''), 10);
-      var approx = window.TreesSpaCurrency && vndN ? TreesSpaCurrency.format(vndN) : '';
-      if (approx) { var ap = document.createElement('span'); ap.className = 'ts-usd notranslate';
-        ap.setAttribute('data-vnd', vndN); ap.textContent = window.tsT('{approx} (estimate)', { approx: approx });
-        p.appendChild(document.createElement('br')); p.appendChild(ap); }
       summary.appendChild(p);
     }
     if (current.options && current.options.length > 1) {
       var dchips = document.createElement('div'); dchips.className = 'ts-drawer-chips notranslate';
-      dchips.setAttribute('role', 'group'); dchips.setAttribute('aria-label', 'Choose duration');
+      dchips.setAttribute('role', 'group'); dchips.setAttribute('aria-label', window.tsT('Choose duration'));
       current.options.forEach(function (o) {
         var b = document.createElement('button'); b.type = 'button'; b.textContent = o.dur;
         var on = o.dur === current.duration;
@@ -762,6 +905,7 @@
         if (timeSel.options[i].value === meta.time) { timeSel.selectedIndex = i; break; }
     }
     if (meta && meta.guests && form.guests) form.guests.value = String(meta.guests).replace('+','');
+    renderPriceSummary();
     status.textContent = '';
     lastFocus = document.activeElement;
     overlay.hidden = false; drawer.hidden = false;
@@ -771,7 +915,7 @@
     setTimeout(function () { form.querySelector('[name=your-name]').focus(); }, 350);
   }
   /* v7.3 availability: mark full slots / closed dates in the time picker. */
-  function refreshAvailability() {
+  function refreshAvailability() { return; /* enquiry: no server availability */
     var cfg = window.TS_BOOK;
     if (!cfg || !cfg.ajaxUrl || window.TS_DEMO) return;
     var mins = parseInt(current.duration, 10) || 60;
@@ -799,8 +943,22 @@
       }).catch(function () {});
   }
   dateInput.addEventListener('change', refreshAvailability);
-  if (form.guests) form.guests.addEventListener('change', refreshAvailability);
+  if (form.guests) form.guests.addEventListener('change', function(){ renderPriceSummary(); refreshAvailability(); });
   window.TreesSpaBook = openDrawer; /* used by v4 menu side panel */
+  /* v12.2 mobile: delegated fallback if a Request button was rendered
+     before this drawer code (or its direct handler was lost). */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.ts-card-request,.ts-panel-request');
+    if (!btn || !drawer.hidden) return;
+    setTimeout(function () {
+      if (!drawer.hidden) return;
+      var card = btn.closest('.ts-svc-card,.ts-card,.ts-panel');
+      var title = card && card.querySelector('.ts-svc-title,.ts-panel-name,h3');
+      var m = btn.textContent.match(/(\d+)\s*min[^\d]*([\d,]+)/);
+      openDrawer(title ? title.textContent.trim() : 'Treatment', m ? m[1] + ' min' : '60 min',
+        m ? m[2] + ' VND' : '', '', { percent: (window.TS_PROMO && window.TS_PROMO.percent) || 0 });
+    }, 60);
+  });
   /* Contact-page form uses the same booking engine: CPT + #TS number + emails. */
   document.querySelectorAll('.wpcf7-form').forEach(function (cf7) {
     cf7.addEventListener('submit', function (e) {
@@ -872,15 +1030,14 @@
   }
   /* v7.0: WhatsApp confirmation carries full booking details (Minh request). */
   function waMessage(v, confirmation) {
-    var price = current.price ? current.price.replace(/\s*VND\s*$/i, '₫') : '';
+    var price = current.unitPrice ? money(totalPrice()).replace(/\s*VND\s*$/i, '₫') : '';
     return 'Hello Trees Spa, I would like to confirm my booking' +
       (confirmation ? ' #' + confirmation : '') + '.' +
       ' Treatment: ' + current.service + (current.duration ? ' ' + current.duration : '') + '.' +
       ' Date/time: ' + fmtDate(v.date) + (v.time ? ', ' + v.time : '') + '.' +
       ' Guests: ' + v.guests + '.' +
       (price ? ' Price: ' + price + (current.percent ? ' (-' + current.percent + '%)' : '') +
-        (window.TreesSpaCurrency && TreesSpaCurrency.format(parseInt(price.replace(/\D/g,''),10))
-          ? ' (' + TreesSpaCurrency.format(parseInt(price.replace(/\D/g,''),10)) + ' estimate; pay in VND)' : '') + '.' : '') +
+        '.' : '') + /* v13.5: message VND only, no FX */
       ' Name: ' + v.name + '. Phone: ' + v.phone + '.' +
       (v.note ? ' Note: ' + v.note + '.' : '') + ' Please confirm. Thank you!';
   }
@@ -891,9 +1048,9 @@
     var c = (window.TS_BOOK && window.TS_BOOK.channels) || {};
     return {
       whatsapp: c.whatsapp || 'https://wa.me/84888343779',
-      messenger: c.messenger || 'https://m.me/treesspadanang',
-      line: c.line || 'https://line.me/ti/p/EKt6MiNYWl', kakao: c.kakao || 'https://qr.kakao.com/talk/4m14439x5pLZgaRN9StD7gqHPWw-', kakaoId: c.kakaoId || 'treesspa',
-      zalo: c.zalo || 'https://zalo.me/0888343779'
+      messenger: c.messenger || ((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.messenger)||'https://m.me/treesspadanang'),
+      line: c.line || ((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.line)||'https://line.me/ti/p/EKt6MiNYWl'), kakao: c.kakao || ((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.kakao)||'https://qr.kakao.com/talk/4m14439x5pLZgaRN9StD7gqHPWw-'), kakaoId: c.kakaoId || 'treesspa',
+      zalo: c.zalo || ((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.zalo)||'https://zalo.me/0888343779')
     };
   }
   function copyText(text) {
@@ -916,15 +1073,15 @@
     succ.querySelector('.ts-success-num').textContent = '#' + confirmation;
     succ.querySelector('.ts-success-summary').textContent = summaryText;
     succ.querySelector('.ts-success-note').textContent = window.tsT(demo
-      ? 'DEMO version: this confirmation number is for preview only — no email was sent. On the real website your booking is emailed to Trees Spa instantly. To book now, confirm via a channel below.'
-      : 'This is a booking request — please confirm via one channel below so we can hold your time. Keep your confirmation number.');
+      ? 'Your booking request is ready, but it has not been submitted yet. Please send it to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.'
+      : 'Not yet submitted — please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies.');
     var v = formVals();
     var msg = waMessage(v, confirmation);
     var ch = channels();
     var links = succ.querySelector('.ts-success-links');
     links.innerHTML = '';
     var title = document.createElement('p'); title.className = 'ts-confirm-title';
-    title.textContent = window.tsT('Send your request');
+    title.textContent = window.tsT('Contact Trees Spa');
     links.appendChild(title);
     var sub = document.createElement('p'); sub.className = 'ts-confirm-sub';
     sub.textContent = window.tsT('Choose how to send — your booking details are filled in for you.');
@@ -933,14 +1090,14 @@
     toast.className = 'ts-confirm-toast'; toast.setAttribute('role', 'status'); toast.hidden = true;
     /* Option 1: Email — prefilled mailto, guest just presses Send. */
     var opt1 = document.createElement('p'); opt1.className = 'ts-confirm-opt';
-    opt1.textContent = window.tsT('Option 1 — Send Request by Email'); links.appendChild(opt1);
+    opt1.textContent = window.tsT('Email'); links.appendChild(opt1);
     var mailBtn = document.createElement('a');
     mailBtn.className = 'ts-confirm-btn ts-confirm-email';
     mailBtn.href = 'mailto:treesspa@gmail.com?subject=' +
       encodeURIComponent('[Trees Spa Booking] #' + confirmation + ' — ' + current.service + ' ' + current.duration) +
       '&body=' + encodeURIComponent(msg + '\n\nPlease confirm my booking. Thank you!');
     mailBtn.innerHTML = '<span class="ts-ch-ico" aria-hidden="true">✉️</span> ' +
-      window.tsT('Email Trees Spa').replace('Trees Spa', '<span class="notranslate">Trees Spa</span>');
+      window.tsT('Email').replace('Trees Spa', '<span class="notranslate">Trees Spa</span>');
     mailBtn.addEventListener('click', function () {
       copyText(msg);
       toast.hidden = false;
@@ -950,7 +1107,7 @@
     links.appendChild(mailBtn);
     /* Option 2: Message — messaging apps. */
     var opt2 = document.createElement('p'); opt2.className = 'ts-confirm-opt';
-    opt2.textContent = window.tsT('Option 2 — Send Request by Message'); links.appendChild(opt2);
+    opt2.textContent = window.tsT('Message'); links.appendChild(opt2);
     var grid = document.createElement('div'); grid.className = 'ts-confirm-grid notranslate'; grid.setAttribute('translate','no');
     function btn(cls, icon, label) {
       var a = document.createElement('a');
@@ -990,13 +1147,13 @@
       var fr = document.createElement('a');
       fr.className = 'ts-confirm-alt';
       fr.href = current.fresha; fr.target = '_blank'; fr.rel = 'noopener';
-      fr.innerHTML = window.tsT('or book instantly on Fresha').replace('Fresha', '<span class="notranslate">Fresha</span>');
+      fr.textContent = window.tsT('Book Now');
       links.appendChild(fr);
     }
     succ.hidden = false;
     succ.scrollIntoView({ block: 'center' });
   }
-  /* Primary: own booking engine (confirmation number + email to the spa). */
+  /* Primary: own booking engine (request number + email to the spa). */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!form.reportValidity()) return;
@@ -1005,17 +1162,17 @@
     if (window.TS_DEMO) {
       var demoNum = 'TS' + String(Math.floor(100000 + Math.random() * 900000));
       showSuccess(demoNum, current.service + ' · ' + current.duration + ' · ' +
-        v.date + ' ' + v.time + ' · ' + window.tsT('{n} guest(s)', { n: v.guests }), true);
+        v.date + ' ' + v.time + ' · ' + window.tsT('{n} guest(s)', { n: v.guests }) + (current.unitPrice ? ' · ' + money(totalPrice()) : ''), true);
       return;
     }
     var cfg = window.TS_BOOK || {};
     if (!cfg.ajaxUrl) { status.textContent = window.tsT('Online booking is unavailable — please confirm via WhatsApp, Messenger, Zalo, the LINE app or KakaoTalk.'); return; }
-    submitBtn.disabled = true; status.textContent = window.tsT('Sending booking request…');
+    submitBtn.disabled = true; status.textContent = window.tsT('Prepare My Request');
     var data = new FormData();
     data.append('action', 'ts_book'); data.append('nonce', cfg.nonce || '');
     data.append('service', current.service); data.append('duration', current.duration);
-    data.append('price', current.price);
-    data.append('original_price', current.original || '');
+    data.append('price', current.unitPrice ? money(totalPrice()) : current.price);
+    data.append('original_price', current.originalUnit ? money(totalOriginal()) : (current.original || ''));
     data.append('discount_percent', current.percent || '');
     data.append('your-name', v.name); data.append('your-phone', v.phone);
     data.append('your-email', form['your-email'] ? form['your-email'].value.trim() : '');
@@ -1061,7 +1218,7 @@
         services = Array.prototype.slice.call(menu.querySelectorAll('.ts-svc'));
     if (!list || !panel || !services.length) return;
     list.setAttribute('role', 'listbox');
-    list.setAttribute('aria-label', 'Trees Spa treatments — choose one to see details');
+    list.setAttribute('aria-label', window.tsT('Trees Spa treatments — choose one to see details'));
 
     var backdrop = document.createElement('div');
     backdrop.className = 'ts-menu2-backdrop';
@@ -1116,6 +1273,7 @@
     /* Row right side: duration range + from-price + USD (derived from editable prices) */
     services.forEach(function (svc, i) {
       var d = dataOf(svc);
+      svc._tsData = d; /* v13.36: English source cached before translation */
       var nameEl = svc.querySelector('.ts-svc-name'),
           badgeEl = svc.querySelector('.ts-svc-badge'),
           descEl = svc.querySelector('.ts-svc-desc');
@@ -1129,8 +1287,9 @@
       svc.setAttribute('role', 'option');
       svc.setAttribute('tabindex', i === 0 ? '0' : '-1');
       svc.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
-      svc.setAttribute('aria-label', d.name + (d.options.length
-        ? ', from ' + fmt(discPrice(Math.min.apply(null, d.options.map(function(o){return o.price;})), d.exclude)) + ' VND' : ''));
+      svc.dataset.tsAriaName = d.name;
+      svc.dataset.tsAriaPrice = d.options.length ? fmt(discPrice(Math.min.apply(null, d.options.map(function(o){return o.price;})), d.exclude)) : '';
+      svc.setAttribute('aria-label', svc.dataset.tsAriaPrice ? window.tsT('{service}, from {price} VND', {service: window.TreesSpaI18n ? TreesSpaI18n.t(d.name) : d.name, price: svc.dataset.tsAriaPrice}) : d.name);
       if (d.options.length && !svc.querySelector('.ts-svc-from')) {
         var from = document.createElement('div'); from.className = 'ts-svc-from';
         var durs = d.options.map(function (o) { return parseInt(o.dur, 10); });
@@ -1167,14 +1326,14 @@
     });
 
     function renderChips() {
+      pChips.setAttribute('aria-label', window.tsT('Duration and price options'));
       pChips.innerHTML = '';
       current.options.forEach(function (o, j) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'ts-price-chip' + (j === current.selected ? ' ts-chip-selected' : '');
         var disc = discPrice(o.price, current.exclude);
-        b.setAttribute('aria-label', 'Book ' + current.name + ', ' + o.dur + ', ' + fmt(disc) + ' VND' +
-          (disc < o.price ? ' after -' + PROMO + '% promotion' : ''));
+        b.setAttribute('aria-label', disc < o.price ? window.tsT('Book {service}, {d} min, {price} VND after -40% promotion', {service: window.TreesSpaI18n ? TreesSpaI18n.t(current.name) : current.name, d: parseInt(o.dur,10), price: fmt(disc)}) : window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(current.name) : current.name, d: parseInt(o.dur,10)}));
         b.innerHTML = '<span class="ts-chip-dur"></span>' +
           (disc < o.price ? '<span class="ts-chip-was"><s>' + fmt(o.price) + '₫</s></span>' : '') +
           '<span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
@@ -1198,7 +1357,7 @@
         (disc < o.price ? '<s>' + fmt(o.price) + '₫</s> <span class="ts-off-badge">-' + PROMO + '%</span> ' : '') +
         '<strong>' + fmt(disc) + '₫</strong> <span class="ts-from-usd notranslate" data-vnd="' + disc + '">' + usd(disc) + '</span>';
       pSelected.querySelector('strong').textContent = window.tsT('{d} min', { d: parseInt(o.dur, 10) });
-      if (pRequest) pRequest.textContent = window.tsT('Request booking · {d} min · {price}₫', { d: parseInt(o.dur, 10), price: fmt(disc) });
+      if (pRequest) pRequest.textContent = window.tsT('Check Availability · {d} min · {price}₫', { d: parseInt(o.dur, 10), price: fmt(disc) });
       var tap = panel.querySelector('.ts-panel-tap');
       if (tap) tap.textContent = window.tsT('Choose a duration — price updates instantly');
       /* Menu row price follows the selected duration too. */
@@ -1226,7 +1385,7 @@
     if (pRequest) pRequest.addEventListener('click', function () { book(); });
 
     function select(i, openSheet) {
-      var svc = services[i], d = dataOf(svc);
+      var svc = services[i], d = svc._tsData || dataOf(svc);
       /* default duration: middle option (90 min treatment), else first */
       current = { name: d.name, options: d.options, fresha: d.fresha, exclude: d.exclude,
                   selected: d.options.length > 1 ? 1 : 0 };
@@ -1236,11 +1395,16 @@
         s.setAttribute('tabindex', j === i ? '0' : '-1');
       });
       if (pImg && d.imgSrc) { pImg.removeAttribute('srcset'); pImg.removeAttribute('sizes');
-        pImg.loading = 'eager'; pImg.alt = d.imgAlt; pImg.src = d.imgSrc; }
-      if (pBadge) pBadge.textContent = d.badge;
-      if (pName) { pName.innerHTML = window.tsWrapTerm ? window.tsWrapTerm(d.name) : d.name; if (window.tsApplyTermLang) window.tsApplyTermLang(); }
-      if (pDetail) pDetail.textContent = d.detail;
-      if (pGood) pGood.textContent = d.good;
+        pImg.loading = 'eager'; pImg.alt = window.TreesSpaI18n ? TreesSpaI18n.t(d.imgAlt) : d.imgAlt; pImg.src = d.imgSrc; }
+      /* v13.36: panel text is repainted per service — translate the
+         cached English source directly and keep the generic phrase
+         translator away from these dynamic elements. */
+      var tr = function (s) { return window.TreesSpaI18n ? TreesSpaI18n.t(s) : s; };
+      [pBadge, pName, pDetail, pGood].forEach(function (el) { if (el) el.classList.add('notranslate'); });
+      if (pBadge) pBadge.textContent = tr(d.badge);
+      if (pName) pName.textContent = tr(d.name);
+      if (pDetail) pDetail.textContent = tr(d.detail);
+      if (pGood) pGood.textContent = tr(d.good);
       if (pPromo) {
         if (PROMO && !d.exclude) { pPromo.hidden = false;
           pPromo.textContent = window.tsT('{pct}% OFF applied — prices below are after discount', { pct: PROMO }); }
@@ -1271,7 +1435,11 @@
     var curSvcIdx = 0;
     var _select = select;
     select = function (i, openSheet) { curSvcIdx = i; _select(i, openSheet); };
-    document.addEventListener('ts:langchange', function () { if (current) _select(curSvcIdx, false); });
+    document.addEventListener('ts:langchange', function () { list.setAttribute('aria-label', window.tsT('Trees Spa treatments — choose one to see details'));
+      if (pChips) pChips.setAttribute('aria-label', window.tsT('Duration and price options'));
+      services.forEach(function(svc){ var n=svc.dataset.tsAriaName, pr=svc.dataset.tsAriaPrice;
+        if(n) svc.setAttribute('aria-label', pr ? window.tsT('{service}, from {price} VND', {service: window.TreesSpaI18n ? TreesSpaI18n.t(n) : n, price: pr}) : n); });
+      if (current) _select(curSvcIdx, false); }); /* v13.31 */
     if (pClose) pClose.addEventListener('click', closeSheet);
     backdrop.addEventListener('click', closeSheet);
     document.addEventListener('keydown', function (e) {
@@ -1360,6 +1528,11 @@
         opt.dataset.en.replace(/\b(Treatments|Treatment|treatments|treatment)\b/g, function (en) {
           return variants(en)[lang];
         });
+    });
+    /* v13.36: duration options ("60 min") localized too */
+    document.querySelectorAll('select[name="duration"] option').forEach(function (opt) {
+      if (!opt.dataset.en) opt.dataset.en = opt.textContent.trim();
+      opt.textContent = window.TreesSpaI18n ? window.TreesSpaI18n.t(opt.dataset.en) : opt.dataset.en;
     });
   }
   var lastLang = null;
@@ -1534,7 +1707,7 @@ window.tsTrack = function (name, params) {
   var searchArrival = /google\.|bing\.|duckduckgo|facebook\.|instagram\.|tripadvisor\.|fresha\.com|maps\./i.test(ref)
     || /[?&](utm_|gclid|fbclid)/.test(location.search)
     || /^#(menu|prices|packages|book)/i.test(location.hash);
-  if (seen || reduce || saveData || searchArrival) {
+  if (true) { /* v13 enquiry: no mandatory intro, muted video */
     mountHero(); setSound(false);
     if (!reduce && !saveData) autoplayMuted();
     if (searchArrival && !seen) tsTrack('intro_skipped_arrival', { referrer: ref.slice(0, 80) });
@@ -1729,7 +1902,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    only a fresh gesture at their edge advances a slide. Esc exits. */
 (function(){
  'use strict';
- var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-qb-wrap,.ts-section,.ts-ritual')); /* v11.8 photo band between hero and Welcome is its own slide, not skipped */
+ var secs=[].slice.call(document.querySelectorAll('.ts-hero-cover,.ts-qb-wrap,.ts-section,.ts-ritual,.ts-footer-legal')); /* v11.8 photo band between hero and Welcome is its own slide, not skipped */
  if(secs.length<4)return;
  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  var LABELS=[[/green escape/i,'Welcome'],[/most popular|most loved/i,'Treatments'],[/four journeys|ritual/i,'Rituals'],[/confidence/i,'Why Trees'],[/final prices|honest prices|menu/i,'Prices'],[/today at/i,'Today'],[/guests say/i,'Reviews'],[/frequently|questions/i,'FAQ'],[/find your way|visit/i,'Visit']];
@@ -1738,6 +1911,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    var label=i===0?'Home':'Section '+(i+1),h=sec.querySelector('h1,h2');
    if(sec.classList.contains('ts-ritual')){var rn=sec.querySelector('.ts-ritual-num');label='Ritual '+(rn?rn.textContent.trim().slice(0,2):'');if(!sec.id)sec.id='slide-ritual-'+label.slice(-2);}
    if(sec.classList.contains('ts-qb-wrap')){label='Inside Trees Spa';sec.id='slide-inside';}
+   if(sec.classList.contains('ts-footer-legal')){label='Legal Information';sec.id='legal-information';}
    if(h){for(var k=0;k<LABELS.length;k++)if(LABELS[k][0].test(h.textContent)){label=LABELS[k][1];break;}}
    if(!sec.id)sec.id='slide-'+label.toLowerCase().replace(/[^a-z]+/g,'-');
    chapters.push({sec:sec,label:label});
@@ -1746,13 +1920,13 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  document.body.classList.add('ts-slides');
  var nav=document.createElement('nav');
  nav.className='ts-slidenav notranslate';nav.setAttribute('translate','no');nav.setAttribute('aria-label','Slide navigation');
- nav.innerHTML='<button type="button" class="ts-slide-prev" aria-label="Previous section"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button><span class="ts-slide-countwrap"><span class="ts-slide-count" aria-live="polite"></span><span class="ts-slide-bar"><i></i></span></span><button type="button" class="ts-slide-next" aria-label="Next section"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>';
+ nav.innerHTML='<button type="button" class="ts-slide-prev" aria-label="Previous section"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button><button type="button" class="ts-slide-next" aria-label="Next section"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>';
  document.body.appendChild(nav);
+ /* v13.35: slide nav simplified to vertical up/down arrows only (no counter, label or picker) */
  var homeBtn=document.createElement('button');homeBtn.type='button';homeBtn.className='ts-slide-home ts-home-corner notranslate';homeBtn.setAttribute('translate','no');homeBtn.setAttribute('aria-label','Home');
  homeBtn.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
  document.body.appendChild(homeBtn);
  var prog=document.createElement('div');prog.className='ts-slide-progress';document.body.appendChild(prog);
- var count=nav.querySelector('.ts-slide-count'),barFill=nav.querySelector('.ts-slide-bar i');
  function headerH(){return window.innerWidth<=1023?64:78;}
  function topOf(s){return Math.max(0,s.getBoundingClientRect().top+window.scrollY-headerH());}
  function isLong(s){return s.offsetHeight>window.innerHeight*1.12;}
@@ -1760,9 +1934,14 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  function curIdx(){var mid=window.scrollY+window.innerHeight*0.5,idx=0;
    secs.forEach(function(s,i){if(topOf(s)+headerH()<=mid)idx=i;});return idx;}
  function pad(n){return (n<10?'0':'')+n;}
- var cur=curIdx(),off=false,anim=null,lockUntil=0;
- function render(){count.textContent=pad(cur+1)+' / '+pad(chapters.length)+' '+(window.tsT?window.tsT(chapters[cur].label):chapters[cur].label);
-   barFill.style.width=((cur+1)/chapters.length*100)+'%';}
+ var cur=curIdx(),off=false,anim=null,lockUntil=0,freeScroll=false; /* v13.7: from the last slide, native slow scroll (no page jump, nothing skipped) */
+ function render(){nav.classList.toggle('ts-at-start',cur<=0);
+   nav.classList.toggle('ts-at-end',cur>=chapters.length-1);
+   /* v12.0: Home only near the end (last 3 slides), when scrolling back up is actually useful */
+   var nearEnd=cur>=Math.max(0,chapters.length-3);
+   homeBtn.classList.toggle('ts-show',nearEnd);
+   homeBtn.setAttribute('aria-hidden',nearEnd?'false':'true');
+   homeBtn.tabIndex=nearEnd?0:-1;}
  /* scroll-linked crossfade/parallax: --tsp = -1 (above) .. 0 (centred) .. 1 (below) */
  var ticking=false;
  function paint(){
@@ -1771,6 +1950,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    var max=doc.scrollHeight-vh;
    prog.style.width=(max>0?(window.scrollY/max*100):0)+'%';
    var idx=curIdx();
+   if(idx===secs.length-1&&!anim)freeScroll=true; /* not while animating away from last slide */
    if(idx!==cur){cur=idx;render();
      if(window.scrollY>80&&history.replaceState)history.replaceState(null,'','#'+secs[cur].id);}
    if(reduce)return;
@@ -1810,6 +1990,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    anim={raf:requestAnimationFrame(step)};
  }
  function go(i,fromDir){
+   freeScroll=false; /* explicit nav/picker jump re-arms slide mode; landing on last slide re-enables free scroll via paint() */
    i=Math.max(0,Math.min(secs.length-1,i));
    var s=secs[i],y=topOf(s);
    /* coming back up into a long section: land on its bottom edge */
@@ -1824,9 +2005,16 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    var top=topOf(s),bot=top+s.offsetHeight-window.innerHeight;
    return dir>0?window.scrollY>=bot-6:window.scrollY<=top+6;
  }
- homeBtn.addEventListener('click',function(){if(!blocked())go(0,-1);});
+ /* v13.8: Home always lands on homepage slide 1 (very top), from any slide/page */
+ homeBtn.addEventListener('click',function(){
+   if(!document.body.classList.contains('home')){location.href=(window.TS_HOME_URL||(location.hostname.indexOf('github.io')>-1?'/trees-spa-demo/':'/'))+'#slide-home';return;}
+   freeScroll=false;cur=0;render();
+   if(history.replaceState)history.replaceState(null,'','#'+secs[0].id);
+   animateTo(0);});
+ if(location.hash==='#'+secs[0].id){cur=0;render();[0,80,350,800,1400].forEach(function(ms){setTimeout(function(){window.scrollTo(0,0);paint();},ms);});}
  document.addEventListener('ts:langchange',function(){render();
    homeBtn.setAttribute('aria-label',window.tsT('Home'));
+   nav.setAttribute('aria-label',window.tsT('Slide navigation'));
    nav.querySelector('.ts-slide-prev').setAttribute('aria-label',window.tsT('Previous section'));
    nav.querySelector('.ts-slide-next').setAttribute('aria-label',window.tsT('Next section'));});
  nav.querySelector('.ts-slide-prev').addEventListener('click',function(){if(!blocked())go(curIdx()-1,-1);});
@@ -1834,6 +2022,8 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
  if(!reduce){
    var accum=0,accumT=0;
    window.addEventListener('wheel',function(e){
+     if(freeScroll)return; /* last slide: slow native scroll up/down, no jump */
+     if(e.target.closest&&e.target.closest('.ts-slide-menu'))return;
      if(blocked()||e.ctrlKey||e.metaKey)return;
      if(anim||Date.now()<lockUntil){e.preventDefault();return;}
      var dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?window.innerHeight:1);
@@ -1848,15 +2038,18 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
    },{passive:false});
    var ty=null,tx=null;
    window.addEventListener('touchstart',function(e){
+     if(e.target.closest&&e.target.closest('button,a,input,select,textarea,.ts-drawer,.ts-menu2-side')){ty=tx=null;return;}
      ty=e.touches[0].clientY;tx=e.touches[0].clientX;
    },{passive:true});
    window.addEventListener('touchmove',function(e){
+     if(freeScroll)return;
      if(ty===null||blocked())return;
      if(anim||Date.now()<lockUntil){e.preventDefault();return;}
      var dy=ty-e.touches[0].clientY;
      if(Math.abs(dy)>14&&atEdge(dy>0?1:-1))e.preventDefault(); /* no overscroll fight */
    },{passive:false});
    window.addEventListener('touchend',function(e){
+     if(freeScroll){ty=tx=null;return;}
      if(ty===null||blocked())return;
      var dy=ty-e.changedTouches[0].clientY;
      var dx=tx-e.changedTouches[0].clientX;ty=tx=null;
@@ -1879,6 +2072,7 @@ function run(){fix(document.body);}document.addEventListener('DOMContentLoaded',
      secs.forEach(function(s){s.style.removeProperty('--tsp');s.style.removeProperty('--tsa');});
      return;}
    if(blocked())return;
+   if(freeScroll&&(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='PageDown'||e.key==='PageUp'))return; /* slow native scroll from last slide */
    if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();go(curIdx()+1,1);}
    else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(curIdx()-1,-1);}
    else if(e.key==='Home'){e.preventDefault();go(0,-1);}
@@ -1945,9 +2139,10 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
   {ch:'klook',logo:KL,name:'Klook会員',sub:'Klook · 21 May 2026 · Fantastic 5.0',stars:'★★★★★',text:'“The shop was stylish and charming, and all the staff were very kind… The hot stone massage was wonderful… I’m very satisfied!”'},
   {ch:'tripadvisor',logo:TA,name:'Kent H',sub:'Tripadvisor · Sep 2025 · Excellent',stars:'★★★★★',text:'“The therapist are very good and the overall experience are excellent 10 out of 10. I recommend everyone to try especially the body scrub and hair wash.”'}
  ];
- wrap.innerHTML=R.map(function(r){
-  return '<div class="wp-block-group ts-review-card ts-review-'+r.ch+'"><div class="ts-review-head notranslate" translate="no"><span class="ts-review-avatar" aria-hidden="true">'+r.name.charAt(0).toUpperCase()+'</span><div class="ts-review-meta"><p class="ts-review-name">'+r.name+'</p><p class="ts-review-sub">'+r.sub+'</p></div><span class="ts-review-g notranslate" role="img">'+r.logo+'</span></div><p class="ts-stars">'+r.stars+'</p><p class="ts-quote">'+r.text+'</p></div>';
- }).join('');
+ function paintReviews(){wrap.innerHTML=R.map(function(r){
+  return '<div class="wp-block-group ts-review-card ts-review-'+r.ch+'"><div class="ts-review-head notranslate" translate="no"><span class="ts-review-avatar" aria-hidden="true">'+r.name.charAt(0).toUpperCase()+'</span><div class="ts-review-meta"><p class="ts-review-name">'+r.name+'</p><p class="ts-review-sub">'+window.tsT(r.sub)+'</p></div><span class="ts-review-g notranslate" role="img">'+r.logo+'</span></div><p class="ts-stars">'+r.stars+'</p><p class="ts-quote">'+window.tsT(r.text)+'</p></div>';
+ }).join('');}
+ paintReviews();document.addEventListener('ts:langchange',paintReviews); /* v13.31 */
 })();
 
 /* v10.4 proper Zalo / KakaoTalk / LINE brand icons in contact dock */
@@ -1959,47 +2154,263 @@ d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
  var menu=document.querySelector('.ts-float-menu');
  if(menu&&!menu.querySelector('.ts-float-line')){
   var a=document.createElement('a');a.className='ts-float-line';a.setAttribute('role','menuitem');
-  a.href='https://line.me/ti/p/EKt6MiNYWl';a.target='_blank';a.rel='noopener';
+  a.href=((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.line)||'https://line.me/ti/p/EKt6MiNYWl');a.target='_blank';a.rel='noopener';
   a.title='LINE';a.setAttribute('aria-label','Chat on LINE');a.innerHTML=icon('#fff','#06c755','LINE','6');
   menu.appendChild(a);
  }
+ function paintDock(){var dock=document.querySelector('.ts-floating');if(!dock)return;
+  var m=dock.querySelector('.ts-float-menu');if(m)m.setAttribute('aria-label',window.tsT('Quick contact'));
+  var t=dock.querySelector('.ts-float-toggle');if(t)t.setAttribute('aria-label',window.tsT('Contact Trees Spa'));
+  var map={'.ts-float-call':['Call Trees Spa','Call'],'.ts-float-wa':['Chat on {app}','WhatsApp'],'.ts-float-zalo':['Chat on {app}','Zalo'],'.ts-float-kakao':['Chat on KakaoTalk, ID treesspa','KakaoTalk ID: treesspa'],'.ts-float-line':['Chat on {app}','LINE'],'.ts-float-messenger':['Chat on {app}','Messenger']};
+  Object.keys(map).forEach(function(sel){var a=dock.querySelector(sel);if(!a)return;var app=map[sel][1].replace(' ID: treesspa','');
+   a.setAttribute('aria-label',window.tsT(map[sel][0],{app:app}));a.title=window.tsT(map[sel][1]);});
+  var mb=document.querySelector('.ts-mobile-bar');if(mb)mb.setAttribute('aria-label',window.tsT('Book Trees Spa'));}
+ paintDock();document.addEventListener('ts:langchange',paintDock); /* v13.31 */
+ if(menu&&!menu.querySelector('.ts-float-messenger')){
+  var m=document.createElement('a');m.className='ts-float-messenger';m.setAttribute('role','menuitem');
+  m.href=((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.messenger)||'https://m.me/treesspadanang');m.target='_blank';m.rel='noopener';
+  m.title='Messenger';m.setAttribute('aria-label','Chat on Messenger');
+  m.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="'+bubble+'"/><path fill="#a033ff" d="M13.2 6.2 8.6 12.6h2.9l-1 4.2 4.9-6.4h-2.9z"/></svg>';
+  menu.appendChild(m);
+ }
+ paintDock();
 })();
 
 /* v10.6 contact card: KakaoTalk, LINE & Email */
 (function(){
  document.querySelectorAll('.ts-contact-card').forEach(function(card){
   var h=card.querySelector('h3');if(!h||!/KakaoTalk/i.test(h.textContent)||card.dataset.v106)return;card.dataset.v106='1';
-  h.innerHTML='<span class="notranslate">KakaoTalk</span>, <span class="notranslate">LINE</span> &amp; Email';
-  var p=card.querySelector('p');if(p)p.innerHTML='<span class="notranslate">KakaoTalk</span> ID: <strong class="notranslate">treesspa</strong><br><a class="notranslate" href="https://line.me/ti/p/EKt6MiNYWl" target="_blank" rel="noopener">LINE</a><br><a class="notranslate" href="mailto:treesspa@gmail.com">treesspa@gmail.com</a>';
+  h.textContent='KakaoTalk, LINE '+window.tsT('& Email');document.addEventListener('ts:langchange',function(){h.textContent='KakaoTalk, LINE '+window.tsT('& Email');});
+  var icon=card.querySelector('.ts-icon');if(icon&&/KakaoTalk|treesspa@gmail\.com/i.test(icon.textContent))icon.textContent='✉'; /* v13.34 repair icon overwritten by old selector */
+  var p=card.querySelector('p:not(.ts-icon)');if(p)p.innerHTML='<span class="notranslate">KakaoTalk</span> ID: <strong class="notranslate">treesspa</strong><br><a class="notranslate" href="https://line.me/ti/p/EKt6MiNYWl" target="_blank" rel="noopener">LINE</a><br><a class="notranslate" href="mailto:treesspa@gmail.com">treesspa@gmail.com</a>';
  });
 })();
 
-/* v10.8 ritual/package names stay untranslated in every language */
-(function(){var NAMES=['Trees Signature Ritual','Mudness Ritual','Facial Ritual','Body Ritual','Hairwash Ritual','Aroma Ritual','Trees Spa Package','Renewing Package','Charming Package','Relaxing Package'];
-function wrap(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.tagName)||p.closest('.notranslate'))return NodeFilter.FILTER_REJECT;return NAMES.some(function(x){return n.nodeValue.indexOf(x)>-1;})?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
-var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
-nodes.forEach(function(n){var frag=document.createDocumentFragment(),rest=n.nodeValue;
-while(rest){var best=null,bi=-1;NAMES.forEach(function(x){var i=rest.indexOf(x);if(i>-1&&(bi<0||i<bi)){bi=i;best=x;}});
-if(!best){frag.appendChild(document.createTextNode(rest));break;}
-if(bi>0)frag.appendChild(document.createTextNode(rest.slice(0,bi)));
-var sp=document.createElement('span');sp.className='notranslate';sp.setAttribute('translate','no');sp.textContent=best;frag.appendChild(sp);
-rest=rest.slice(bi+best.length);}
-n.parentNode.replaceChild(frag,n);});}
-document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.ts-ritual h3,.ts-ritual-num').forEach(function(e){e.classList.add('notranslate');e.setAttribute('translate','no');});wrap(document.body);});})();
-
-/* v11.9 home button top-left while scrolling (separate from slide nav) */
+/* v13.36: ritual/package names translate like everything else —
+   the v10.8 notranslate wrapping left headings/eyebrows in English. */
+/* v12.0 home button top-left, only near the end of the page (separate from slide nav) */
 (function(){
  'use strict';
  function init(){
   if(document.querySelector('.ts-slidenav')||document.querySelector('.ts-home-btn'))return;
   var a=document.createElement('a');a.className='ts-home-btn notranslate';a.setAttribute('translate','no');
-  a.href=window.TS_HOME_URL||(location.hostname.indexOf('github.io')>-1?'/trees-spa-demo/':'/');a.setAttribute('aria-label',window.tsT?window.tsT('Home'):'Home');
+  a.href=(window.TS_HOME_URL||(location.hostname.indexOf('github.io')>-1?'/trees-spa-demo/':'/'))+'#slide-home';a.setAttribute('aria-label',window.tsT?window.tsT('Home'):'Home');
   a.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
   document.body.appendChild(a);
-  function onScroll(){a.classList.toggle('ts-show',window.scrollY>400);}
+  function onScroll(){var max=document.documentElement.scrollHeight-window.innerHeight;a.classList.toggle('ts-show',max>0&&window.scrollY/max>=0.7);}
   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
   document.addEventListener('ts:langchange',function(){a.setAttribute('aria-label',window.tsT('Home'));});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0);});
  else setTimeout(init,0);
+})();
+
+/* ===== v13 Service Enquiry & Availability Request =====
+   Client-side only: Request ID in browser, NO booking in DB, NO auto email,
+   NO data sent to server. Guest sends via own app. Last start 20:00. */
+(function(){'use strict';
+var TPL={"en":{"emailBody":"Hello Trees Spa 🌿 Availability?\n{services}\n{preferred_date} {preferred_time} · {guests} guest(s)\nTotal: {estimated_total}\nName: {customer_name}\nPhone: {phone}\nNotes: {notes}\nID: {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"Hello Trees Spa 🌿 Availability?\n{services}\n{preferred_date} {preferred_time} · {guests} guest(s)\nTotal: {estimated_total}\nName: {customer_name}\nPhone: {phone}\nNotes: {notes}\nID: {request_id}","ui":{"availabilityDisclaimer":"Availability can change at any time. Your preferred time is only held once Trees Spa confirms it with you directly.","bookOnFresha":"Book Now","checkAvailability":"Check Availability","contactTreesSpa":"Contact Trees Spa","disclaimer":"This is an enquiry, not a confirmed booking. Trees Spa will get back to you to confirm availability and the final total.","enquireNow":"Enquire Now","enquiryDetails":"Enquiry Details","estimatedTotal":"Estimated Total","myEnquiry":"My Enquiry","planYourSpaVisit":"Plan Your Spa Visit","prepareMyRequest":"Prepare My Request","requestId":"Request ID","serviceEnquiry":"Service Enquiry","yourMessageIsReady":"Your booking request is ready!","addService":"+ Add another service","optionEmail":"Option 1 — Send by Email","optionMessage":"Option 2 — Send by Message","sendByEmail":"Send Request by Email","copyMessage":"Copy Message","callUs":"Call Us","copiedPaste":"Message copied — paste it in {app} and press Send.","copied":"Message copied.","service":"Service","duration":"Duration","guests":"Guests","remove":"Remove service","minutes":"{d} min","notYetSubmitted":"Not yet submitted","sendRequestNote":"Please send your request to Trees Spa by Email or your preferred messaging app. Your appointment is not confirmed until our team replies."}},"fr":{"emailBody":"Bonjour Trees Spa 🌿 Disponibilités ?\n{services}\n{preferred_date} {preferred_time} · {guests} pers.\nTotal : {estimated_total}\nNom : {customer_name}\nTél : {phone}\nNotes : {notes}\nN° : {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"Bonjour Trees Spa 🌿 Disponibilités ?\n{services}\n{preferred_date} {preferred_time} · {guests} pers.\nTotal : {estimated_total}\nNom : {customer_name}\nTél : {phone}\nNotes : {notes}\nN° : {request_id}","ui":{"availabilityDisclaimer":"Les disponibilités peuvent évoluer à tout moment. Le créneau souhaité n'est réservé qu'une fois confirmé directement par Trees Spa.","bookOnFresha":"Réserver maintenant","checkAvailability":"Voir les disponibilités","contactTreesSpa":"Contacter Trees Spa","disclaimer":"Il s'agit d'une demande, et non d'une réservation confirmée. Trees Spa vous recontactera pour confirmer la disponibilité et le total définitif.","enquireNow":"Faire une demande","enquiryDetails":"Détails de la demande","estimatedTotal":"Total estimé","myEnquiry":"Ma demande","planYourSpaVisit":"Préparez votre moment au spa","prepareMyRequest":"Préparer ma demande","requestId":"N° de demande","serviceEnquiry":"Demande de soin","yourMessageIsReady":"Votre demande de réservation est prête !","addService":"+ Ajouter un soin","optionEmail":"Option 1 — Envoyer par e-mail","optionMessage":"Option 2 — Envoyer par message","sendByEmail":"Envoyer la demande par e-mail","copyMessage":"Copier le message","callUs":"Nous appeler","copiedPaste":"Message copié — collez-le dans {app} puis envoyez.","copied":"Message copié.","service":"Soin","duration":"Durée","guests":"Personnes","remove":"Retirer ce soin","minutes":"{d} min","notYetSubmitted":"Pas encore envoyée","sendRequestNote":"Envoyez votre demande à Trees Spa par e-mail ou via votre application de messagerie préférée. Votre rendez-vous ne sera confirmé qu'après la réponse de notre équipe."}},"hi":{"emailBody":"नमस्ते Trees Spa 🌿 समय उपलब्ध है?\n{services}\n{preferred_date} {preferred_time} · {guests} मेहमान\nकुल: {estimated_total}\nनाम: {customer_name}\nफ़ोन: {phone}\nनोट: {notes}\nनंबर: {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"नमस्ते Trees Spa 🌿 समय उपलब्ध है?\n{services}\n{preferred_date} {preferred_time} · {guests} मेहमान\nकुल: {estimated_total}\nनाम: {customer_name}\nफ़ोन: {phone}\nनोट: {notes}\nनंबर: {request_id}","ui":{"availabilityDisclaimer":"उपलब्ध समय कभी भी बदल सकता है। आपका पसंदीदा समय तभी सुरक्षित माना जाएगा जब Trees Spa सीधे आपसे इसकी पुष्टि कर दे।","bookOnFresha":"अभी बुक करें","checkAvailability":"उपलब्ध समय देखें","contactTreesSpa":"Trees Spa से संपर्क करें","disclaimer":"यह केवल एक पूछताछ है, पक्की बुकिंग नहीं। Trees Spa उपलब्ध समय और अंतिम कुल राशि की पुष्टि के लिए आपसे संपर्क करेगा।","enquireNow":"अभी जानकारी लें","enquiryDetails":"पूछताछ का विवरण","estimatedTotal":"अनुमानित कुल राशि","myEnquiry":"मेरी पूछताछ","planYourSpaVisit":"अपने स्पा अनुभव की योजना बनाएं","prepareMyRequest":"मेरा संदेश तैयार करें","requestId":"पूछताछ संख्या","serviceEnquiry":"सेवा संबंधी पूछताछ","yourMessageIsReady":"आपका बुकिंग अनुरोध तैयार है!","addService":"+ सेवा जोड़ें","optionEmail":"विकल्प 1 — ईमेल से भेजें","optionMessage":"विकल्प 2 — संदेश से भेजें","sendByEmail":"ईमेल से पूछताछ भेजें","copyMessage":"संदेश कॉपी करें","callUs":"कॉल करें","copiedPaste":"कॉपी हो गया — {app} में पेस्ट करके भेजें।","copied":"संदेश कॉपी हो गया।","service":"सेवा","duration":"अवधि","guests":"मेहमान","remove":"सेवा हटाएँ","minutes":"{d} मिनट","notYetSubmitted":"अभी भेजा नहीं गया है","sendRequestNote":"कृपया ईमेल या अपने पसंदीदा मैसेजिंग ऐप से Trees Spa को अपना अनुरोध भेजें। आपकी अपॉइंटमेंट तभी पक्की होगी जब हमारी टीम जवाब देगी।"}},"ja":{"emailBody":"Trees Spa様 🌿 空きはありますか？\n{services}\n{preferred_date} {preferred_time} · {guests}名\n合計：{estimated_total}\n名前：{customer_name}\n電話：{phone}\n備考：{notes}\n番号：{request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"Trees Spa様 🌿 空きはありますか？\n{services}\n{preferred_date} {preferred_time} · {guests}名\n合計：{estimated_total}\n名前：{customer_name}\n電話：{phone}\n備考：{notes}\n番号：{request_id}","ui":{"availabilityDisclaimer":"空き状況は随時変わる場合があります。ご希望の時間は、Trees Spaからの確認をもって確定となります。","bookOnFresha":"今すぐ予約する","checkAvailability":"空き状況を確認","contactTreesSpa":"Trees Spaへ連絡する","disclaimer":"こちらはお問い合わせであり、ご予約が確定したものではありません。空き状況と最終的な合計金額は、Trees Spaよりご連絡いたします。","enquireNow":"問い合わせる","enquiryDetails":"お問い合わせ内容","estimatedTotal":"お見積もり合計","myEnquiry":"私のお問い合わせ","planYourSpaVisit":"スパのご予約相談","prepareMyRequest":"メッセージを作成する","requestId":"受付番号","serviceEnquiry":"メニューのお問い合わせ","yourMessageIsReady":"ご予約リクエストの準備ができました！","addService":"+ メニューを追加","optionEmail":"方法1 — メールで送る","optionMessage":"方法2 — メッセージで送る","sendByEmail":"メールで問い合わせを送る","copyMessage":"内容をコピー","callUs":"電話する","copiedPaste":"コピーしました。{app}に貼り付けて送信してください。","copied":"内容をコピーしました。","service":"メニュー","duration":"時間","guests":"人数","remove":"メニューを削除","minutes":"{d}分","notYetSubmitted":"まだ送信されていません","sendRequestNote":"メールまたはご希望のメッセージアプリから Trees Spa へリクエストを送信してください。ご予約は、スタッフからの返信をもって確定となります。"}},"ko":{"emailBody":"안녕하세요 Trees Spa 🌿 예약 가능할까요?\n{services}\n{preferred_date} {preferred_time} · {guests}명\n합계: {estimated_total}\n이름: {customer_name}\n전화: {phone}\n메모: {notes}\n번호: {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"안녕하세요 Trees Spa 🌿 예약 가능할까요?\n{services}\n{preferred_date} {preferred_time} · {guests}명\n합계: {estimated_total}\n이름: {customer_name}\n전화: {phone}\n메모: {notes}\n번호: {request_id}","ui":{"availabilityDisclaimer":"예약 가능 여부는 실시간으로 달라질 수 있습니다. 희망 시간은 Trees Spa의 확인을 받은 뒤에만 확정됩니다.","bookOnFresha":"지금 예약하기","checkAvailability":"예약 가능 여부 확인","contactTreesSpa":"Trees Spa에 문의하기","disclaimer":"이 내용은 예약 확정이 아닌 문의입니다. Trees Spa에서 예약 가능 여부와 최종 금액을 확인한 뒤 연락드리겠습니다.","enquireNow":"문의하기","enquiryDetails":"문의 내용","estimatedTotal":"예상 금액","myEnquiry":"내 문의","planYourSpaVisit":"스파 방문 계획하기","prepareMyRequest":"문의 내용 만들기","requestId":"문의 번호","serviceEnquiry":"서비스 문의","yourMessageIsReady":"예약 요청이 준비됐어요!","addService":"+ 서비스 추가","optionEmail":"방법 1 — 이메일로 보내기","optionMessage":"방법 2 — 메시지로 보내기","sendByEmail":"이메일로 문의 보내기","copyMessage":"내용 복사","callUs":"전화하기","copiedPaste":"복사했어요 — {app}에 붙여넣고 보내기를 눌러 주세요.","copied":"내용을 복사했어요.","service":"서비스","duration":"시간","guests":"인원","remove":"서비스 삭제","minutes":"{d}분","notYetSubmitted":"아직 전송되지 않았어요","sendRequestNote":"이메일 또는 선호하는 메신저 앱으로 Trees Spa에 요청을 보내 주세요. 담당 팀이 답장한 뒤에야 예약이 확정됩니다."}},"ru":{"emailBody":"Здравствуйте, Trees Spa 🌿 Есть свободное время?\n{services}\n{preferred_date} {preferred_time} · гостей: {guests}\nИтого: {estimated_total}\nИмя: {customer_name}\nТел: {phone}\nЗаметки: {notes}\nНомер: {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"Здравствуйте, Trees Spa 🌿 Есть свободное время?\n{services}\n{preferred_date} {preferred_time} · гостей: {guests}\nИтого: {estimated_total}\nИмя: {customer_name}\nТел: {phone}\nЗаметки: {notes}\nНомер: {request_id}","ui":{"availabilityDisclaimer":"Свободное время может измениться в любой момент. Желаемое время считается забронированным только после прямого подтверждения от Trees Spa.","bookOnFresha":"Забронировать сейчас","checkAvailability":"Проверить свободное время","contactTreesSpa":"Связаться с Trees Spa","disclaimer":"Это запрос, а не подтверждённая бронь. Trees Spa свяжется с вами, чтобы подтвердить свободное время и итоговую сумму.","enquireNow":"Отправить запрос","enquiryDetails":"Детали запроса","estimatedTotal":"Предварительная сумма","myEnquiry":"Мой запрос","planYourSpaVisit":"Спланируйте визит в спа","prepareMyRequest":"Подготовить мой запрос","requestId":"Номер запроса","serviceEnquiry":"Запрос услуги","yourMessageIsReady":"Ваш запрос на бронирование готов!","addService":"+ Добавить услугу","optionEmail":"Способ 1 — Отправить по email","optionMessage":"Способ 2 — Отправить сообщением","sendByEmail":"Отправить запрос по email","copyMessage":"Скопировать сообщение","callUs":"Позвонить нам","copiedPaste":"Скопировано — вставьте в {app} и нажмите «Отправить».","copied":"Сообщение скопировано.","service":"Услуга","duration":"Длительность","guests":"Гости","remove":"Удалить услугу","minutes":"{d} мин","notYetSubmitted":"Ещё не отправлено","sendRequestNote":"Отправьте запрос в Trees Spa по email или через удобный вам мессенджер. Запись будет подтверждена только после ответа нашей команды."}},"th":{"emailBody":"สวัสดี Trees Spa 🌿 มีเวลาว่างไหมคะ/ครับ\n{services}\n{preferred_date} {preferred_time} · {guests} ท่าน\nรวม: {estimated_total}\nชื่อ: {customer_name}\nโทร: {phone}\nหมายเหตุ: {notes}\nรหัส: {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"สวัสดี Trees Spa 🌿 มีเวลาว่างไหมคะ/ครับ\n{services}\n{preferred_date} {preferred_time} · {guests} ท่าน\nรวม: {estimated_total}\nชื่อ: {customer_name}\nโทร: {phone}\nหมายเหตุ: {notes}\nรหัส: {request_id}","ui":{"availabilityDisclaimer":"เวลาว่างอาจเปลี่ยนแปลงได้ตลอดเวลา เวลาที่คุณเลือกจะถือว่าจองสำเร็จก็ต่อเมื่อ Trees Spa ยืนยันกับคุณโดยตรงแล้วเท่านั้น","bookOnFresha":"จองเลย","checkAvailability":"เช็กเวลาว่าง","contactTreesSpa":"ติดต่อ Trees Spa","disclaimer":"นี่เป็นการสอบถามเท่านั้น ยังไม่ใช่การจองที่ยืนยันแล้ว Trees Spa จะติดต่อกลับเพื่อยืนยันเวลาว่างและยอดรวมสุดท้าย","enquireNow":"สอบถามเลย","enquiryDetails":"รายละเอียดที่สอบถาม","estimatedTotal":"ยอดรวมโดยประมาณ","myEnquiry":"รายการที่ฉันสอบถาม","planYourSpaVisit":"วางแผนมาทำสปา","prepareMyRequest":"สร้างข้อความของฉัน","requestId":"รหัสคำขอ","serviceEnquiry":"สอบถามบริการ","yourMessageIsReady":"คำขอจองของคุณพร้อมแล้ว!","addService":"+ เพิ่มบริการ","optionEmail":"วิธีที่ 1 — ส่งทางอีเมล","optionMessage":"วิธีที่ 2 — ส่งทางข้อความ","sendByEmail":"ส่งคำขอทางอีเมล","copyMessage":"คัดลอกข้อความ","callUs":"โทรหาเรา","copiedPaste":"คัดลอกแล้ว วางใน {app} แล้วกดส่งได้เลย","copied":"คัดลอกข้อความแล้ว","service":"บริการ","duration":"ระยะเวลา","guests":"จำนวนท่าน","remove":"ลบบริการ","minutes":"{d} นาที","notYetSubmitted":"ยังไม่ได้ส่ง","sendRequestNote":"โปรดส่งคำขอไปยัง Trees Spa ทางอีเมลหรือแอปข้อความที่คุณสะดวก การนัดหมายจะยืนยันได้ก็ต่อเมื่อทีมงานของเราตอบกลับแล้วเท่านั้น"}},"vi":{"emailBody":"Xin chào Trees Spa 🌿 Còn lịch không ạ?\n{services}\n{preferred_date} {preferred_time} · {guests} khách\nTổng: {estimated_total}\nTên: {customer_name}\nSĐT: {phone}\nGhi chú: {notes}\nMã: {request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"Xin chào Trees Spa 🌿 Còn lịch không ạ?\n{services}\n{preferred_date} {preferred_time} · {guests} khách\nTổng: {estimated_total}\nTên: {customer_name}\nSĐT: {phone}\nGhi chú: {notes}\nMã: {request_id}","ui":{"availabilityDisclaimer":"Lịch trống có thể thay đổi theo thời gian. Khung giờ bạn chọn chỉ được giữ chỗ sau khi Trees Spa xác nhận trực tiếp với bạn.","bookOnFresha":"Đặt lịch ngay","checkAvailability":"Kiểm tra lịch trống","contactTreesSpa":"Liên hệ Trees Spa","disclaimer":"Đây là yêu cầu hỏi lịch, chưa phải lịch hẹn đã được xác nhận. Trees Spa sẽ liên hệ lại để xác nhận thời gian còn trống và tổng chi phí cuối cùng.","enquireNow":"Hỏi lịch ngay","enquiryDetails":"Chi tiết yêu cầu","estimatedTotal":"Tổng tạm tính","myEnquiry":"Yêu cầu của tôi","planYourSpaVisit":"Chuẩn bị buổi spa của bạn","prepareMyRequest":"Tạo nội dung yêu cầu","requestId":"Mã yêu cầu","serviceEnquiry":"Yêu cầu dịch vụ","yourMessageIsReady":"Yêu cầu đặt lịch của bạn đã sẵn sàng!","addService":"+ Thêm dịch vụ","optionEmail":"Cách 1 — Gửi bằng Email","optionMessage":"Cách 2 — Gửi bằng tin nhắn","sendByEmail":"Gửi yêu cầu bằng Email","copyMessage":"Sao chép nội dung","callUs":"Gọi cho spa","copiedPaste":"Đã sao chép — dán vào {app} rồi nhấn Gửi.","copied":"Đã sao chép nội dung.","service":"Dịch vụ","duration":"Thời lượng","guests":"Số khách","remove":"Xoá dịch vụ","minutes":"{d} phút","notYetSubmitted":"Chưa được gửi","sendRequestNote":"Vui lòng gửi yêu cầu tới Trees Spa qua Email hoặc ứng dụng nhắn tin bạn chọn. Lịch hẹn chỉ được xác nhận khi đội ngũ Trees Spa phản hồi."}},"zh-CN":{"emailBody":"您好 Trees Spa 🌿 可以预约吗？\n{services}\n{preferred_date} {preferred_time} · {guests}位\n总计：{estimated_total}\n姓名：{customer_name}\n电话：{phone}\n备注：{notes}\n编号：{request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"您好 Trees Spa 🌿 可以预约吗？\n{services}\n{preferred_date} {preferred_time} · {guests}位\n总计：{estimated_total}\n姓名：{customer_name}\n电话：{phone}\n备注：{notes}\n编号：{request_id}","ui":{"availabilityDisclaimer":"可预约时段随时可能变动。您选择的时间需经 Trees Spa 直接确认后，才算预留成功。","bookOnFresha":"立即预约","checkAvailability":"查看可预约时间","contactTreesSpa":"联系 Trees Spa","disclaimer":"这只是咨询信息，并非已确认的预约。Trees Spa 会与您联系，确认是否有空位及最终总价。","enquireNow":"立即咨询","enquiryDetails":"咨询详情","estimatedTotal":"预估总价","myEnquiry":"我的咨询","planYourSpaVisit":"安排您的 SPA 体验","prepareMyRequest":"生成咨询信息","requestId":"咨询编号","serviceEnquiry":"服务咨询","yourMessageIsReady":"您的预约请求已准备好！","addService":"+ 添加服务","optionEmail":"方式一 — 通过邮箱发送","optionMessage":"方式二 — 通过消息发送","sendByEmail":"通过邮箱发送咨询","copyMessage":"复制内容","callUs":"致电我们","copiedPaste":"已复制，请粘贴到 {app} 后发送。","copied":"内容已复制。","service":"服务","duration":"时长","guests":"人数","remove":"删除服务","minutes":"{d} 分钟","notYetSubmitted":"尚未发送","sendRequestNote":"请通过电子邮件或您常用的消息应用将请求发送给 Trees Spa。只有在我们的团队回复后，预约才算确认。"}},"zh-TW":{"emailBody":"您好 Trees Spa 🌿 可以預約嗎？\n{services}\n{preferred_date} {preferred_time} · {guests}位\n總計：{estimated_total}\n姓名：{customer_name}\n電話：{phone}\n備註：{notes}\n編號：{request_id}","emailSubject":"[{request_id}] {services} · {preferred_date}","message":"您好 Trees Spa 🌿 可以預約嗎？\n{services}\n{preferred_date} {preferred_time} · {guests}位\n總計：{estimated_total}\n姓名：{customer_name}\n電話：{phone}\n備註：{notes}\n編號：{request_id}","ui":{"availabilityDisclaimer":"可預約時段隨時可能變動。您選擇的時段須經 Trees Spa 直接確認後，才算保留成功。","bookOnFresha":"立即預約","checkAvailability":"查詢可預約時段","contactTreesSpa":"聯絡 Trees Spa","disclaimer":"這僅是詢問訊息，並非已確認的預約。Trees Spa 將與您聯繫，確認是否有空位及最終總金額。","enquireNow":"立即詢問","enquiryDetails":"詢問內容","estimatedTotal":"預估總金額","myEnquiry":"我的詢問","planYourSpaVisit":"規劃您的 SPA 體驗","prepareMyRequest":"產生詢問訊息","requestId":"詢問編號","serviceEnquiry":"療程詢問","yourMessageIsReady":"您的預約請求已準備好！","addService":"+ 新增療程","optionEmail":"方式一 — 用 Email 傳送","optionMessage":"方式二 — 用訊息傳送","sendByEmail":"用 Email 傳送詢問","copyMessage":"複製內容","callUs":"打電話給我們","copiedPaste":"已複製，請貼到 {app} 後傳送。","copied":"內容已複製。","service":"療程","duration":"時間","guests":"人數","remove":"刪除療程","minutes":"{d} 分鐘","notYetSubmitted":"尚未傳送","sendRequestNote":"請透過 Email 或您常用的訊息應用程式將請求傳送給 Trees Spa。只有在我們的團隊回覆後，預約才算確認。"}},"zh-HK":{"emailBody": "你好 Trees Spa 🌿 想問吓有冇位？\n{services}\n{preferred_date} {preferred_time} · {guests}位\n總計：{estimated_total}\n姓名：{customer_name}\n電話：{phone}\n備註：{notes}\n編號：{request_id}", "emailSubject": "[{request_id}] {services} · {preferred_date}", "message": "你好 Trees Spa 🌿 想問吓有冇位？\n{services}\n{preferred_date} {preferred_time} · {guests}位\n總計：{estimated_total}\n姓名：{customer_name}\n電話：{phone}\n備註：{notes}\n編號：{request_id}", "ui": {"availabilityDisclaimer": "可預約嘅時段隨時會變。您揀嘅時間要等 Trees Spa 直接同您確認，先算留位成功。", "bookOnFresha": "立即預約", "checkAvailability": "查詢可預約時段", "contactTreesSpa": "聯絡 Trees Spa", "disclaimer": "呢個只係查詢，唔係已確認嘅預約。Trees Spa 會聯絡您，確認有冇位同最終總金額。", "enquireNow": "立即查詢", "enquiryDetails": "查詢內容", "estimatedTotal": "預計總金額", "myEnquiry": "我嘅查詢", "planYourSpaVisit": "計劃您嘅 SPA 體驗", "prepareMyRequest": "整好查詢訊息", "requestId": "查詢編號", "serviceEnquiry": "療程查詢", "yourMessageIsReady": "您嘅預約請求已經準備好！", "addService": "+ 加多項療程", "optionEmail": "方法一 — 用 Email 傳送", "optionMessage": "方法二 — 用訊息傳送", "sendByEmail": "用 Email 傳送查詢", "copyMessage": "複製內容", "callUs": "打電話俾我哋", "copiedPaste": "已經複製，請貼去 {app} 再傳送。", "copied": "內容已經複製。", "service": "療程", "duration": "時間", "guests": "人數", "remove": "刪除療程", "minutes": "{d} 分鐘", "notYetSubmitted": "仲未傳送", "sendRequestNote": "請用 Email 或者您常用嘅訊息程式，將請求傳送俾 Trees Spa。要等我哋團隊回覆，預約先算確認。"}}};
+function lang(){var l=((window.TreesSpaI18n&&TreesSpaI18n.lang())||'en').toLowerCase();if(l==='zh-cn')return 'zh-CN';if(l==='zh-tw')return 'zh-TW';if(l==='zh-hk')return 'zh-HK';return TPL[l]?l:'en';} /* v13.39: zh enquiry templates incl. Cantonese zh-HK */
+function T(){return TPL[lang()]||TPL.en;}
+/* v13.3: dropdown items in guest language (natural names from static dictionaries). */
+function svcName(n){return (window.TreesSpaI18n&&TreesSpaI18n.t(n))||n;} /* v13.36 package names translate too */
+function svcEn(name){var cat=catalog();for(var i=0;i<cat.length;i++){if(cat[i].service===name)return name;}
+ for(var j=0;j<cat.length;j++){if(svcName(cat[j].service)===name)return cat[j].service;}return name;}
+function money(n){return Math.round(n).toLocaleString('en-US');}
+function reqId(){var d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date()).replace(/-/g,'');
+ var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r='',a=new Uint8Array(6);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach(function(_,i){a[i]=Math.random()*256});
+ a.forEach(function(x){r+=c[x%c.length]});return 'TS-REQ-'+d+'-'+r;}
+var lines=[],rid='',hhActive=false;
+var HH_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#fff" d="M10 1.8h4v2.1h-4zM5.2 3.6l1.7-1.2 1.2 1.7-1.7 1.2zM17.1 4.1l1.2-1.7 1.7 1.2-1.2 1.7z"/><circle cx="12" cy="14" r="8.2" fill="none" stroke="#fff" stroke-width="2.2"/><path fill="#fff" d="M12 14V8.2A5.8 5.8 0 0 1 17.8 14z"/></svg>'; /* v13.22 stopwatch icon */
+/* v13.15: Happy Hour — start 09:00-13:00 gets 40% OFF (instead of 30%) */
+function effUnit(l){return hhActive?l.unit:Math.round((l.original||Math.round(l.unit/0.6))*0.7/1000)*1000;} /* v13.29: reference unit = Happy Hour 40% OFF; rest of day = 30% OFF original */
+function catalog(){var base=[['Aroma Treatment',60,330000,550000],['Aroma Treatment',90,414000,690000],['Aroma Treatment',120,474000,790000],['Shiatsu Treatment',60,330000,550000],['Shiatsu Treatment',90,414000,690000],['Shiatsu Treatment',120,474000,790000],['Hot Stone Treatment',60,330000,550000],['Hot Stone Treatment',90,414000,690000],['Hot Stone Treatment',120,474000,790000],['Back / Neck / Shoulder',60,330000,550000],['Back / Neck / Shoulder',90,414000,690000],['Back / Neck / Shoulder',120,474000,790000],['Foot Reflexology',60,330000,550000],['Foot Reflexology',90,414000,690000],['Foot Reflexology',120,474000,790000],['Herbal Treatment',60,330000,550000],['Herbal Treatment',90,414000,690000],['Herbal Treatment',120,474000,790000],['Candle Treatment',60,330000,550000],['Candle Treatment',90,414000,690000],['Candle Treatment',120,474000,790000],['Relaxing Facial',60,234000,390000],['Anti-Aging Facial',60,390000,650000],['Body Scrub',60,234000,390000],['Body Scrub & Wrap',60,234000,390000],['Nourishing Hairwash',60,234000,390000],['Hairwash',45,114000,190000],['Renewing Package',120,474000,790000],['Charming Package',150,714000,1190000],['Relaxing Package',150,774000,1290000],['Trees Spa Package',150,1014000,1690000]];
+ return base.map(function(x){return{service:x[0],duration:x[1],unit:x[2],original:x[3]}});}
+function totals(){var o=0,e=0;lines.forEach(function(l){o+=(l.original||l.unit)*l.guests;e+=effUnit(l)*l.guests});return{original:o,estimated:e,discount:o-e};}
+function fill(str,v){return str.replace(/\{(\w+)\}/g,function(_,k){return v[k]==null?'':v[k]}).replace(/\n[^\n]*:\s*\n/g,'\n').replace(/\n{3,}/g,'\n\n');}
+function buildMsg(email){var f=document.querySelector('.ts-drawer-form');if(!f)return'';
+ var v={request_id:rid,customer_name:(f['your-name']||{}).value||'',phone:(f['your-phone']||{}).value||'',email:(f['your-email']||{}).value||'',
+ preferred_date:(f['booking-date']||{}).value||'',preferred_time:(f['booking-time']||{}).value||'',
+ services:lines.map(function(l){return '- '+svcName(l.service)+' · '+l.duration+' '+fill(T().ui.minutes,{d:''}).trim()+' · x'+l.guests+' · '+money(effUnit(l)*l.guests)+' VND'}).join('\n'),
+ guests:lines.reduce(function(a,l){return a+l.guests},0),estimated_total:money(totals().estimated)+' VND'+(hhActive?' (40% OFF Happy Hour)':' (30% OFF)') /* v13.5: message/email VND only — no FX conversion (avoid implying foreign currency accepted) */,notes:(f['your-note']||{}).value||''};
+ var out=fill(email?T().emailBody:T().message,v);if(v.email)out+='\nEmail: '+v.email;return out;}
+function init(){
+ /* wording + mobile bar + policy */
+ document.querySelectorAll('a,button').forEach(function(a){var t=a.textContent.trim();
+  if(t==='Book instantly!')a.textContent=T().ui.bookOnFresha;
+  /* v13.33: Book Now stays Book Now everywhere. */
+  if(t==='Booking Terms')a.textContent='Enquiry & Appointment Policy';});
+ var mb=document.querySelector('.ts-mobile-bar,.ts-mb-bar'); 
+ if(mb){mb.innerHTML='<a href="tel:+84888343779">'+window.tsT('Call')+'</a><a target="_blank" rel="noopener" href="https://wa.me/84888343779">WhatsApp</a><button type="button" class="ts-mb-check" style="background:#c9a45c;color:#123524;font-weight:700">'+T().ui.checkAvailability+'</button>';
+  mb.querySelector('.ts-mb-check').addEventListener('click',function(){if(window.TreesSpaBook)TreesSpaBook('Aroma Treatment','90 min','414,000 VND','',{original:'690,000 VND',percent:40});});document.addEventListener('ts:langchange',function(){var a=mb.querySelector('a');if(a)a.textContent=window.tsT('Call');var c=mb.querySelector('.ts-mb-check');if(c)c.textContent=T().ui.checkAvailability;});}
+ /* v13.7: enquiry text belongs ONLY on the Enquiry & Appointment Policy page — remove copies elsewhere, keep at most one */
+ document.querySelectorAll('.ts-enquiry-policy').forEach(function(el,i){if(!/booking-terms/.test(location.pathname)||i>0)el.remove();});
+ if(/booking-terms/.test(location.pathname)&&!document.querySelector('.ts-enquiry-policy')&&document.body.textContent.indexOf('Enquiries and Appointment Confirmation')<0){
+  var sec=document.createElement('section');sec.className='ts-enquiry-policy';
+  sec.innerHTML='<h2>Enquiries and Appointment Confirmation</h2><p>Our website allows visitors to explore our services, view estimated prices and prepare enquiries for our reception team.</p><p>A Request ID is generated for communication and reference purposes only. Generating a Request ID does not reserve an appointment or guarantee availability.</p><p>Preparing a request on this website does not submit it to Trees Spa. Guests must send their enquiry by Email or their preferred messaging app. Appointments are confirmed directly by Trees Spa following a review of availability, service details and final pricing; a Request ID is not a confirmation number.</p><p>Appointments made through Fresha are subject to the applicable booking terms displayed on that platform.</p><p>Last appointment start: 20:00. Open daily 09:00–22:00.</p>';
+  (document.querySelector('.entry-content')||document.body).appendChild(sec);}
+ var form=document.querySelector('.ts-drawer-form');if(!form)return;
+ /* multi-service UI */
+ var box=document.createElement('div');box.className='ts-enquiry-lines';
+ box.innerHTML='<strong class="ts-enq-title"></strong><div class="ts-lines"></div><button type="button" class="ts-add-line"></button><p class="ts-est"></p><p class="ts-disc"></p>';
+ function boxLabels(){box.querySelector('.ts-enq-title').textContent=T().ui.serviceEnquiry;box.querySelector('.ts-add-line').textContent=T().ui.addService;box.querySelector('.ts-disc').textContent=T().ui.availabilityDisclaimer;var sb=form.querySelector('.ts-drawer-submit');if(sb)sb.textContent=T().ui.prepareMyRequest;}
+ boxLabels();document.addEventListener('ts:langchange',function(){boxLabels();render();});
+ /* v13.4: ONE total only — enquiry lines are the source of truth.
+    Hide summary price (was a second, conflicting Estimated total) and
+    the duplicate form Guests field (guests are per service line). */
+ var gl=form.guests&&form.guests.closest('label');if(gl)gl.style.display='none';
+ var drawerEl=form.closest('.ts-drawer'),wasOpen=false;
+ if(drawerEl)new MutationObserver(function(){var open=drawerEl.classList.contains('ts-open');if(open&&!wasOpen){rid='';box.style.display='';if(gl)gl.style.display='none';}wasOpen=open;}).observe(drawerEl,{attributes:true,attributeFilter:['class']});
+ form.insertBefore(box,form.querySelector('.ts-drawer-submit'));
+ function render(){var ti=form['booking-time'];if(ti&&ti.value){var pp=ti.value.split(':');var mm=(+pp[0])*60+(+pp[1]||0);hhActive=(mm>=9*60&&mm<=13*60);var hn=form.querySelector('.ts-hh-note');if(hn){hn.hidden=!hhActive;hn.innerHTML=HH_ICON;hn.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');hn.setAttribute('aria-label',hn.title);}}var host=box.querySelector('.ts-lines');host.innerHTML='';var cat=catalog();
+  var names=[];cat.forEach(function(c){if(names.indexOf(c.service)<0)names.push(c.service)});
+  if(lines[0]&&names.indexOf(lines[0].service)<0)names.unshift(lines[0].service);
+  lines.forEach(function(l,i){var row=document.createElement('div');row.className='ts-line';
+   var sel=document.createElement('select');sel.className='ts-line-service notranslate';sel.setAttribute('aria-label',T().ui.service);
+   names.forEach(function(n){var o=document.createElement('option');o.value=n;o.textContent=svcName(n);if(n===l.service)o.selected=true;sel.appendChild(o);});
+   var dsel=document.createElement('select');dsel.className='ts-line-dur';dsel.setAttribute('aria-label',T().ui.duration);
+   cat.filter(function(c){return c.service===l.service}).forEach(function(c){var o=document.createElement('option');o.value=c.duration;o.textContent=fill(T().ui.minutes,{d:c.duration});if(c.duration===l.duration)o.selected=true;dsel.appendChild(o);});
+   if(!dsel.options.length){var o=document.createElement('option');o.value=l.duration;o.textContent=fill(T().ui.minutes,{d:l.duration});dsel.appendChild(o);}
+   var gin=document.createElement('input');gin.type='number';gin.min='1';gin.max='5';gin.value=l.guests;gin.setAttribute('aria-label',T().ui.guests);gin.className='ts-line-guests';
+   var lab=document.createElement('span');lab.className='ts-line-labels';lab.textContent=T().ui.duration+' · '+T().ui.guests;
+   var price=document.createElement('span');price.className='ts-line-price notranslate';price.textContent=money(effUnit(l)*l.guests)+' VND';
+   var lb=document.createElement('span');lb.className='ts-hh-price-badge ts-hh-line-badge notranslate';lb.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');lb.setAttribute('aria-label',lb.title);lb.innerHTML=HH_ICON; /* v13.36 clock icon only during Happy Hour */if(hhActive)price.appendChild(lb); /* v13.30 badge beside line price */
+   var conv=document.createElement('span');conv.className='ts-usd ts-line-conv notranslate';conv.setAttribute('data-vnd',effUnit(l)*l.guests);price.appendChild(document.createTextNode(' '));price.appendChild(conv);
+   row.appendChild(sel);
+   var sub=document.createElement('div');sub.className='ts-line-sub';sub.appendChild(dsel);sub.appendChild(gin);sub.appendChild(price);
+   if(lines.length>1){var del=document.createElement('button');del.type='button';del.className='ts-line-del';del.textContent='×';del.setAttribute('aria-label',T().ui.remove);del.addEventListener('click',function(){lines.splice(i,1);render()});sub.appendChild(del);}
+   row.appendChild(sub);host.appendChild(row);
+   sel.addEventListener('change',function(){var c=cat.filter(function(x){return x.service===sel.value})[0];if(c){l.service=c.service;l.duration=c.duration;l.unit=c.unit;l.original=c.original;}render();});
+   dsel.addEventListener('change',function(){var c=cat.filter(function(x){return x.service===l.service&&x.duration===+dsel.value})[0];if(c){l.duration=c.duration;l.unit=c.unit;l.original=c.original;}render();});
+   gin.addEventListener('change',function(){l.guests=Math.min(5,Math.max(1,+gin.value||1));if(i===0&&form.guests)form.guests.value=String(Math.min(5,l.guests));render();});});
+  var t=totals();var est=box.querySelector('.ts-est');
+  est.textContent=T().ui.estimatedTotal+': '+money(t.estimated)+' VND ';
+  var ec=document.createElement('span');ec.className='ts-usd ts-est-conv notranslate';ec.setAttribute('data-vnd',t.estimated);est.appendChild(ec);
+  {var hb=document.createElement('span');hb.className='ts-hh-price-badge notranslate';hb.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');hb.setAttribute('aria-label',hb.title);hb.innerHTML=HH_ICON;if(hhActive)est.insertBefore(hb,ec);}
+  if(window.TreesSpaCurrency)TreesSpaCurrency.render();}
+ box.querySelector('.ts-add-line').addEventListener('click',function(){var c=catalog()[0]||{service:'Aroma Treatment',duration:90,unit:414000,original:690000};
+  lines.push({service:c.service,duration:c.duration,guests:1,unit:c.unit,original:c.original});render();});
+ /* sync first line when drawer opens */
+ var lastKey='';
+ new MutationObserver(function(){var sm=document.querySelector('.ts-drawer-summary');var st=sm&&sm.querySelector('strong');if(!st)return;
+  var price=sm.querySelector('.ts-drawer-price');var vnd=price?price.textContent.match(/([\d,]+)\s*VND/g):null;
+  var guests=parseInt((form.guests||{}).value,10)||1;
+  var total=vnd?parseInt(vnd[vnd.length-1].replace(/[^\d]/g,''),10):0; /* last VND = estimated total; ignore converted-currency estimate */
+  var unit=total?Math.round(total/guests):414000;
+  var dm=sm.textContent.match(/(\d+)\s*min/);var dur=dm?+dm[1]:90;
+  var name=svcEn(st.textContent.trim());var key=name+'|'+dur+'|'+unit+'|'+guests;
+  if(key!==lastKey){lastKey=key;rid='';box.style.display='';var gl2=form.guests&&form.guests.closest('label');if(gl2)gl2.style.display='none';var cat=catalog().filter(function(c){return c.service===name&&c.duration===dur})[0];
+   var first=cat?{service:name,duration:dur,guests:guests,unit:cat.unit,original:cat.original}:{service:name,duration:dur,guests:guests,unit:unit,original:Math.round(unit/0.6/1000)*1000};
+   if(lines.length)lines[0]=first;else lines=[first];render();}}).observe(document.querySelector('.ts-drawer-summary'),{childList:true,subtree:true});
+ if(form.guests)form.guests.addEventListener('change',function(){if(lines[0]){lines[0].guests=parseInt(form.guests.value,10)||1;render();}});
+ /* v13.15: Happy Hour note beside Time; 09:00-13:00 start => 40% OFF */
+ var timeIn=form['booking-time'],hhNote=document.createElement('span');hhNote.className='ts-hh-note notranslate';hhNote.innerHTML=HH_ICON;hhNote.title=window.tsT('40% OFF Happy Hour');hhNote.setAttribute('aria-label',hhNote.title);hhNote.hidden=true;
+ if(timeIn){var hhRow=timeIn.closest('.ts-drawer-row');if(hhRow)hhRow.appendChild(hhNote);else timeIn.insertAdjacentElement('afterend',hhNote);
+  var updHH=function(){var p=(timeIn.value||'').split(':');var m=(+p[0])*60+(+p[1]||0);var on=(m>=9*60&&m<=13*60);hhNote.hidden=!on;hhNote.style.display=on?'inline-flex':'none';hhNote.innerHTML=HH_ICON;hhNote.title=window.tsT(on?'40% OFF Happy Hour':'30% OFF');hhNote.setAttribute('aria-label',hhNote.title);if(on!==hhActive||timeIn.dataset.hhVal!==timeIn.value){timeIn.dataset.hhVal=timeIn.value;hhActive=on;render();}};
+  timeIn.addEventListener('input',updHH);timeIn.addEventListener('change',updHH);timeIn.addEventListener('blur',updHH);setInterval(function(){updHH();},400);updHH();} /* v13.30 poll-sync price+badge with Time */
+ var submit=form.querySelector('.ts-drawer-submit');if(submit)submit.textContent=T().ui.prepareMyRequest;
+ function validTime(){var d=(form['booking-date']||{}).value||'',tm=(form['booking-time']||{}).value||'';var parts=tm.split(':');var start=(+parts[0])*60+(+parts[1]||0);var longest=lines.reduce(function(a,l){return Math.max(a,l.duration||0)},0);
+  var today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date());
+  var nowParts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':');
+  var now=(+nowParts[0])*60+(+nowParts[1]);
+  return d>=today && start<=20*60 && start+longest<=22*60 && (d>today || start>now);}
+ document.addEventListener('submit',function(e){if(e.target!==form)return;e.preventDefault();e.stopImmediatePropagation();
+  if(!validTime()){alert(window.tsT('Please choose a future time. Last start is 20:00 and treatments end by 22:00.'));return;}
+  if(!lines.length)lines=[{service:'Aroma Treatment',duration:90,guests:1,unit:414000,original:690000}];
+  if(!rid)rid=reqId();
+  if(window.tsTrack)tsTrack('enquiry_prepare',{request_id:rid});
+  var msg=buildMsg(false),em=buildMsg(true),subj=fill(T().emailSubject,{request_id:rid,preferred_date:(form['booking-date']||{}).value||'',guests:lines.reduce(function(a,l){return a+l.guests},0),services:lines.map(function(l){return svcName(l.service)}).join(', '),customer_name:(form['your-name']||{}).value||''});
+  var succ=form.querySelector('.ts-drawer-success');
+  form.querySelectorAll('label,.ts-drawer-row,.ts-drawer-submit,.ts-drawer-alt,.ts-enquiry-lines').forEach(function(el){el.style.display='none'});
+  succ.hidden=false;
+  succ.innerHTML='<h3 class="ts-success-title">'+T().ui.yourMessageIsReady+'</h3><p class="ts-success-label">'+T().ui.requestId+'</p><p class="ts-success-num notranslate">'+rid+'</p><p class="ts-not-submitted">'+T().ui.notYetSubmitted+'</p><p class="ts-success-note">'+T().ui.sendRequestNote+'</p><div class="ts-channels"></div><p class="ts-toast" role="status"></p>'; /* v13.24: ready, not submitted; no review block — guest picks Email/messenger directly */
+  var host=succ.querySelector('.ts-channels'),toast=succ.querySelector('.ts-toast');
+  function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(msg);var ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();return Promise.resolve();}
+  var BUB='M12 3C6.5 3 2 6.6 2 11.1c0 2.9 1.9 5.4 4.7 6.8-.2.8-.8 2.8-1 3.4 0 .1 0 .2.1.3.1.1.2.1.3 0 .4-.2 4.3-2.8 5-3.2.3 0 .6.1.9.1 5.5 0 10-3.6 10-8.1S17.5 3 12 3z';
+  function blogo(bg,inner){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+bg+'" d="'+BUB+'"/>'+inner+'</svg>';}
+  function btxt(t,fg,fs){return '<text x="12" y="13.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="'+fs+'" font-weight="800" font-style="italic" fill="'+fg+'">'+t+'</text>';}
+  var LOGOS={'WhatsApp':blogo('#fff','<path fill="#1faa55" transform="translate(5.4 4.4) scale(.55)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>'),
+  'KakaoTalk':blogo('#3c1e1e',btxt('TALK','#fee500','5.2')),
+  'Zalo':blogo('#fff',btxt('Zalo','#0068ff','7')),
+  'LINE':blogo('#fff',btxt('LINE','#06c755','6')),
+  'Messenger':blogo('#fff','<path fill="#a033ff" d="M13.2 6.2 8.6 12.6h2.9l-1 4.2 4.9-6.4h-2.9z"/>')};
+  var sentTracked={};
+  function btn(label,href,cls,copyFirst){var a=document.createElement('a');a.className='ts-confirm-btn '+cls;a.href=href;a.setAttribute('aria-label',label);a.title=label;
+   /* v13.37: primary conversion = first send-channel click per Request ID
+      (Prepare alone is not a sent enquiry); deduped so re-clicks/other
+      channels for the same request do not double-count. */
+   if(cls!=='ts-confirm-copy'&&cls!=='ts-confirm-call')a.addEventListener('click',function(){if(sentTracked[rid])return;sentTracked[rid]=1;if(window.tsTrack)tsTrack('enquiry_channel_send',{channel:label,request_id:rid});});
+   a.innerHTML=LOGOS[label]?'<span class="ts-brand-logo notranslate" role="img" aria-label="'+label+'">'+LOGOS[label]+'</span>':'<span class="notranslate">'+label+'</span>';
+   if(href.indexOf('http')===0){a.target='_blank';a.rel='noopener';}
+   if(copyFirst)a.addEventListener('click',function(){copy().then(function(){toast.textContent=fill(T().ui.copiedPaste,{app:label});}).catch(function(){toast.textContent=T().ui.copied;});});
+   return a;}
+  var h1=document.createElement('p');h1.className='ts-confirm-opt';h1.textContent=T().ui.optionEmail;host.appendChild(h1);
+  var emBtn=btn(T().ui.sendByEmail,'mailto:treesspa@gmail.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(em),'ts-confirm-email',false);
+  emBtn.querySelector('span').classList.remove('notranslate');host.appendChild(emBtn);
+  var h2=document.createElement('p');h2.className='ts-confirm-opt';h2.textContent=T().ui.optionMessage;host.appendChild(h2);
+  var grid=document.createElement('div');grid.className='ts-confirm-grid';host.appendChild(grid);
+  grid.appendChild(btn('WhatsApp','https://wa.me/84888343779?text='+encodeURIComponent(msg),'ts-confirm-wa',false));
+  grid.appendChild(btn('KakaoTalk',((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.kakao)||'https://qr.kakao.com/talk/4m14439x5pLZgaRN9StD7gqHPWw-'),'ts-confirm-kakao',true));
+  grid.appendChild(btn('Zalo',((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.zalo)||'https://zalo.me/0888343779'),'ts-confirm-zalo2',true));
+  grid.appendChild(btn('LINE',((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.line)||'https://line.me/ti/p/EKt6MiNYWl'),'ts-confirm-line',true));
+  grid.appendChild(btn('Messenger',((window.TS_BOOK&&TS_BOOK.channels&&TS_BOOK.channels.messenger)||'https://m.me/treesspadanang'),'ts-confirm-ms',true));
+  var cp=btn(T().ui.copyMessage,'#','ts-confirm-copy',false);cp.querySelector('span').classList.remove('notranslate');
+  cp.addEventListener('click',function(ev){ev.preventDefault();copy().then(function(){toast.textContent=T().ui.copied;}).catch(function(){toast.textContent=T().ui.copied;});});grid.appendChild(cp);
+  var call=btn(T().ui.callUs,'tel:+84888343779','ts-confirm-call',false);call.querySelector('span').classList.remove('notranslate');host.appendChild(call);
+ },true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.TreesSpaEnquiry={requestId:reqId,lines:function(){return lines},totals:totals};
+})();
+
+/* v13.14: pin Happy Hour banner for first ~5 seconds of scrolling, then slide away (once per page view) */
+(function(){
+  function init(){
+    var bar=document.querySelector('.ts-announce.ts-happy-hour');
+    if(!bar||bar.dataset.tsPinInit)return;
+    bar.dataset.tsPinInit='1';
+    var started=false;
+    function start(){
+      if(started)return;
+      started=true;
+      var spacer=document.createElement('div');
+      spacer.className='ts-happy-spacer';
+      spacer.style.height=bar.offsetHeight+'px';
+      bar.parentNode.insertBefore(spacer,bar);
+      bar.classList.add('ts-pinned');
+      setTimeout(function(){
+        bar.classList.add('ts-pin-leaving');
+        setTimeout(function(){
+          bar.classList.remove('ts-pinned','ts-pin-leaving');
+          if(spacer.parentNode)spacer.parentNode.removeChild(spacer);
+        },480);
+      },5000);
+    }
+    window.addEventListener('scroll',function(){if(window.scrollY>0)start();},{passive:true});
+    window.addEventListener('wheel',function(e){if(e.deltaY>0)start();},{passive:true});
+    window.addEventListener('touchmove',start,{passive:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+/* v13.20: hero Happy Hour price is 190,000 -40% = 114,000 VND (~$4 USD) */
+(function(){
+  function setHeroPrice(){
+    var trust=document.querySelector('.ts-hero-trust');
+    if(!trust)return;
+    var now=trust.querySelector('.ts-now');
+    if(now)now.textContent='114,000';
+    var b=trust.querySelector('.ts-off-badge');
+    if(b)b.textContent=window.tsT?window.tsT('up to -40%'):'up to -40%';
+    var conv=trust.querySelector('.ts-usd');
+    if(conv){
+      conv.setAttribute('data-vnd','114000');
+      if(window.TreesSpaCurrency&&window.TreesSpaCurrency.format){
+        conv.textContent=window.TreesSpaCurrency.format(114000);
+        conv.style.display=conv.textContent?'':'none';
+      }
+    }
+  }
+  document.addEventListener('ts:langchange',function(){setTimeout(setHeroPrice,0);});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setHeroPrice);else setHeroPrice();
 })();

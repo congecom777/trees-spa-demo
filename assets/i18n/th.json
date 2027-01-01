@@ -208,7 +208,7 @@
  "Easy Enquiry": "สอบถามง่ายๆ",
  "Edit each description in the page editor to list exactly which treatments are included.": "แก้ไขคำอธิบายแต่ละรายการในตัวแก้ไขหน้า เพื่อระบุให้ชัดว่ารวมทรีตเมนต์ใดบ้าง",
  "Email": "อีเมล",
- "Email (for confirmation)": "อีเมล (สำหรับยืนยันการจอง)",
+ "Email (optional)": "อีเมล (ไม่บังคับ)",
  "Email Trees Spa": "ส่งอีเมลถึง Trees Spa",
  "Email:": "อีเมล:",
  "Enjoy 30% OFF for the Rest of the Day!": "ช่วงเวลาอื่นของวันลด 30%!",
@@ -780,5 +780,6 @@
  "60 minutes —": "60 นาที —",
  "90 minutes —": "90 นาที —",
  "120 minutes —": "120 นาที —",
- "150 minutes —": "150 นาที —"
+ "150 minutes —": "150 นาที —",
+ "Hong Kong Dollar HK$": "ดอลลาร์ฮ่องกง HK$"
 }

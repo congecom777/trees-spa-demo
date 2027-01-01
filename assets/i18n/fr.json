@@ -208,7 +208,7 @@
  "Easy Enquiry": "Demande facile",
  "Edit each description in the page editor to list exactly which treatments are included.": "Modifiez chaque description dans l’éditeur de page pour indiquer précisément les soins inclus dans le forfait.",
  "Email": "E-mail",
- "Email (for confirmation)": "E-mail (pour la confirmation)",
+ "Email (optional)": "E-mail (facultatif)",
  "Email Trees Spa": "Écrire à Trees Spa par e-mail",
  "Email:": "E-mail :",
  "Enjoy 30% OFF for the Rest of the Day!": "-30 % le reste de la journée !",
@@ -780,5 +780,6 @@
  "60 minutes —": "60 minutes —",
  "90 minutes —": "90 minutes —",
  "120 minutes —": "120 minutes —",
- "150 minutes —": "150 minutes —"
+ "150 minutes —": "150 minutes —",
+ "Hong Kong Dollar HK$": "Dollar de Hong Kong HK$"
 }

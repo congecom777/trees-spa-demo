@@ -208,7 +208,7 @@
  "Easy Enquiry": "आसान पूछताछ",
  "Edit each description in the page editor to list exactly which treatments are included.": "कौन-से ट्रीटमेंट शामिल हैं, यह साफ़ लिखने के लिए पेज एडिटर में हर विवरण बदलिए।",
  "Email": "ईमेल",
- "Email (for confirmation)": "ईमेल (कन्फ़र्मेशन के लिए)",
+ "Email (optional)": "ईमेल (वैकल्पिक)",
  "Email Trees Spa": "Trees Spa को ईमेल करें",
  "Email:": "ईमेल:",
  "Enjoy 30% OFF for the Rest of the Day!": "दिन के बाकी समय 30% OFF!",
@@ -780,5 +780,6 @@
  "60 minutes —": "60 मिनट —",
  "90 minutes —": "90 मिनट —",
  "120 minutes —": "120 मिनट —",
- "150 minutes —": "150 मिनट —"
+ "150 minutes —": "150 मिनट —",
+ "Hong Kong Dollar HK$": "हांगकांग डॉलर HK$"
 }

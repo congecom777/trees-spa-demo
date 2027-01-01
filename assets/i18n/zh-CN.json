@@ -208,7 +208,7 @@
  "Easy Enquiry": "便捷咨询",
  "Edit each description in the page editor to list exactly which treatments are included.": "在页面编辑器里改每段说明，把包含的疗程写清楚。",
  "Email": "邮箱",
- "Email (for confirmation)": "邮箱（用来寄确认信）",
+ "Email (optional)": "邮箱（选填）",
  "Email Trees Spa": "给 Trees Spa 发邮件",
  "Email:": "邮箱：",
  "Enjoy 30% OFF for the Rest of the Day!": "其余时间七折！",
@@ -780,5 +780,6 @@
  "60 minutes —": "60 分钟 —",
  "90 minutes —": "90 分钟 —",
  "120 minutes —": "120 分钟 —",
- "150 minutes —": "150 分钟 —"
+ "150 minutes —": "150 分钟 —",
+ "Hong Kong Dollar HK$": "港元 HK$"
 }
