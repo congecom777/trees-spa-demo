@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 13.42.0
+Version: 13.43.0
 Text Domain: kadence-child
 */
 /* v7.2 self-hosted subset fonts (latin + vietnamese), variable weight */
@@ -1770,4 +1770,21 @@ html[lang="vi"] .ts-drawer,html[lang="vi"] .ts-drawer-form input,html[lang="vi"]
  .ts-hh-price-badge{height:19px;padding:0 5px;margin-left:4px}
  .ts-hh-note span{font-size:11px}.ts-hh-price-badge span{font-size:10.5px}
  .ts-hh-note svg,.ts-hh-price-badge svg{width:12px;height:12px}
+}
+
+/* v13.43: enquiry line — duration never clipped. Fixed duration/guests
+   columns; price wraps badge + conversion below the amount on narrow screens. */
+.ts-line-sub{grid-template-columns:112px 54px minmax(0,1fr);gap:8px}
+.ts-line-sub:has(.ts-line-del){grid-template-columns:104px 50px minmax(0,1fr) 34px}
+.ts-line-dur{min-width:112px;padding:10px 6px!important;text-overflow:clip}
+.ts-line-sub:has(.ts-line-del) .ts-line-dur{min-width:104px}
+.ts-line-guests{min-width:0;padding:10px 6px!important}
+.ts-line-price{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;column-gap:5px;row-gap:3px;text-align:right;min-width:0}
+.ts-line-price .ts-line-conv{flex-basis:100%;text-align:right}
+.ts-line-price .ts-hh-line-badge{margin-left:0}
+@media(max-width:767px){
+ .ts-line-sub{grid-template-columns:108px 52px minmax(0,1fr);gap:7px}
+ .ts-line-sub:has(.ts-line-del){grid-template-columns:100px 48px minmax(0,1fr) 32px}
+ .ts-line-dur{min-width:108px;font-size:14.5px}
+ .ts-line-sub:has(.ts-line-del) .ts-line-dur{min-width:100px}
 }
