@@ -12,18 +12,18 @@
   "ja",
   "fr"
  ],
- "total_keys": 781,
+ "total_keys": 803,
  "counts": {
-  "ko": 781,
-  "zh-CN": 781,
-  "hi": 781,
-  "zh-TW": 781,
-  "zh-HK": 781,
-  "th": 781,
-  "ru": 781,
-  "vi": 781,
-  "ja": 781,
-  "fr": 781
+  "ko": 803,
+  "zh-CN": 803,
+  "hi": 803,
+  "zh-TW": 803,
+  "zh-HK": 803,
+  "th": 803,
+  "ru": 803,
+  "vi": 803,
+  "ja": 803,
+  "fr": 803
  },
  "entries": [
   {
@@ -248,6 +248,40 @@
    "missing_in": []
   },
   {
+   "key": "01 — Renewing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "02 — Charming Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "02 — Renewing Package",
    "category": "static-content",
    "present_in": [
@@ -265,7 +299,41 @@
    "missing_in": []
   },
   {
+   "key": "03 — Refreshing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "03 — Relaxing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "04 — Tree Signature Package",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -2118,7 +2186,41 @@
    "missing_in": []
   },
   {
+   "key": "Body scrub + body therapy + hair wash + edible bird’s nest, 150 minutes.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Body scrub + body therapy + relaxing facial, 150 minutes.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Body scrub + holistic body therapy + soothing facial, 150 minutes.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -2221,6 +2323,23 @@
   },
   {
    "key": "Body therapy + facial + nourishing hairwash, 150 minutes.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Body therapy + rejuvenating facial + nourishing hair wash, 150 minutes.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -2850,6 +2969,23 @@
   },
   {
    "key": "Charming Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Charming Package at Trees Spa Da Nang",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -4311,6 +4447,40 @@
    "missing_in": []
   },
   {
+   "key": "Experience pure renewal with a three-step ritual that leaves you glowing from head to toe. Start with a revitalizing body scrub to smooth and brighten your skin, then enjoy holistic body therapy blending rhythmic massage, warm compresses and gentle stretching to melt away tension. Finish with a soothing facial to cleanse, exfoliate and comfort your complexion.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Experience total relaxation with a calming three-step ritual designed to renew your body and mind. Flowing bodywork with warm compresses and gentle stretching melts away tension, a rejuvenating facial cleanses, exfoliates and revitalizes your skin for a radiant look, and a nourishing hair wash with soothing scalp techniques and botanical cleansers leaves you refreshed and glowing.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "FAQ",
    "category": "static-content",
    "present_in": [
@@ -5246,6 +5416,23 @@
    "missing_in": []
   },
   {
+   "key": "Good before a special occasion, photos, or when your skin needs a glow.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Good before photos, events, or as regular skin maintenance.",
    "category": "static-content",
    "present_in": [
@@ -5281,6 +5468,23 @@
   },
   {
    "key": "Good for a quick reset between sightseeing, or before dinner.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Good for a special occasion, before a flight, or the full Trees Spa experience in one visit.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -5417,6 +5621,23 @@
   },
   {
    "key": "Good to Know",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Good when you want body, face and hair cared for in one slow visit.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -6250,6 +6471,23 @@
   },
   {
    "key": "If you cannot come, a quick message helps us a lot. After repeated no-shows we may ask you to confirm by phone before holding a future slot. No no-show fee is currently charged.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Immerse yourself in a soothing ritual designed to ease weary feet and renew your mind. Enjoy a warm herbal foot soak, gentle exfoliation and heated compresses to relieve heaviness, followed by a botanical hair wash with a calming scalp massage — perfect for melting away tension and restoring natural energy.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -7507,6 +7745,23 @@
    "missing_in": []
   },
   {
+   "key": "Our most complete journey — four steps, head to toe, in one visit. A refining body scrub smooths the skin, flowing body therapy with warm compresses and gentle stretching melts away tension, and a nourishing hair wash with a scalp ritual leaves hair fresh and subtly aromatic. Then comes the finale no other ritual offers: a chilled edible bird’s nest treat, a quietly luxurious close. With optional aromatics and heated linens, every detail is tailored to your comfort, restoring softness and balance.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Our most-loved body journey. Let tension ebb away like the tide at dawn — unhurried hands, warm oils and a calm green room where time slows down and your breath finds its rhythm again.",
    "category": "static-content",
    "present_in": [
@@ -7644,6 +7899,23 @@
   },
   {
    "key": "Payment Policy | Trees Spa Da Nang",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Perfect for beginners and first-time spa guests — gentle, easy to enjoy.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -8595,6 +8867,23 @@
    "missing_in": []
   },
   {
+   "key": "Refreshing Package",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "Relax With Confidence",
    "category": "static-content",
    "present_in": [
@@ -9089,6 +9378,23 @@
   },
   {
    "key": "Rituals",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Root to Crown — perfect for beginners, a gentle first ritual",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -10210,6 +10516,23 @@
    "missing_in": []
   },
   {
+   "key": "The Tree Signature Ritual",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
    "key": "The Trees",
    "category": "static-content",
    "present_in": [
@@ -10671,6 +10994,23 @@
   {
    "key": "Treatments, facial, hairwash and body care — open daily 09:00 – 22:00 at 301 Dương Đình Nghệ, Đà Nẵng.",
    "category": "protected-identity",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Tree Signature Package",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",
@@ -11452,6 +11792,23 @@
   },
   {
    "key": "Warm essential-oil candle wax — made from soybean wax and natural oils — is poured and worked over the body, deeply moisturising the skin while a long-lasting, soothing fragrance calms the senses.",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Warm herbal foot soak, exfoliation, heated compresses + botanical hair wash, 120 minutes.",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -13288,6 +13645,23 @@
   },
   {
    "key": "“The whole experience is superb. All the staff is very accommodating and approachable.”",
+   "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "★ Our signature — the only four-step ritual, finished with edible bird’s nest",
    "category": "static-content",
    "present_in": [
     "ko",
