@@ -3,7 +3,7 @@ Theme Name: Kadence Child – Trees Spa
 Description: Child theme for Trees Spa Da Nang (v3). Brand colours, top bar, sticky header, floating contact buttons, mobile booking bar, scroll-reveal animations. Edit page content with the block editor; edit colours here or in Customizer > Additional CSS.
 Author: Trees Spa
 Template: kadence
-Version: 13.39.0
+Version: 13.41.0
 Text Domain: kadence-child
 */
 /* v7.2 self-hosted subset fonts (latin + vietnamese), variable weight */
@@ -1743,3 +1743,12 @@ html[lang="vi"] .ts-drawer,html[lang="vi"] .ts-drawer-form input,html[lang="vi"]
 }
 
 /* v13.36: whole-phrase translation cleanup in all 9 languages (ts.js) */
+
+/* v13.41: one badge format — clock + Happy Hour + discount (exact prices);
+   hero keeps up-to wording; no clock outside Happy Hour. */
+.ts-off-badge{display:inline-flex;align-items:center;gap:.34em}
+.ts-badge-hh::before{content:"";width:.98em;height:.98em;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center/contain no-repeat}
+.ts-hh-note,.ts-hh-price-badge{display:inline-flex;align-items:center;gap:5px}
+.ts-hh-note svg,.ts-hh-price-badge svg{width:15px;height:15px;flex:none}
+.ts-hh-note span,.ts-hh-price-badge span{font-size:12px;font-weight:800;white-space:nowrap}
+@media(max-width:767px){.ts-menu5 .ts-svc-from .ts-off-badge{font-size:11px;padding:1px 5px}}

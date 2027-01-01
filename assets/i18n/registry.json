@@ -12,18 +12,18 @@
   "ja",
   "fr"
  ],
- "total_keys": 780,
+ "total_keys": 781,
  "counts": {
-  "ko": 780,
-  "zh-CN": 780,
-  "hi": 780,
-  "zh-TW": 780,
-  "zh-HK": 780,
-  "th": 780,
-  "ru": 780,
-  "vi": 780,
-  "ja": 780,
-  "fr": 780
+  "ko": 781,
+  "zh-CN": 781,
+  "hi": 781,
+  "zh-TW": 781,
+  "zh-HK": 781,
+  "th": 781,
+  "ru": 781,
+  "vi": 781,
+  "ja": 781,
+  "fr": 781
  },
  "entries": [
   {
@@ -2968,7 +2968,7 @@
    "missing_in": []
   },
   {
-   "key": "Check Availability · {d} min · {price}₫",
+   "key": "Check Availability · {d} min · {price} VND",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -3580,7 +3580,7 @@
    "missing_in": []
   },
   {
-   "key": "Couple price: {x}₫",
+   "key": "Couple price: {x} VND",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -5724,6 +5724,23 @@
   {
    "key": "Happy Hour is",
    "category": "static-content",
+   "present_in": [
+    "ko",
+    "zh-CN",
+    "hi",
+    "zh-TW",
+    "zh-HK",
+    "th",
+    "ru",
+    "vi",
+    "ja",
+    "fr"
+   ],
+   "missing_in": []
+  },
+  {
+   "key": "Happy Hour up to 40% OFF",
+   "category": "dynamic-template",
    "present_in": [
     "ko",
     "zh-CN",
@@ -8357,7 +8374,7 @@
    "missing_in": []
   },
   {
-   "key": "Promotion: {x}₫",
+   "key": "Promotion: {x} VND",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -8816,7 +8833,7 @@
    "missing_in": []
   },
   {
-   "key": "Request booking · {d} min · {price}₫",
+   "key": "Request booking · {d} min · {price} VND",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -12437,7 +12454,7 @@
    "missing_in": []
   },
   {
-   "key": "from 385,000₫",
+   "key": "from 385,000 VND",
    "category": "static-content",
    "present_in": [
     "ko",
@@ -12454,7 +12471,7 @@
    "missing_in": []
   },
   {
-   "key": "from {price}₫",
+   "key": "from {price} VND",
    "category": "dynamic-template",
    "present_in": [
     "ko",
@@ -12727,7 +12744,7 @@
   },
   {
    "key": "up to -40%",
-   "category": "dynamic-template",
+   "category": "static-content",
    "present_in": [
     "ko",
     "zh-CN",

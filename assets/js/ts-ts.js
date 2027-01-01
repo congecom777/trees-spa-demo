@@ -275,8 +275,25 @@
   /* v13.31: static 'from {price}' labels repaint per language (parent is notranslate). */
   document.addEventListener('ts:langchange', function () {
     document.querySelectorAll('.ts-from-price').forEach(function (el) {
-      if (!el.dataset.fromPrice) { var m = el.textContent.match(/([\d,]+)₫/); if (m && /^from\s/.test(el.textContent.trim())) el.dataset.fromPrice = m[1]; }
-      if (el.dataset.fromPrice) el.textContent = window.tsT('from {price}₫', { price: el.dataset.fromPrice });
+      if (!el.dataset.fromPrice) { var m = el.textContent.match(/([\d,]+)\s*(?:₫|VND)/); if (m && /^from\s/.test(el.textContent.trim())) el.dataset.fromPrice = m[1]; }
+      if (el.dataset.fromPrice) el.textContent = window.tsT('from {price} VND', { price: el.dataset.fromPrice });
+    });
+    /* v13.41: every exact-price badge localized, even inside notranslate
+       price wraps (homepage cards showed English 40% OFF in zh-TW while
+       menu showed 6折優惠). Hero up-to badge is painted separately. */
+    /* v13.41: normalize legacy static markup to canonical order/unit */
+    document.querySelectorAll('.ts-was,.ts-from-was s,.ts-chip-was s').forEach(function (el) {
+      el.textContent = el.textContent.replace(/\s*(?:₫|VND)\s*$/, '');
+    });
+    document.querySelectorAll('.ts-svc-from').forEach(function (row) {
+      var badge = row.querySelector('.ts-off-badge'), fp = row.querySelector('.ts-from-price');
+      if (badge && fp && badge.compareDocumentPosition(fp) & Node.DOCUMENT_POSITION_FOLLOWING) fp.after(badge);
+    });
+    document.querySelectorAll('.ts-off-badge').forEach(function (el) {
+      if (el.closest('.ts-hero-trust')) return;
+      if (!el.dataset.pct) { var m = el.textContent.match(/(\d+)\s*%/); el.dataset.pct = m ? m[1] : String((window.TS_PROMO && window.TS_PROMO.percent) || 40); }
+      el.classList.toggle('ts-badge-hh', el.dataset.pct === '40');
+      el.textContent = window.tsT(el.dataset.pct === '40' ? '40% OFF Happy Hour' : el.dataset.pct + '% OFF');
     });
     /* v13.36: duration range label ("60–120 min") localized too */
     document.querySelectorAll('.ts-from-dur').forEach(function (el) {
@@ -419,7 +436,7 @@
     try { s = new Intl.NumberFormat('en-US', { style:'currency', currency:code,
       maximumFractionDigits:0 }).format(amt); }
     catch (e) { s = amt.toLocaleString('en-US') + ' ' + code; }
-    if (s.indexOf(code) < 0) s += ' ' + code; /* disambiguate $/¥ */
+    if (code === 'USD') s = s.replace(/^\$/, 'US$'); /* v13.41 symbol only: NT$415, not NT$415 TWD */
     return '≈ ' + s;
   }
   function noteText() {
@@ -658,14 +675,14 @@
             usdEl = priceEl.querySelector('.ts-usd');
         if (was) was.textContent = orig.toLocaleString('en-US');
         if (now) now.textContent = disc.toLocaleString('en-US');
-        if (badge) badge.textContent = '-' + pct + '%';
-        if (small) small.textContent = window.tsT('VND / {d} min', { d: d }).replace(/^VND\s*/, ''); /* v13.33 unit after amount */
+        if (badge) { badge.classList.toggle('ts-badge-hh', pct === 40); badge.dataset.pct = pct; badge.textContent = window.tsT ? window.tsT(pct === 40 ? '40% OFF Happy Hour' : pct + '% OFF') : (pct + '% OFF'); }
+        if (small) small.textContent = ''; /* v13.41 canonical price line; duration is on the chips */
         if (usdEl) setUsd(usdEl, disc);
         durEl.textContent = window.tsT('{d} min selected', { d: d });
         card.dataset.tsDuration = d + ' min';
         card.dataset.tsPrice = disc.toLocaleString('en-US') + ' VND';
         card.dataset.tsOriginal = orig.toLocaleString('en-US') + ' VND';
-        req.textContent = window.tsT('Check Availability · {d} min · {price}₫', { d: d, price: disc.toLocaleString('en-US') });
+        req.textContent = window.tsT('Check Availability · {d} min · {price} VND', { d: d, price: disc.toLocaleString('en-US') });
         if (link) link.setAttribute('aria-label', window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(title) : title, d: d}));
       }
       var chosenDur = 60;
@@ -843,7 +860,7 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
     p.innerHTML='';
     if(current.originalUnit&&current.percent){
       var was=document.createElement('s');was.className='ts-was';was.textContent=money(totalOriginal());p.appendChild(was);p.appendChild(document.createTextNode(' '));
-      var badge=document.createElement('span');badge.className='ts-off-badge';badge.textContent='-'+current.percent+'%';p.appendChild(badge);p.appendChild(document.createElement('br'));
+      var badge=document.createElement('span');badge.className='ts-off-badge'+(current.percent===40?' ts-badge-hh':'');badge.dataset.pct=current.percent;badge.textContent=window.tsT?window.tsT(current.percent===40?'40% OFF Happy Hour':current.percent+'% OFF'):(current.percent+'% OFF');p.appendChild(badge);p.appendChild(document.createElement('br'));
       var total=document.createElement('strong');total.textContent=window.tsT('Estimated total: {price}',{price:money(totalPrice())});p.appendChild(total);
     } else p.textContent=money(totalPrice());
     var approx=window.TreesSpaCurrency?TreesSpaCurrency.format(totalPrice()):'';
@@ -1030,7 +1047,7 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
   }
   /* v7.0: WhatsApp confirmation carries full booking details (Minh request). */
   function waMessage(v, confirmation) {
-    var price = current.unitPrice ? money(totalPrice()).replace(/\s*VND\s*$/i, '₫') : '';
+    var price = current.unitPrice ? money(totalPrice()) : ''; /* v13.41 VND everywhere */
     return 'Hello Trees Spa, I would like to confirm my booking' +
       (confirmation ? ' #' + confirmation : '') + '.' +
       ' Treatment: ' + current.service + (current.duration ? ' ' + current.duration : '') + '.' +
@@ -1298,10 +1315,14 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
         var fromOrig = Math.min.apply(null, d.options.map(function (o) { return o.price; }));
         var fromDisc = discPrice(fromOrig, d.exclude);
         from.innerHTML = '<span class="ts-from-dur"></span>' +
-          (fromDisc < fromOrig ? '<span class="ts-from-was"><s>' + fmt(fromOrig) + '₫</s></span><span class="ts-off-badge">-' + PROMO + '%</span>' : '') +
-          '<span class="ts-from-price"></span><span class="ts-from-usd"></span>';
+          (fromDisc < fromOrig ? '<span class="ts-from-was"><s>' + fmt(fromOrig) + '</s></span>' : '') +
+          '<span class="ts-from-price"></span>' +
+          (fromDisc < fromOrig ? '<span class="ts-off-badge' + (PROMO===40?' ts-badge-hh':'') + '" data-pct="' + PROMO + '">' + (window.tsT?window.tsT(PROMO===40?'40% OFF Happy Hour':PROMO+'% OFF'):(PROMO+'% OFF')) + '</span>' : '') +
+          '<span class="ts-from-usd"></span>';
         from.querySelector('.ts-from-dur').textContent = durLabel;
-        from.querySelector('.ts-from-price').textContent = d.options.length > 1 ? window.tsT('from {price}₫', { price: fmt(fromDisc) }) : fmt(fromDisc) + '₫';
+        var fpEl = from.querySelector('.ts-from-price');
+        if (d.options.length > 1) fpEl.dataset.fromPrice = fmt(fromDisc);
+        fpEl.textContent = d.options.length > 1 ? window.tsT('from {price} VND', { price: fmt(fromDisc) }) : fmt(fromDisc) + ' VND';
         setUsd(from.querySelector('.ts-from-usd'), fromDisc);
         svc.appendChild(from);
       }
@@ -1333,12 +1354,12 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
         b.type = 'button';
         b.className = 'ts-price-chip' + (j === current.selected ? ' ts-chip-selected' : '');
         var disc = discPrice(o.price, current.exclude);
-        b.setAttribute('aria-label', disc < o.price ? window.tsT('Book {service}, {d} min, {price} VND after -40% promotion', {service: window.TreesSpaI18n ? TreesSpaI18n.t(current.name) : current.name, d: parseInt(o.dur,10), price: fmt(disc)}) : window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(current.name) : current.name, d: parseInt(o.dur,10)}));
+        b.setAttribute('aria-label', disc < o.price ? window.tsT('Book {service}, {d} min, {price} VND after 40% OFF promotion', {service: window.TreesSpaI18n ? TreesSpaI18n.t(current.name) : current.name, d: parseInt(o.dur,10), price: fmt(disc)}) : window.tsT('Book {service} {d} min on Fresha', {service: window.TreesSpaI18n ? TreesSpaI18n.t(current.name) : current.name, d: parseInt(o.dur,10)}));
         b.innerHTML = '<span class="ts-chip-dur"></span>' +
-          (disc < o.price ? '<span class="ts-chip-was"><s>' + fmt(o.price) + '₫</s></span>' : '') +
+          (disc < o.price ? '<span class="ts-chip-was"><s>' + fmt(o.price) + '</s></span>' : '') +
           '<span class="ts-chip-price"></span><span class="ts-chip-usd"></span>';
         b.querySelector('.ts-chip-dur').textContent = window.tsT('{d} min', { d: parseInt(o.dur, 10) });
-        b.querySelector('.ts-chip-price').textContent = fmt(disc) + '₫';
+        b.querySelector('.ts-chip-price').textContent = fmt(disc) + ' VND';
         setUsd(b.querySelector('.ts-chip-usd'), disc);
         b.setAttribute('aria-pressed', j === current.selected ? 'true' : 'false');
         b.addEventListener('click', function () {
@@ -1354,10 +1375,12 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
       var o = current.options[current.selected]; if (!o) { pSelected.textContent = ''; return; }
       var disc = discPrice(o.price, current.exclude);
       pSelected.innerHTML = window.tsT('Selected:') + ' <strong></strong> ' +
-        (disc < o.price ? '<s>' + fmt(o.price) + '₫</s> <span class="ts-off-badge">-' + PROMO + '%</span> ' : '') +
-        '<strong>' + fmt(disc) + '₫</strong> <span class="ts-from-usd notranslate" data-vnd="' + disc + '">' + usd(disc) + '</span>';
+        (disc < o.price ? '<s>' + fmt(o.price) + '</s> ' : '') +
+        '<strong>' + fmt(disc) + ' VND</strong> ' +
+        (disc < o.price ? '<span class="ts-off-badge' + (PROMO===40?' ts-badge-hh':'') + '" data-pct="' + PROMO + '">' + (window.tsT?window.tsT(PROMO===40?'40% OFF Happy Hour':PROMO+'% OFF'):(PROMO+'% OFF')) + '</span> ' : '') +
+        '<span class="ts-from-usd notranslate" data-vnd="' + disc + '">' + usd(disc) + '</span>';
       pSelected.querySelector('strong').textContent = window.tsT('{d} min', { d: parseInt(o.dur, 10) });
-      if (pRequest) pRequest.textContent = window.tsT('Check Availability · {d} min · {price}₫', { d: parseInt(o.dur, 10), price: fmt(disc) });
+      if (pRequest) pRequest.textContent = window.tsT('Check Availability · {d} min · {price} VND', { d: parseInt(o.dur, 10), price: fmt(disc) });
       var tap = panel.querySelector('.ts-panel-tap');
       if (tap) tap.textContent = window.tsT('Choose a duration — price updates instantly');
       /* Menu row price follows the selected duration too. */
@@ -1365,9 +1388,9 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
       if (row) {
         var fd = row.querySelector('.ts-from-dur'), fw = row.querySelector('.ts-from-was s'),
             fp = row.querySelector('.ts-from-price'), fu = row.querySelector('.ts-from-usd');
-        if (fd) fd.textContent = o.dur;
-        if (fw) fw.textContent = fmt(o.price) + '₫';
-        if (fp) fp.textContent = fmt(disc) + '₫';
+        if (fd) fd.textContent = window.tsT('{d} min', { d: parseInt(o.dur, 10) });
+        if (fw) fw.textContent = fmt(o.price);
+        if (fp) { delete fp.dataset.fromPrice; fp.textContent = fmt(disc) + ' VND'; }
         if (fu) setUsd(fu, disc);
       }
     }
@@ -1409,10 +1432,10 @@ freshaBtn.textContent = window.tsT('Book Now') + ' →'; /* v13.31 keep whole ph
         if (PROMO && !d.exclude) { pPromo.hidden = false;
           pPromo.textContent = window.tsT('{pct}% OFF applied — prices below are after discount', { pct: PROMO }); }
         else { pPromo.hidden = !d.promo;
-          pPromo.textContent = d.promo ? window.tsT('Promotion: {x}₫', { x: d.promo }) : ''; }
+          pPromo.textContent = d.promo ? window.tsT('Promotion: {x} VND', { x: d.promo }) : ''; }
       }
       if (pCouple) { pCouple.hidden = !d.couple;
-        pCouple.textContent = d.couple ? window.tsT('Couple price: {x}₫', { x: d.couple }) : ''; }
+        pCouple.textContent = d.couple ? window.tsT('Couple price: {x} VND', { x: d.couple }) : ''; }
       if (pVideo) { pVideo.hidden = !d.video;
         var va = pVideo.querySelector('a'); if (va && d.video) va.href = d.video; }
       if (pBook && d.fresha) pBook.href = d.fresha; /* Book Now -> Fresha (per-service override) */
@@ -2262,7 +2285,7 @@ function init(){
  var drawerEl=form.closest('.ts-drawer'),wasOpen=false;
  if(drawerEl)new MutationObserver(function(){var open=drawerEl.classList.contains('ts-open');if(open&&!wasOpen){rid='';box.style.display='';if(gl)gl.style.display='none';}wasOpen=open;}).observe(drawerEl,{attributes:true,attributeFilter:['class']});
  form.insertBefore(box,form.querySelector('.ts-drawer-submit'));
- function render(){var ti=form['booking-time'];if(ti&&ti.value){var pp=ti.value.split(':');var mm=(+pp[0])*60+(+pp[1]||0);hhActive=(mm>=9*60&&mm<=13*60);var hn=form.querySelector('.ts-hh-note');if(hn){hn.hidden=!hhActive;hn.innerHTML=HH_ICON;hn.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');hn.setAttribute('aria-label',hn.title);}}var host=box.querySelector('.ts-lines');host.innerHTML='';var cat=catalog();
+ function render(){var ti=form['booking-time'];if(ti&&ti.value){var pp=ti.value.split(':');var mm=(+pp[0])*60+(+pp[1]||0);hhActive=(mm>=9*60&&mm<=13*60);var hn=form.querySelector('.ts-hh-note');if(hn){hn.hidden=!hhActive;hn.innerHTML=HH_ICON+'<span>'+window.tsT('40% OFF Happy Hour')+'</span>';hn.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');hn.setAttribute('aria-label',hn.title);}}var host=box.querySelector('.ts-lines');host.innerHTML='';var cat=catalog();
   var names=[];cat.forEach(function(c){if(names.indexOf(c.service)<0)names.push(c.service)});
   if(lines[0]&&names.indexOf(lines[0].service)<0)names.unshift(lines[0].service);
   lines.forEach(function(l,i){var row=document.createElement('div');row.className='ts-line';
@@ -2274,7 +2297,7 @@ function init(){
    var gin=document.createElement('input');gin.type='number';gin.min='1';gin.max='5';gin.value=l.guests;gin.setAttribute('aria-label',T().ui.guests);gin.className='ts-line-guests';
    var lab=document.createElement('span');lab.className='ts-line-labels';lab.textContent=T().ui.duration+' · '+T().ui.guests;
    var price=document.createElement('span');price.className='ts-line-price notranslate';price.textContent=money(effUnit(l)*l.guests)+' VND';
-   var lb=document.createElement('span');lb.className='ts-hh-price-badge ts-hh-line-badge notranslate';lb.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');lb.setAttribute('aria-label',lb.title);lb.innerHTML=HH_ICON; /* v13.36 clock icon only during Happy Hour */if(hhActive)price.appendChild(lb); /* v13.30 badge beside line price */
+   var lb=document.createElement('span');lb.className='ts-hh-price-badge ts-hh-line-badge notranslate';lb.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');lb.setAttribute('aria-label',lb.title);lb.innerHTML=HH_ICON+'<span>'+window.tsT('40% OFF Happy Hour')+'</span>'; /* v13.36 clock icon only during Happy Hour */if(hhActive)price.appendChild(lb); /* v13.30 badge beside line price */
    var conv=document.createElement('span');conv.className='ts-usd ts-line-conv notranslate';conv.setAttribute('data-vnd',effUnit(l)*l.guests);price.appendChild(document.createTextNode(' '));price.appendChild(conv);
    row.appendChild(sel);
    var sub=document.createElement('div');sub.className='ts-line-sub';sub.appendChild(dsel);sub.appendChild(gin);sub.appendChild(price);
@@ -2286,7 +2309,7 @@ function init(){
   var t=totals();var est=box.querySelector('.ts-est');
   est.textContent=T().ui.estimatedTotal+': '+money(t.estimated)+' VND ';
   var ec=document.createElement('span');ec.className='ts-usd ts-est-conv notranslate';ec.setAttribute('data-vnd',t.estimated);est.appendChild(ec);
-  {var hb=document.createElement('span');hb.className='ts-hh-price-badge notranslate';hb.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');hb.setAttribute('aria-label',hb.title);hb.innerHTML=HH_ICON;if(hhActive)est.insertBefore(hb,ec);}
+  {var hb=document.createElement('span');hb.className='ts-hh-price-badge notranslate';hb.title=window.tsT(hhActive?'40% OFF Happy Hour':'30% OFF');hb.setAttribute('aria-label',hb.title);hb.innerHTML=HH_ICON+'<span>'+window.tsT('40% OFF Happy Hour')+'</span>';if(hhActive)est.insertBefore(hb,ec);}
   if(window.TreesSpaCurrency)TreesSpaCurrency.render();}
  box.querySelector('.ts-add-line').addEventListener('click',function(){var c=catalog()[0]||{service:'Aroma Treatment',duration:90,unit:414000,original:690000};
   lines.push({service:c.service,duration:c.duration,guests:1,unit:c.unit,original:c.original});render();});
@@ -2304,9 +2327,9 @@ function init(){
    if(lines.length)lines[0]=first;else lines=[first];render();}}).observe(document.querySelector('.ts-drawer-summary'),{childList:true,subtree:true});
  if(form.guests)form.guests.addEventListener('change',function(){if(lines[0]){lines[0].guests=parseInt(form.guests.value,10)||1;render();}});
  /* v13.15: Happy Hour note beside Time; 09:00-13:00 start => 40% OFF */
- var timeIn=form['booking-time'],hhNote=document.createElement('span');hhNote.className='ts-hh-note notranslate';hhNote.innerHTML=HH_ICON;hhNote.title=window.tsT('40% OFF Happy Hour');hhNote.setAttribute('aria-label',hhNote.title);hhNote.hidden=true;
+ var timeIn=form['booking-time'],hhNote=document.createElement('span');hhNote.className='ts-hh-note notranslate';hhNote.innerHTML=HH_ICON+'<span>'+window.tsT('40% OFF Happy Hour')+'</span>';hhNote.title=window.tsT('40% OFF Happy Hour');hhNote.setAttribute('aria-label',hhNote.title);hhNote.hidden=true;
  if(timeIn){var hhRow=timeIn.closest('.ts-drawer-row');if(hhRow)hhRow.appendChild(hhNote);else timeIn.insertAdjacentElement('afterend',hhNote);
-  var updHH=function(){var p=(timeIn.value||'').split(':');var m=(+p[0])*60+(+p[1]||0);var on=(m>=9*60&&m<=13*60);hhNote.hidden=!on;hhNote.style.display=on?'inline-flex':'none';hhNote.innerHTML=HH_ICON;hhNote.title=window.tsT(on?'40% OFF Happy Hour':'30% OFF');hhNote.setAttribute('aria-label',hhNote.title);if(on!==hhActive||timeIn.dataset.hhVal!==timeIn.value){timeIn.dataset.hhVal=timeIn.value;hhActive=on;render();}};
+  var updHH=function(){var p=(timeIn.value||'').split(':');var m=(+p[0])*60+(+p[1]||0);var on=(m>=9*60&&m<=13*60);hhNote.hidden=!on;hhNote.style.display=on?'inline-flex':'none';hhNote.innerHTML=HH_ICON+'<span>'+window.tsT('40% OFF Happy Hour')+'</span>';hhNote.title=window.tsT(on?'40% OFF Happy Hour':'30% OFF');hhNote.setAttribute('aria-label',hhNote.title);if(on!==hhActive||timeIn.dataset.hhVal!==timeIn.value){timeIn.dataset.hhVal=timeIn.value;hhActive=on;render();}};
   timeIn.addEventListener('input',updHH);timeIn.addEventListener('change',updHH);timeIn.addEventListener('blur',updHH);setInterval(function(){updHH();},400);updHH();} /* v13.30 poll-sync price+badge with Time */
  var submit=form.querySelector('.ts-drawer-submit');if(submit)submit.textContent=T().ui.prepareMyRequest;
  function validTime(){var d=(form['booking-date']||{}).value||'',tm=(form['booking-time']||{}).value||'';var parts=tm.split(':');var start=(+parts[0])*60+(+parts[1]||0);var longest=lines.reduce(function(a,l){return Math.max(a,l.duration||0)},0);
@@ -2401,7 +2424,7 @@ window.TreesSpaEnquiry={requestId:reqId,lines:function(){return lines},totals:to
     var now=trust.querySelector('.ts-now');
     if(now)now.textContent='114,000';
     var b=trust.querySelector('.ts-off-badge');
-    if(b)b.textContent=window.tsT?window.tsT('up to -40%'):'up to -40%';
+    if(b){b.classList.add('ts-badge-hh');b.textContent=window.tsT?window.tsT('Happy Hour up to 40% OFF'):'Happy Hour up to 40% OFF';}
     var conv=trust.querySelector('.ts-usd');
     if(conv){
       conv.setAttribute('data-vnd','114000');
